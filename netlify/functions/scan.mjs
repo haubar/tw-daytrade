@@ -43,10 +43,12 @@ const TPEX_URL = 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_
 // 免費額度是 300~600 次/小時，這裡設一個保守上限，避免候選數量意外暴增時拖慢整個 scan 或超額度。
 const MAX_FINMIND_CANDIDATES = 20;
 
-// 排程設定：收盤後台灣時間約 14:10（UTC 06:10）自動觸發，週一到週五（UTC cron 語法）
+// 排程設定：台灣時間 18:00（UTC 10:00）自動觸發，週一到週五（UTC cron 語法）。
+// 不能更早：證交所 T86 三大法人買賣超日報在 2026-12-11 15:57 仍未發布當日資料，
+// 14:30 觸發會讓法人資料每天都是空的（法人歷史快照也因此停寫）。
 // 排程觸發與手動打開網址呼叫的是同一個 handler，執行完都會把結果存進 Netlify Blobs（見 lib/storage.mjs），
 // 前端 Dashboard 之後會透過 latest.mjs 讀取這裡存的最新結果。
-export const config = { schedule: '30 6 * * 1-5' };
+export const config = { schedule: '0 10 * * 1-5' };
 
 const fetchTodayTwseQuotes = async () => {
   const res = await fetch(TWSE_URL, { signal: AbortSignal.timeout(10000) });
@@ -139,9 +141,9 @@ export default async (req) => {
     } else if (!isMarketDataReady(new Date())) {
       // 台股 13:30 收盤，太早查詢可能拿到還沒最終確認的盤後資料，先不寫進歷史累積庫，
       // 避免把不準確的資料當成「今天的正式收盤資料」存下來，之後拿來算量能異常因子會失真。
-      // 排程本身是設定在台灣時間 14:10 觸發（見檔頭排程設定），本來就會過這個檢查，
+      // 排程本身是設定在台灣時間 18:00 觸發（見檔頭排程設定），本來就會過這個檢查，
       // 這裡主要是防呆使用者在下午 2 點前手動觸發測試的情況。
-      archiveWarning = '現在還沒到台灣時間下午 2 點，盤後資料可能還沒確定下來，先不寫入歷史累積庫（可以晚一點再手動觸發一次，或等排程在 14:10 自動執行）';
+      archiveWarning = '現在還沒到台灣時間下午 2 點，盤後資料可能還沒確定下來，先不寫入歷史累積庫（可以晚一點再手動觸發一次，或等排程在 18:00 自動執行）';
     } else {
       try {
         // 把每檔股票當日漲跌幅一併存進去，給明天的多日相對強弱因子用（見 factors.mjs 的

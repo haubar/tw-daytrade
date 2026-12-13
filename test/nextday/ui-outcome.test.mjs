@@ -44,6 +44,7 @@ test('rowsFor：篩範圍並依固定順序', () => {
   const rows = rowsFor(MOCK_REPORT, 'riskLevel', 'all');
   assert.deepEqual(rows.map((r) => r.key), ['low', 'medium', 'high']);
   assert.deepEqual(rowsFor(MOCK_REPORT, 'strategy', 'live'), []);
+  assert.deepEqual(rowsFor(MOCK_REPORT, 'control', 'all').map((r) => r.key), ['S1', 'CONTROL']);
   const custom = { groups: { label: [{ key: 'Z' }, { key: '無優勢' }, { key: '偏多觀察' }] } };
   assert.deepEqual(rowsFor(custom, 'label', 'all').map((r) => r.key), ['偏多觀察', '無優勢', 'Z']);
 });

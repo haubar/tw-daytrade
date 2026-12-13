@@ -127,6 +127,8 @@ export const MOCK_REPORT = {
     control: [
       row('CONTROL', 'all', 168, 121, 55, 24, -0.31, -3.44, null),
       row('CONTROL', 'historical', 168, 121, 55, 24, -0.31, -3.44, null),
+      row('S1', 'all', 62, 41, 19, 9, -0.12, -3.44, '不足'),
+      row('S1', 'historical', 62, 41, 19, 9, -0.12, -3.44, '不足'),
     ],
   },
   recent: outcomes1210().outcomes.map((o) => ({ ...o, date: '2026-12-10' })),

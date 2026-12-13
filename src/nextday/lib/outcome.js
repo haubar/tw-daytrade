@@ -74,6 +74,7 @@ const KEY_ORDER = {
   marketState: ['bullish', 'neutral', 'bearish'],
   riskLevel: ['low', 'medium', 'high'],
   label: ['偏多觀察', '倒貨風險高', '多空拉鋸', '無優勢'],
+  control: ['S1', 'CONTROL'], // 端點會同時給 S1 與對照組，方便並排比較
 };
 
 const STRATEGY_LABEL = { S1: 'S1 做多', S2: 'S2 放空', NONE: '不操作（多空拉鋸／無優勢）', CONTROL: '對照組' };

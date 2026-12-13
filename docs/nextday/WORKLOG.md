@@ -74,10 +74,15 @@
 - 05:20｜ac｜merge f6 任務 C（4288dce：報表頁、單日結果、觀察分點頁）｜無衝突｜—
 - 05:25｜ac｜歷史訊號重建完成（11/03–12/11）；nextday:outcome 第一版報表：S1 進場 83、勝率 37.4%、期望值 −0.38%；對照組 293、33.8%、−0.67%｜—｜—
 - 05:30｜ac｜分析：5 個分點回吐率中位數皆 0 → 壓力最高 65、S2 為 0 筆；試算只用大漲大買樣本：凱基-台北 0.53、土城永寧 0.41、美林 0.28、摩根 0.24｜—｜—
-- 05:35｜ac｜克拉克決定：回吐率只用大漲大買樣本＋平均、門檻 10；觀察分點先不動。PLAN §3.2、config 2026-12-14.5｜—｜（本次）
-- 05:45｜ac｜replay 改用 isReplaySample＋平均；gapfill 同條件；collect 在分點列寫入 changePct；一次性腳本補舊資料（31 天）｜nextday 92 項、npm test／build 通過｜（本次）
+- 05:35｜ac｜克拉克決定：回吐率只用大漲大買樣本＋平均、門檻 10；觀察分點先不動。PLAN §3.2、config 2026-12-14.5｜—｜8f2a39e
+- 05:45｜ac｜replay 改用 isReplaySample＋平均；gapfill 同條件；collect 在分點列寫入 changePct；一次性腳本補舊資料（31 天）｜nextday 92 項、npm test／build 通過｜8f2a39e
 - 05:50｜ac｜背景：gapfill → 重建訊號 → 重算結果與報表｜進行中｜—
 - 01:40｜f6｜正式資料畫面檢查（本機唯讀：用 netlify CLI token 執行真正的 nextday-data handler 餵給頁面，只讀不寫）：每日清單、驗證報表、對照組、觀察分點、參數，1200px／390px｜8 種端點請求全部 200，12/11 outcomes 404 正確；無 JS 錯誤、無「範例資料」｜—
 - 01:40｜f6｜依正式資料修畫面：分點說明改為「通常（中間值）」、樣本不足時說明是預設值；大盤區塊資料備註依項目合併並收合；最近結果預設 10 筆；沒進場的組「全部加總」顯示「—」｜nextday 93 項通過；npm test、build 通過｜（本次）
 - 01:41｜f6｜draft deploy `nextday-ui-check`（0af1cfa，克拉克同意，非 --prod）：7 種 nextday-data 請求 200（12/11 outcomes 404 正確），各約 0.5–1.5 秒；/nextday、首頁 200；頁面讀正式資料無 JS 錯誤、無範例資料｜通過｜—
 - 01:43｜f6｜merge feature/nextday（307eb46：回吐率改大漲樣本＋平均、歷史重建取消時限）；分點說明與欄位名稱依 config pressure.replay.aggregate 顯示「平均」或「中間值」（預設平均）；範例資料與格式測試補 replay.mean、supplemented｜nextday 93 項通過；npm test、build 通過｜（本次）
+- 06:00｜ac｜f6 用正式資料檢查畫面通過（本機唯讀＋draft `nextday-ui-check`）｜—｜—
+- 06:05｜ac｜修正：歷史重建不套用 22 秒時限（集中度原本常因超時缺值）；停掉背景重建、重跑｜—｜307eb46
+- 06:10｜ac｜抽查 12/03 S1 異常多：12/03 大盤 +1.92%、上漲 89%，12/04 −2.57%；S1 進場 17 檔全停損、對照組 30 檔 22 檔停損 → 資料正確，屬大盤反轉｜—｜—
+- 06:15｜ac｜merge f6 b5ecd3a（回吐率文字依 aggregate）；SIGNAL_SCHEMA replay 補欄位｜無衝突｜e24f4ff、3e9ff7b
+- 06:20｜ac｜背景重建訊號＋結果＋報表進行中；克拉克休息，回報進度｜—｜（本次）

@@ -1,0 +1,105 @@
+// src/nextday/lib/format.js
+// 清單頁的數字與標籤格式化（純函式，node --test 測試）。
+// 缺值一律顯示「—」，不當 0。
+
+export const MISSING = '—';
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+
+/** 分數 0–100，小數 1 位。 */
+export function fmtScore(v) {
+  return isNum(v) ? v.toFixed(1) : MISSING;
+}
+
+/** 百分比（輸入已是百分比數值，例如 0.79 → "+0.79%"）。 */
+export function fmtPct(v, { digits = 2, sign = true } = {}) {
+  if (!isNum(v)) return MISSING;
+  const s = v.toFixed(digits);
+  return `${sign && v > 0 ? '+' : ''}${s}%`;
+}
+
+/** 比率（0–1）→ 百分比字串，例如 0.72 → "72%"。 */
+export function fmtRate(v, digits = 0) {
+  return isNum(v) ? `${(v * 100).toFixed(digits)}%` : MISSING;
+}
+
+/** 整數加千分位；sign=true 時正數加 "+"。 */
+export function fmtInt(v, { sign = false } = {}) {
+  if (!isNum(v)) return MISSING;
+  const s = Math.round(v).toLocaleString('en-US');
+  return sign && v > 0 ? `+${s}` : s;
+}
+
+/** 價格：去掉多餘的 0，最多 2 位小數。 */
+export function fmtPrice(v) {
+  if (!isNum(v)) return MISSING;
+  return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+/** 金額（仟元）→ 億／萬。100,000 仟元 = 1 億。 */
+export function fmtAmtK(k, { sign = false } = {}) {
+  if (!isNum(k)) return MISSING;
+  const abs = Math.abs(k);
+  const pre = k < 0 ? '−' : sign && k > 0 ? '+' : '';
+  if (abs >= 100000) return `${pre}${(abs / 100000).toFixed(2)} 億`;
+  return `${pre}${Math.round(abs / 10).toLocaleString('en-US')} 萬`;
+}
+
+/** 漲跌方向，用來決定顏色（台股：漲紅跌綠）。 */
+export function changeTone(v) {
+  if (!isNum(v) || v === 0) return 'flat';
+  return v > 0 ? 'up' : 'down';
+}
+
+export const MARKET_STATE = {
+  bullish: { label: '偏多', tone: 'up' },
+  neutral: { label: '中性', tone: 'flat' },
+  bearish: { label: '偏空', tone: 'down' },
+};
+
+export function marketStateLabel(state) {
+  return MARKET_STATE[state]?.label ?? '未知';
+}
+
+export const RISK_LEVEL = { low: '低', medium: '中', high: '高' };
+
+export function riskLabel(level) {
+  return RISK_LEVEL[level] ?? '未知';
+}
+
+export const POSITION = { full: '正常部位', half: '部位減半', none: '不建議' };
+
+export function positionLabel(p) {
+  return POSITION[p] ?? '未知';
+}
+
+/** 因子得分欄：缺值顯示「缺」；滿分 0（不適用於此方向）顯示「不計」。 */
+export function fmtFactorScore(f) {
+  if (f && f.max === 0) return '不計';
+  if (!f || f.missing || !isNum(f.score)) return `缺 / ${isNum(f?.max) ? f.max : MISSING}`;
+  return `${Number.isInteger(f.score) ? f.score : f.score.toFixed(1)} / ${f.max}`;
+}
+
+/** 開盤區間 [-1, 3] → "−1% ～ +3%"。 */
+export function fmtRange(r) {
+  if (!Array.isArray(r) || r.length !== 2 || !r.every(isNum)) return MISSING;
+  const one = (v) => (v > 0 ? `+${v}%` : v < 0 ? `−${Math.abs(v)}%` : '0%');
+  return `${one(r[0])} ～ ${one(r[1])}`;
+}
+
+/** 這些 flags 代表資料品質問題，畫面上用警示色。 */
+export const DATA_FLAGS = new Set(['資料不足', '樣本不足', '補算']);
+
+export function flagTone(flag) {
+  if (DATA_FLAGS.has(flag)) return 'data';
+  return 'risk';
+}
+
+/** 主要風險因子：有得分的前 n 項（依得分占滿分比例，再依得分），回傳 label。 */
+export function topRiskFactors(factors, n = 2) {
+  return (factors ?? [])
+    .filter((x) => !x.missing && isNum(x.score) && x.score > 0 && isNum(x.max) && x.max > 0)
+    .sort((a, b) => b.score / b.max - a.score / a.max || b.score - a.score)
+    .slice(0, n)
+    .map((x) => x.label);
+}

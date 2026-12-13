@@ -37,3 +37,8 @@
 - 02:20｜ac｜效能：寫入改平行；櫃買行情 part 只存 4 碼股票（原含上萬筆權證，讀回需 34 秒）；本次抓的 part 不再讀回｜本機回補一天 76 秒 → 19 秒｜（本次）
 - 02:25｜ac｜重抓 12/11 寫入正式 store（含新來源）｜完整｜—
 - 02:30｜ac｜回覆 f6：索引加 `signals` 欄位、nextday-data 加 `type=config`／`type=signals`；索引改為合併寫入｜—｜（本次）
+- 00:38｜f6｜任務 A：`feature/nextday-ui` fast-forward 到 8ce7d18；讀 PLAN v0.3、SIGNAL_SCHEMA；清單頁版面與元件規劃｜克拉克確認｜—
+- 00:40｜f6｜傳給 ac 兩個 schema 問題：沒有 signals 的日期怎麼顯示、參數頁沒有讀取 config 的端點｜ac 同意 404＝此日尚無訊號；加 `type=config`｜—
+- 00:55｜f6｜`feature/nextday-ui` fast-forward 到 6b14811（ac 的收集改版）｜—｜—
+- 00:44｜f6｜任務 A：/nextday 清單頁（大盤區塊、S1／S2／其他分頁、因子明細與分點回吐率、依類股分組、日期選擇、唯讀參數頁、端點失敗改用範例資料）；排序／分組／格式化／日期純函式放 src/nextday/lib；範例資料照 SIGNAL_SCHEMA｜ui-* 測試加入後 nextday 共 50 項通過；npm test、npm run build 通過；本機 1200px 與 390px 截圖檢查無 JS 錯誤｜（本次）
+- 00:44｜f6｜任務 B（60 日回補）：克拉克指示先不跑｜未執行｜—

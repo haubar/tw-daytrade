@@ -60,5 +60,5 @@
 - 04:00｜ac｜實測 zco0 用 D／E 參數可指定區間（9/1–12/11 可查），一頁涵蓋一組（分點、個股）整段期間｜—｜—
 - 04:10｜ac｜gapfill.mjs、nextday-gapfill 排程（22:15，每次 ≤30 頁）、本機 nextday:gapfill；回吐率改用補值｜nextday 69 項、npm test／build 通過｜11274bb
 - 04:15｜ac｜通知 f6：回補完先不要重建訊號，等 gapfill 完成｜—｜—
-- 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜—｜（本次）
-- 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜（本次）
+- 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜6b4f064
+- 04:20｜ac｜merge feature/nextday-ui（6b4f064）→ feature/nextday｜nextday 70 項、npm test／build 通過｜05b9034

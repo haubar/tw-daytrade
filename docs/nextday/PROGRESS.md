@@ -8,14 +8,14 @@
 
 | 驗收項 | 結果 | 說明 |
 |---|---|---|
-| 富邦頁面抓取與解析 | ✅ 本機通過／⏳ Netlify 待驗 | 本機 `curl` 與 Node `fetch` 均 200，Big5。`parseBranchPage` 解出股名與張數（買超、賣超各 50 檔）。Netlify 端要部署後呼叫 `/.netlify/functions/nextday-probe` |
+| 富邦頁面抓取與解析 | ✅ 本機與 Netlify 皆通過 | 2026-12-13 draft deploy `https://nextday-m0--tw-daytrade.netlify.app` 呼叫 `nextday-probe`：5 個分點近一日、元大-土城永寧 2026-12-01、凱基-台北金額頁 2025-12-01 都是 50/50 列、股名正確，每次 0.2–1.2 秒 |
 | 股名在腳本內 | ✅ | 一般股票為 `GenLink2stk('AS1802','台玻')`；ETF 為 `<a>…Link2Stk('00712')…>00712名稱</a>`。兩種格式都已解析 |
 | 歷史日期回補 | ✅ | `e=YYYY-M-D&f=YYYY-M-D` 可指定單日，實測 2026-12-01、2026-09-01、2025-12-01 都有資料，且內容與當日不同 |
 | 背景函式方案 | ✅ 已決定 | 克拉克為 Netlify 免費方案，不用背景函式。改用排程函式（收集、計分分開，各 ≤30 秒）＋本機回補腳本，PLAN §6 已更新 |
 | 5 個分點代號 | ✅ 全部正確 | 依富邦 `/z/js/zbrokerjs.djjs` 券商清單：9268 凱基-台北、9217 凱基-松山、9875 元大-土城永寧、8440 摩根大通、1440 美林。5 個 zgb0 頁都回應正確分點並有資料。無效代號（9800/9999）回 0 列 |
 | 夜盤來源 | 取消 | 2026-12-13 克拉克決定不使用。曾測過期交所 OpenAPI `DailyMarketReportFut` 可用，僅留作紀錄 |
 | 費半來源 | 取消 | 同上，不使用。曾測過 FinMind `USStockPrice ^SOX` 可用；Yahoo 回 429、Stooq 有 JS 驗證 |
-| `/nextday` 網址 | ✅ build／⏳ 部署待驗 | 新增佔位 `nextday.html`，`vite build` 產出 `dist/nextday.html`。Netlify 預設會把 `/nextday` 對到 `nextday.html`，repo 沒有 `_redirects` 或 SPA 全導向規則 |
+| `/nextday` 網址 | ✅ | draft deploy 上 `/nextday` 回 200 並顯示佔位頁，首頁 `/` 正常 |
 
 ### 其他發現（供 M1 使用）
 
@@ -25,6 +25,9 @@
 - `zco_{code}.djhtm`：個股前 15 大買超／賣超分點與佔成交比重，可用來算 S4 集中度。
 - `zcn_{code}.djhtm`：融資融券欄位已確認：日期（民國）、資買、資賣、現償、資餘、資增減、限額、使用率、券賣、券買、券償、券餘、券增減、券資比、相抵。
 - robots.txt 回 404（沒有限制規則）。
+- Netlify 函式執行環境實測是 Node v24.24.0（`NODE_VERSION=20.18.1` 只影響 build），`TextDecoder('big5')` 可用。
+- 個股代號 4 碼不代表普通股（例如 `0050` 是 ETF）。M1 要用證交所、櫃買的證券清單判斷普通股。
+- 本機 netlify-cli 已由 15.10.0 升級到 27.29.0（舊版在 Node 26 會當掉），經克拉克同意。
 
 ### 新增／變更檔案
 
@@ -45,8 +48,7 @@
 
 ### 未解問題（需克拉克決定）
 
-1. **Netlify 驗證**：需要部署 `feature/nextday`（branch deploy 或 deploy preview）後打開
-   `/.netlify/functions/nextday-probe` 與 `/nextday`，確認雲端 IP 也抓得到富邦頁面。
+1. ~~Netlify 驗證~~：已通過（見上表）。
 2. ~~背景函式~~：已決定（免費方案，改用排程函式＋本機回補）。
 3. **使用條款**：富邦 e-Broker 頁面與 fubon.com 沒找到明確的轉載或自動抓取條款。另外，repo 內 `lib/finmind.mjs` 的註解寫過不用券商看盤網站當爬蟲來源。是否接受「低頻、個人使用、快取」的做法，請確認。
 4. **大盤濾網 M**：已決定不用夜盤與費半，PLAN 3.7 已更新。原本「偏空」（不做多）只靠這兩項判斷，拿掉後只剩「加權在 20 日線上 → 偏多／線下 → 中性」，沒有偏空狀態。這樣是否可以？或要改用其他條件（例如加權當日跌幅）？M2 前確認即可，不擋 M1。

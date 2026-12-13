@@ -80,3 +80,4 @@
 - 01:40｜f6｜正式資料畫面檢查（本機唯讀：用 netlify CLI token 執行真正的 nextday-data handler 餵給頁面，只讀不寫）：每日清單、驗證報表、對照組、觀察分點、參數，1200px／390px｜8 種端點請求全部 200，12/11 outcomes 404 正確；無 JS 錯誤、無「範例資料」｜—
 - 01:40｜f6｜依正式資料修畫面：分點說明改為「通常（中間值）」、樣本不足時說明是預設值；大盤區塊資料備註依項目合併並收合；最近結果預設 10 筆；沒進場的組「全部加總」顯示「—」｜nextday 93 項通過；npm test、build 通過｜（本次）
 - 01:41｜f6｜draft deploy `nextday-ui-check`（0af1cfa，克拉克同意，非 --prod）：7 種 nextday-data 請求 200（12/11 outcomes 404 正確），各約 0.5–1.5 秒；/nextday、首頁 200；頁面讀正式資料無 JS 錯誤、無範例資料｜通過｜—
+- 01:43｜f6｜merge feature/nextday（307eb46：回吐率改大漲樣本＋平均、歷史重建取消時限）；分點說明與欄位名稱依 config pressure.replay.aggregate 顯示「平均」或「中間值」（預設平均）；範例資料與格式測試補 replay.mean、supplemented｜nextday 93 項通過；npm test、build 通過｜（本次）

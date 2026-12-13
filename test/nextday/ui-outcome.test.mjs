@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, outcomeBadge, outcomeMap,
-  perCapital, plainSkipReason, rowsFor, summarizeNotes,
+  perCapital, plainSkipReason, replayRateLabel, rowsFor, summarizeNotes,
 } from '../../src/nextday/lib/outcome.js';
 import { GLOSSARY } from '../../src/nextday/lib/glossary.js';
 import { MOCK_BRANCHSTATS, MOCK_OUTCOMES, MOCK_REPORT } from '../../src/nextday/mock/outcomes.js';
@@ -74,7 +74,11 @@ test('白話結論句', () => {
 });
 
 test('分點一句說明', () => {
-  assert.equal(describeBranch({ samples: 120, rate: 0.42, flags: [] }), '過去 120 次大買之後，隔天通常賣掉約 42%（取中間值，不受極端值影響）。');
+  assert.equal(describeBranch({ samples: 120, rate: 0.42, flags: [] }), '過去 120 次大買之後，隔天平均賣掉約 42%。');
+  assert.equal(describeBranch({ samples: 120, rate: 0.42, flags: [] }, 'mean'), '過去 120 次大買之後，隔天平均賣掉約 42%。');
+  assert.equal(describeBranch({ samples: 120, rate: 0.42, flags: [] }, 'median'), '過去 120 次大買之後，隔天通常賣掉約 42%（取中間值，不受極端值影響）。');
+  assert.equal(replayRateLabel('mean'), '回吐率（隔天賣掉的比例，平均）');
+  assert.equal(replayRateLabel('median'), '回吐率（隔天賣掉的比例，中間值）');
   assert.equal(describeBranch({ samples: 12, rate: 0.5, flags: ['樣本不足'] }), '只有 12 次紀錄，還不夠判斷，暫時用預設值 50% 計算。');
   assert.equal(describeBranch({ samples: 0, rate: 0.5 }), '還沒有足夠的紀錄，無法估計。');
   assert.equal(describeBranch({ samples: 3, rate: null }), '有 3 次紀錄，但回吐率無法計算。');
@@ -101,7 +105,7 @@ const OUTCOME_KEYS = [
   'netPct', 'win', 'flags',
 ].sort();
 const ROW_KEYS = ['key', 'segment', 'count', 'entered', 'wins', 'stopped', 'winRate', 'avgNetPct', 'maxLossPct', 'sumNetPct', 'sample'].sort();
-const BRANCH_KEYS = ['branchId', 'brokerId', 'name', 'enabled', 'asOf', 'rate', 'median', 'samples', 'missing', 'supplemented', 'flags'].sort();
+const BRANCH_KEYS = ['branchId', 'brokerId', 'name', 'enabled', 'asOf', 'rate', 'mean', 'median', 'samples', 'missing', 'supplemented', 'flags'].sort();
 
 test('M3 範例資料符合 SIGNAL_SCHEMA', () => {
   for (const d of Object.values(MOCK_OUTCOMES)) {

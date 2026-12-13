@@ -135,9 +135,9 @@ export const MOCK_REPORT = {
 };
 
 export const MOCK_BRANCHSTATS = [
-  { branchId: '9268', brokerId: '9200', name: '凱基-台北', enabled: true, asOf: '2026-12-11', rate: 0.42, median: 0.42, samples: 120, missing: 8, supplemented: 300, flags: [] },
-  { branchId: '8440', brokerId: '8440', name: '摩根大通', enabled: true, asOf: '2026-12-11', rate: 0.31, median: 0.29, samples: 86, missing: 3, supplemented: 120, flags: [] },
-  { branchId: '1440', brokerId: '1440', name: '美林', enabled: true, asOf: '2026-12-11', rate: 0.27, median: 0.25, samples: 64, missing: 5, supplemented: 90, flags: [] },
-  { branchId: '9217', brokerId: '9200', name: '凱基-松山', enabled: true, asOf: '2026-12-11', rate: 0.66, median: 0.7, samples: 41, missing: 2, supplemented: 60, flags: [] },
-  { branchId: '9875', brokerId: '9800', name: '元大-土城永寧', enabled: false, asOf: '2026-12-11', rate: 0.5, median: null, samples: 12, missing: 6, supplemented: 15, flags: ['樣本不足'] },
+  { branchId: '9268', brokerId: '9200', name: '凱基-台北', enabled: true, asOf: '2026-12-11', rate: 0.42, mean: 0.42, median: 0.42, samples: 120, missing: 8, supplemented: 300, flags: [] },
+  { branchId: '8440', brokerId: '8440', name: '摩根大通', enabled: true, asOf: '2026-12-11', rate: 0.31, mean: 0.31, median: 0.29, samples: 86, missing: 3, supplemented: 120, flags: [] },
+  { branchId: '1440', brokerId: '1440', name: '美林', enabled: true, asOf: '2026-12-11', rate: 0.27, mean: 0.27, median: 0.25, samples: 64, missing: 5, supplemented: 90, flags: [] },
+  { branchId: '9217', brokerId: '9200', name: '凱基-松山', enabled: true, asOf: '2026-12-11', rate: 0.66, mean: 0.66, median: 0.7, samples: 41, missing: 2, supplemented: 60, flags: [] },
+  { branchId: '9875', brokerId: '9800', name: '元大-土城永寧', enabled: false, asOf: '2026-12-11', rate: 0.5, mean: 0.5, median: null, samples: 12, missing: 6, supplemented: 15, flags: ['樣本不足'] },
 ];

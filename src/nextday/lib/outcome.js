@@ -128,14 +128,21 @@ export function describeRow(row, groupId) {
 }
 
 /**
- * 分點一句說明。rate 是中位數；紀錄不足（flags 含「樣本不足」）時 rate 是設定檔的預設值。
+ * 分點一句說明。rate 依設定檔 pressure.replay.aggregate 是平均（mean）或中位數（median）；
+ * 紀錄不足（flags 含「樣本不足」）時 rate 是設定檔的預設值。
  */
-export function describeBranch(b) {
+export function describeBranch(b, aggregate = 'mean') {
   if (!b?.samples) return '還沒有足夠的紀錄，無法估計。';
   if (!isNum(b.rate)) return `有 ${b.samples} 次紀錄，但回吐率無法計算。`;
   const pct = Math.round(b.rate * 100);
   if (b.flags?.includes('樣本不足')) return `只有 ${b.samples} 次紀錄，還不夠判斷，暫時用預設值 ${pct}% 計算。`;
-  return `過去 ${b.samples} 次大買之後，隔天通常賣掉約 ${pct}%（取中間值，不受極端值影響）。`;
+  if (aggregate === 'median') return `過去 ${b.samples} 次大買之後，隔天通常賣掉約 ${pct}%（取中間值，不受極端值影響）。`;
+  return `過去 ${b.samples} 次大買之後，隔天平均賣掉約 ${pct}%。`;
+}
+
+/** 回吐率欄位名稱，跟著設定檔的計算方式。 */
+export function replayRateLabel(aggregate = 'mean') {
+  return aggregate === 'median' ? '回吐率（隔天賣掉的比例，中間值）' : '回吐率（隔天賣掉的比例，平均）';
 }
 
 /**

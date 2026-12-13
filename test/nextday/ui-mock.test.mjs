@@ -21,7 +21,7 @@ test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
     assert.ok(Array.isArray(day.market.reasons) && day.market.reasons.length > 0);
     for (const sec of day.sectors) assert.ok(Number.isInteger(sec.stocks) && sec.count <= sec.stocks);
     for (const e of day.excluded) assert.deepEqual(Object.keys(e).sort(), ['code', 'name', 'reason']);
-    for (const r of Object.values(day.replay)) assert.deepEqual(Object.keys(r).sort(), ['flags', 'median', 'missing', 'rate', 'samples']);
+    for (const r of Object.values(day.replay)) assert.deepEqual(Object.keys(r).sort(), ['flags', 'mean', 'median', 'missing', 'rate', 'samples', 'supplemented']);
     for (const s of day.signals) {
       assert.deepEqual(Object.keys(s).sort(), [...SIGNAL_KEYS].sort(), s.code);
       assert.ok(['S1', 'S2', 'NONE'].includes(s.strategy));

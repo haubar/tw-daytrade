@@ -1,6 +1,6 @@
 {
   "_note": "隔日沖模組參數。所有門檻與權重都是起始假設、尚未回測（PLAN §0-7）。改動時 version 要加一。",
-  "version": "2026-12-14.4",
+  "version": "2026-12-14.5",
   "collect": {
     "timeoutMs": 15000,
     "timeoutByGroup": {
@@ -38,9 +38,12 @@
     "replay": {
       "max": 25,
       "windowDays": 60,
-      "minSamples": 20,
+      "minSamples": 10,
       "defaultRate": 0.5,
-      "minSampleNetLots": 100
+      "aggregate": "mean",
+      "sampleMinChangePct": 6,
+      "sampleNetLots": 500,
+      "sampleNetAmtK": 30000
     },
     "branchCount": {
       "max": 20,

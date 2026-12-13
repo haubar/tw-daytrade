@@ -65,7 +65,10 @@
 | 融資單日增幅 | 10 | ≤0% 得 0，≥10% 得 10，中間線性；前日餘額為 0 或 null 時記缺值 |
 | 融資單日增幅 | 10 | ≤0% 得 0，≥10% 得 10，中間線性；前日餘額為 0 或 null 記缺值 |
 
-回吐率＝分點 T+1 淨賣張數 ÷ T 日淨買張數，限制在 0–1，取近 60 個交易日中位數。樣本 <20 筆以 0.5 計並標示「樣本不足」。
+回吐率＝分點 T+1 淨賣張數 ÷ T 日淨買張數，限制在 0–1，取近 60 個交易日**平均**。樣本 <10 筆以 0.5 計並標示「樣本不足」。
+- 2026-12-14 克拉克決定：樣本只取「T 日漲幅 ≥6%，且該分點淨買 ≥500 張或 ≥3,000 萬」的情況（與候選池條件相同）；中位數改平均（分布兩極時中位數不穩）；門檻 20 → 10。
+  原因：用分點所有買超股票計算時，5 個分點中位數都是 0（大部分股票隔天沒有倒），倒貨壓力最高只到 65，S2 不會出現。
+  改用新樣本試算（10/30–12/11）：凱基-台北平均 0.53、元大-土城永寧 0.41、美林 0.28、摩根大通 0.24、凱基-松山僅 3 筆。觀察分點清單先不動。
 - 只用 T+1 ≤ 訊號日的樣本（不可用到未來資料，要有測試）。M2 先回補約 60 個交易日。
 - 隔天不在分點明細榜上的樣本，用富邦 `zco0`（單一分點對單一個股，`D`／`E` 指定區間）補值；該日沒有交易紀錄即淨買賣為 0。只補 T 日有張數的樣本。（2026-12-14 克拉克選 A）
   - 每天台灣 22:15 由 `nextday-gapfill` 排程補最近的缺值（每次上限 30 頁、30 秒內），補不完的留到隔天；歷史缺值用本機 `npm run nextday:gapfill` 一次補完。
@@ -268,7 +271,7 @@ stockDaily  { date, code, name, market, industryCode, industry, open, high, low,
               marginBal, marginPrevBal, shortBal, shortPrevBal, disposal,
               dayTradeEligible, dayTradeShares, suspendShortFirst, attention, mainForceRank }
 branchDaily { date, brokerId, branchId, branchName, code, name, side,
-              buyLots, sellLots, netLots, buyAmtK, sellAmtK, netAmtK }
+              buyLots, sellLots, netLots, buyAmtK, sellAmtK, netAmtK, changePct }
 單位：volume 與法人買賣為股；融資融券為張；分點為張（Lots）與仟元（AmtK）。缺值為 null。
 stockDaily 只含上市櫃普通股（公司基本資料清單，排除 ETF、權證、存託憑證）。
 disposal 為 T 日仍有效或之後才開始的處置期間 [{from,to}]，來源失敗時為 null。

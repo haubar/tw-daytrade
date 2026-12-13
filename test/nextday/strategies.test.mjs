@@ -47,23 +47,25 @@ test('大盤濾網：偏空、中性（含資料不足）、偏多', () => {
   assert.equal(marketState({ taiexChangePct: 0.5, advancerRatio: 50, taiexClose: 100, taiexMa20: 90, taiexVsMa20Pct: 11 }, cfg).state, 'bullish');
 });
 
-const row = (date, branchId, code, side, netLots, netAmtK = null) => ({ date, branchId, branchName: `分點${branchId}`, code, name: code, side, netLots, netAmtK });
+const row = (date, branchId, code, side, netLots, netAmtK = null, changePct = 7) => ({ date, branchId, branchName: `分點${branchId}`, code, name: code, side, netLots, netAmtK, changePct });
 
-test('回吐率：只用普通股、隔天不在榜記缺值、不使用未來資料', () => {
+test('回吐率：只用大漲大買的普通股、隔天不在榜記缺值、取平均、不使用未來資料', () => {
   const days = [
     { date: '2026-12-01', rows: [row('2026-12-01', 'A', '1111', 'buy', 1000), row('2026-12-01', 'A', '2222', 'buy', 1000), row('2026-12-01', 'A', '0050', 'buy', 5000), row('2026-12-01', 'A', '3333', 'buy', 1000)] },
-    { date: '2026-12-02', rows: [row('2026-12-02', 'A', '1111', 'sell', -800), row('2026-12-02', 'A', '2222', 'buy', 200), row('2026-12-02', 'A', '0050', 'buy', 100)] },
+    { date: '2026-12-02', rows: [row('2026-12-02', 'A', '1111', 'sell', -800), row('2026-12-02', 'A', '2222', 'buy', 600), row('2026-12-02', 'A', '0050', 'buy', 100), row('2026-12-02', 'A', '4444', 'buy', 900, null, 2)] },
     { date: '2026-12-03', rows: [row('2026-12-03', 'A', '2222', 'sell', -1000)] },
   ];
   const r = computeReplayRates(days, '2026-12-02', REPLAY).get('A');
   // 12-01 樣本：1111 回吐 0.8、2222 加碼 → 0、3333 隔天不在榜 → 缺值；0050 不是普通股不計
+  // 12-02 的 4444 漲幅只有 2%，不是樣本
   assert.equal(r.samples, 2);
   assert.equal(r.missing, 1);
-  assert.equal(r.median, 0.4);
+  assert.equal(r.rate, 0.4);
   assert.deepEqual(r.flags, []);
   // asOfDate = 12-02 時，12-03 的資料不能被使用
   const rFuture = computeReplayRates(days, '2026-12-03', REPLAY).get('A');
   assert.equal(rFuture.samples, 3);
+  assert.equal(Math.round(rFuture.rate * 100) / 100, 0.6); // (0.8 + 0 + 1) ÷ 3
   assert.notDeepEqual(rFuture, r);
 });
 

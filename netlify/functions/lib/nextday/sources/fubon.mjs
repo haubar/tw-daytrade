@@ -221,3 +221,34 @@ export async function fetchZcoTotals(code, fromIso, toIso, { fetchImpl = fetch, 
   if (r.buyLots === null || r.sellLots === null) throw new Error(`zco ${code} 解析不到合計張數`);
   return r;
 }
+
+/** 單一分點對單一個股的逐日進出（zco0），D／E 指定區間。 */
+export function buildZco0Url({ code, a, b, from, to }) {
+  const f = (iso) => iso.split('-').map(Number).join('-');
+  return `${FUBON_HOST}/z/zc/zco/zco0/zco0.djhtm?A=${encodeURIComponent(code)}&BHID=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&C=1&D=${f(from)}&E=${f(to)}&ver=V3`;
+}
+
+/** @returns {Array<{date:string, buyLots:number, sellLots:number, netLots:number}>} */
+export function parseZco0(html) {
+  const text = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]*>/g, '|').replace(/\s+/g, '').replace(/\|+/g, '|');
+  const rows = [];
+  const re = /\|(\d{4})\/(\d{2})\/(\d{2})\|(-?[\d,]+)\|(-?[\d,]+)\|(-?[\d,]+)\|(-?[\d,]+)\|/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const n = (x) => Number(x.replace(/,/g, ''));
+    rows.push({ date: `${m[1]}-${m[2]}-${m[3]}`, buyLots: n(m[4]), sellLots: n(m[5]), netLots: n(m[7]) });
+    re.lastIndex -= 1; // 下一列從同一個分隔符開始
+  }
+  return rows;
+}
+
+export async function fetchZco0(params, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  const res = await fetchImpl(buildZco0Url(params), {
+    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw new Error(`fubon zco0 HTTP ${res.status}`);
+  const html = decodeBig5(new Uint8Array(await res.arrayBuffer()));
+  if (!/單一券商歷史明細/.test(html)) throw new Error(`zco0 ${params.code}/${params.b} 頁面格式不符`);
+  return parseZco0(html);
+}

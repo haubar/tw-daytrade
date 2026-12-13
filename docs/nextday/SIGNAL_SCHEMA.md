@@ -115,3 +115,75 @@ Blobs key：`day/{date}/signals.json`
   - `position`：NONE → none；風險高 → none；做多且大盤偏空 → none；風險中、大盤中性或風險等級 null → half；其他 → full。
 - Factor 可能有 `note`（例如「張數以金額 ÷ 收盤價估算」「主力排行沒有歷史資料」）。
 - `index.dates[d].signals` 另有 `historical`。
+
+## M3：結果與報表（2026-12-14）
+
+### 讀取端點
+
+- `GET nextday-data?date=T&type=outcomes` → `OutcomeDay`（T 為訊號日；T+1 收盤後才有）
+- `GET nextday-data?type=report` → `Report`（全部訊號日彙總）
+- `GET nextday-data?type=branchstats` → `BranchStat[]`（最新一個訊號日的回吐率，加上分點設定）
+- 索引 `dates[T].outcomes`：`null` 或 `{ computedAt, count, entered }`
+
+### OutcomeDay
+
+```json
+{
+  "date": "2026-12-10", "tradeDate": "2026-12-11", "computedAt": "...", "costPct": 0.435, "approx": true,
+  "outcomes": [Outcome],
+  "control": [Outcome]
+}
+```
+
+### Outcome
+
+```json
+{
+  "code": "6285", "name": "啟碁", "strategy": "S1 | S2 | NONE | CONTROL", "label": "偏多觀察",
+  "riskLevel": "low", "position": "half", "marketState": "neutral", "historical": true,
+  "side": "long | short",
+  "prevClose": 100, "open": 101, "high": 104, "low": 99.5, "close": 103,
+  "gapPct": 1.0, "toHighPct": 2.97, "toLowPct": -1.49, "o2cPct": 1.98,
+  "entered": true, "skipReason": null,
+  "stopped": false, "exitPrice": 103, "grossPct": 1.98, "netPct": 1.55, "win": true,
+  "flags": ["近似"]
+}
+```
+
+- `toHighPct`、`toLowPct`、`o2cPct` 都以開盤價為基準。
+- `entered=false` 時 `skipReason` 是「開盤不在進場區間」「開盤超過 +6%」「T+1 無行情」「非 S1／S2」之一，報酬欄位為 null。
+- 放空的 `grossPct` 以（進場 − 出場）÷ 進場計算。
+- NONE 的訊號也會記錄 T+1 價格，只是不算進場（用來看「多空拉鋸／無優勢」後來怎麼走）。
+
+### Report
+
+```json
+{
+  "generatedAt": "...", "configVersion": "...", "costPct": 0.435, "days": 28, "from": "2026-11-03", "to": "2026-12-10",
+  "groups": {
+    "strategy":    [GroupRow],
+    "marketState": [GroupRow],
+    "riskLevel":   [GroupRow],
+    "label":       [GroupRow],
+    "control":     [GroupRow]
+  },
+  "recent": [Outcome & { "date": "..." }]
+}
+```
+
+### GroupRow
+
+```json
+{ "key": "S1", "segment": "all | live | historical", "count": 40, "entered": 25, "wins": 13,
+  "winRate": 52.0, "avgNetPct": 0.31, "maxLossPct": -3.44, "sumNetPct": 7.75, "sample": "不足" }
+```
+
+- 統計只算 `entered=true` 的結果。`winRate`、`avgNetPct`（期望值）以 % 表示。
+- `sample`：進場數 < 100 時為「不足」（PLAN §4：單一策略至少 100 筆），否則為 null。
+
+### BranchStat
+
+```json
+{ "branchId": "9268", "brokerId": "9200", "name": "凱基-台北", "enabled": true, "asOf": "2026-12-11",
+  "rate": 0.42, "median": 0.42, "samples": 120, "missing": 8, "supplemented": 300, "flags": [] }
+```

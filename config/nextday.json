@@ -1,6 +1,6 @@
 {
   "_note": "隔日沖模組參數。所有門檻與權重都是起始假設、尚未回測（PLAN §0-7）。改動時 version 要加一。",
-  "version": "2026-12-14.2",
+  "version": "2026-12-14.4",
   "collect": {
     "timeoutMs": 15000,
     "timeoutByGroup": {
@@ -149,5 +149,18 @@
     ],
     "budgetMs": 22000,
     "zcoPauseMs": 500
+  },
+  "gapfill": {
+    "scheduleTaipei": "22:15",
+    "maxPagesPerRun": 30,
+    "budgetMs": 22000,
+    "pauseMs": 500
+  },
+  "outcome": {
+    "feeRatePct": 0.1425,
+    "dayTradeTaxPct": 0.15,
+    "stopLossPct": 3,
+    "scheduleTaipei": "18:50",
+    "minSampleForConclusion": 100
   }
 }

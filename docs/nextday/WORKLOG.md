@@ -53,6 +53,13 @@
 - 00:44｜f6｜任務 A：/nextday 清單頁（大盤區塊、S1／S2／其他分頁、因子明細與分點回吐率、依類股分組、日期選擇、唯讀參數頁、端點失敗改用範例資料）；排序／分組／格式化／日期純函式放 src/nextday/lib；範例資料照 SIGNAL_SCHEMA｜ui-* 測試加入後 nextday 共 50 項通過；npm test、npm run build 通過；本機 1200px 與 390px 截圖檢查無 JS 錯誤｜56258dc
 - 00:44｜f6｜任務 B（60 日回補）：克拉克指示先不跑｜未執行｜—
 - 00:45｜f6｜範例資料依 ac 回覆調整：單一方向因子改為省略（做多無 shortSqueeze、放空無 marketBearish）；測試加上 NONE→none、做多＋偏空→none、NONE 的 entry 為 null｜nextday 50 項通過；npm test、build 通過｜e7a3533
-- 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜—｜（本次）
-- 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜（本次）
-- 01:07｜f6｜任務 B：`npm run nextday:backfill -- --from 2026-10-30 --to 2026-12-11` 寫入正式 `nextday` store（克拉克確認）｜31 個交易日全部完整、0 休市、0 不完整；普通股 1,979–1,986 檔、分點列 678–738 列；每天 14–45 秒，總耗時 17 分 28 秒；依 ac 調整，未跑 nextday:score｜—
+- 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜nextday 64 項、npm test／build 通過｜c63fd1a
+- 03:40｜ac｜克拉克同意回補 30 日 → 派給 f6：回補 10/30–12/11，再重建 11/03–12/11 歷史訊號｜—｜—
+- 03:45｜ac｜draft deploy `nextday-m2`：/nextday 200、type=config 正常、signals 尚未產生回 404、nextday-score 為排程函式（403）、首頁正常｜—｜3dcd3e0
+- 03:55｜ac｜克拉克選 A：回吐率缺值用 zco0 補值；PLAN §3.2、§6 同步｜—｜11274bb
+- 04:00｜ac｜實測 zco0 用 D／E 參數可指定區間（9/1–12/11 可查），一頁涵蓋一組（分點、個股）整段期間｜—｜—
+- 04:10｜ac｜gapfill.mjs、nextday-gapfill 排程（22:15，每次 ≤30 頁）、本機 nextday:gapfill；回吐率改用補值｜nextday 69 項、npm test／build 通過｜11274bb
+- 04:15｜ac｜通知 f6：回補完先不要重建訊號，等 gapfill 完成｜—｜—
+- 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜6b4f064
+- 04:20｜ac｜merge feature/nextday-ui（6b4f064）→ feature/nextday｜nextday 70 項、npm test／build 通過｜05b9034
+- 01:07｜f6｜任務 B：`npm run nextday:backfill -- --from 2026-10-30 --to 2026-12-11` 寫入正式 `nextday` store（克拉克確認）｜31 個交易日全部完整、0 休市、0 不完整；普通股 1,979–1,986 檔、分點列 678–738 列；每天 14–45 秒，總耗時 17 分 28 秒；依 ac 調整，未跑 nextday:score｜aa8c06f

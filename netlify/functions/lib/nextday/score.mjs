@@ -11,6 +11,7 @@
 import { keys } from './store.mjs';
 import { fetchZcoTotals } from './sources/fubon.mjs';
 import { computeReplayRates } from './strategies/replay.mjs';
+import { loadSupplement, supplementLookup } from './gapfill.mjs';
 import { marketState } from './strategies/market.mjs';
 import { buildSignal, selectPool, sortSignals } from './strategies/signals.mjs';
 import { buildCodeToSectors, DEFAULT_SECTORS } from '../sector-classification.mjs';
@@ -99,7 +100,7 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
   const historyByCode = new Map();
   for (const day of stockHistory) for (const s of day) historyByCode.set(s.code, [...(historyByCode.get(s.code) || []), s]);
 
-  const replayRates = computeReplayRates(branchHistory, date, config.pressure.replay);
+  const replayRates = computeReplayRates(branchHistory, date, config.pressure.replay, supplementLookup(await loadSupplement(store)));
   const m = marketState(market, config.marketFilter);
   const tradeDate = nextTradingDate(date);
   const { pool, excluded } = selectPool({ stocks, branches, tradeDate }, config.pool);

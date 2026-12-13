@@ -25,7 +25,22 @@ const store = args.dryRun
   : real;
 
 for (const date of args.dates) {
-  const r = await scoreDay(date, { store, config: nextdayConfig, mode: 'historical' });
+  // 網路偶發逾時：每天最多重試 3 次
+  let r;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      r = await scoreDay(date, { store, config: nextdayConfig, mode: 'historical' });
+      break;
+    } catch (err) {
+      if (attempt >= 3) {
+        console.log(`${date}  失敗：${err?.message || err}`);
+        r = { skipped: `失敗：${err?.message || err}` };
+        break;
+      }
+      console.log(`${date}  第 ${attempt} 次失敗（${err?.cause?.code || err?.message}），5 秒後重試`);
+      await new Promise((res) => setTimeout(res, 5000));
+    }
+  }
   console.log(`${date}  ${r.skipped ?? `訊號 ${r.count}（S1 ${r.s1}、S2 ${r.s2}） ${(r.ms / 1000).toFixed(1)}s`}`);
   if (args.dryRun && !r.skipped) {
     const day = await store.get(keys.signals(date), { type: 'json' });

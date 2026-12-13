@@ -106,7 +106,7 @@ Blobs key：`day/{date}/signals.json`
   - `historical`：本機重建的歷史訊號為 true（`npm run nextday:score`）。
   - `filledAt`：22:45 補算的時間。
   - `excluded[]`：`{ code, name, reason }`，被排除的候選（T+1 處置、不在當沖名單）。
-  - `replay`：`{ [branchId]: { rate, median, samples, missing, flags } }`。
+  - `replay`：`{ [branchId]: { rate, mean, median, samples, missing, supplemented, flags } }`。`rate` 依 config `pressure.replay.aggregate`（預設 mean）取平均或中位數；樣本不足時為 defaultRate。
   - `market.reasons[]`：大盤狀態的判斷理由。
   - `sectors[]`：多一個 `stocks`（該產業普通股檔數）；`count` 是該產業的候選檔數。
 - Signal：

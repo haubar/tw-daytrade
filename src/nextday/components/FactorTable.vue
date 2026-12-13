@@ -20,9 +20,12 @@
             class="border-t border-hairline"
             :class="f.missing ? 'bg-gold/10 text-gold' : ''"
           >
-            <td class="py-1 pr-2">{{ f.label }}</td>
-            <td class="py-1 pr-2 text-right font-mono">{{ f.missing ? '缺' : f.display ?? MISSING }}</td>
-            <td class="py-1 text-right font-mono">{{ fmtFactorScore(f) }}</td>
+            <td class="py-1 pr-2">
+              {{ f.label }}
+              <span v-if="f.note" class="block text-xs text-mute">註：{{ f.note }}</span>
+            </td>
+            <td class="py-1 pr-2 text-right align-top font-mono">{{ f.missing ? '缺' : f.display ?? MISSING }}</td>
+            <td class="py-1 text-right align-top font-mono">{{ fmtFactorScore(f) }}</td>
           </tr>
         </tbody>
       </table>

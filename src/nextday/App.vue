@@ -8,6 +8,12 @@
         :title="sampleReason"
         >範例資料</span
       >
+      <span
+        v-if="day?.historical"
+        class="rounded-sm border border-crest px-2 py-0.5 text-xs text-crest"
+        title="以本機回補資料事後重建的訊號，不是當天盤後即時產生"
+        >歷史重建</span
+      >
       <div class="ml-auto flex items-center gap-2">
         <label for="nd-date" class="text-sm text-mute">訊號日</label>
         <select
@@ -23,6 +29,7 @@
 
     <p v-if="day" class="mt-1 text-xs text-mute">
       訊號日 {{ day.date }} → 交易日 {{ day.tradeDate }} · 參數 {{ day.configVersion }}
+      <span v-if="day.filledAt"> · 補算 {{ fmtTaipeiTime(day.filledAt) }}</span>
       <span v-if="sample"> · 端點無法使用，以下是虛構的範例資料</span>
     </p>
 
@@ -67,6 +74,7 @@
           <button type="button" class="text-gold underline" @click="showOther = true">展開 {{ byTab.OTHER.length }} 檔</button>
         </p>
         <SignalList v-else class="mt-3" :signals="byTab[tab]" :grouped="grouped" />
+        <ExcludedList v-if="tab === 'OTHER'" class="mt-4" :excluded="day.excluded" />
       </template>
     </template>
   </main>
@@ -77,6 +85,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import MarketPanel from './components/MarketPanel.vue';
 import SignalList from './components/SignalList.vue';
 import ParamsPanel from './components/ParamsPanel.vue';
+import ExcludedList from './components/ExcludedList.vue';
+import { fmtTaipeiTime } from './lib/format.js';
 import { loadConfig, loadIndex, loadSignals } from './lib/api.js';
 import { mockDay } from './mock/index.js';
 import { availableDates, dateOptionLabel, defaultDate } from './lib/dates.js';

@@ -54,3 +54,4 @@
 - 00:44｜f6｜任務 B（60 日回補）：克拉克指示先不跑｜未執行｜—
 - 00:45｜f6｜範例資料依 ac 回覆調整：單一方向因子改為省略（做多無 shortSqueeze、放空無 marketBearish）；測試加上 NONE→none、做多＋偏空→none、NONE 的 entry 為 null｜nextday 50 項通過；npm test、build 通過｜e7a3533
 - 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜—｜（本次）
+- 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜（本次）

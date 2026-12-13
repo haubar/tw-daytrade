@@ -11,6 +11,7 @@ const miss = (key, label, max) => ({ key, label, value: null, display: null, sco
 const LONG_ENTRY = {
   side: 'long',
   openRangePct: [-1, 3],
+  skipIfOpenAbovePct: 6,
   trigger: '前 5 分鐘守住開盤價，再過該段高點',
   stopLoss: '跌破當日低點或虧 3%，先到者',
   exit: '當天收盤前',
@@ -18,6 +19,7 @@ const LONG_ENTRY = {
 const SHORT_ENTRY = {
   side: 'short',
   openRangePct: [2, 6],
+  skipIfOpenAbovePct: 6,
   trigger: '前 5 分鐘不過高，並跌破開盤價',
   stopLoss: '過當日高點或虧 3%，先到者',
   exit: '收盤前一定回補',
@@ -42,7 +44,7 @@ function supportFactors({ trust, foreign, bull }) {
     f('trustNet', '投信買超', trust, `${trust.toLocaleString('en-US')} 張`, trust > 0 ? 35 : 0, 35),
     f('foreignNet', '外資買超', foreign, `${foreign.toLocaleString('en-US')} 張`, foreign > 0 ? 25 : 0, 25),
     miss('concentration5d', '5 日籌碼集中度', 20),
-    miss('mainForceRank', '主力買超排行', 10),
+    { ...miss('mainForceRank', '主力買超排行', 10), note: '主力排行沒有歷史資料' },
     f('marketBullish', '大盤偏多', bull, bull ? '是' : '否', bull ? 10 : 0, 10),
   ];
 }
@@ -71,9 +73,16 @@ const sum = (list) => {
   return max ? Math.round((got.reduce((s, x) => s + x.score, 0) / max) * 1000) / 10 : null;
 };
 
+// T+1 漲停價：收盤 × 1.1，依台股升降單位無條件捨去（範例用簡化版）
+function limitUp(close) {
+  const raw = close * 1.1;
+  const tick = raw < 10 ? 0.01 : raw < 50 ? 0.05 : raw < 100 ? 0.1 : raw < 500 ? 0.5 : raw < 1000 ? 1 : 5;
+  return Math.round(Math.floor(raw / tick + 1e-9) * tick * 100) / 100;
+}
+
 function signal(base) {
   const factors = {
-    pressure: pressureFactors(base.p),
+    pressure: pressureFactors(base.p).map((x) => (base.notes?.[x.key] ? { ...x, note: base.notes[x.key] } : x)),
     support: supportFactors(base.s),
     risk: riskFactors(base.r),
   };
@@ -101,7 +110,10 @@ function signal(base) {
     volumeLots: base.volumeLots,
     factors,
     branches: base.branches,
-    entry: base.strategy === 'S1' ? LONG_ENTRY : base.strategy === 'S2' ? SHORT_ENTRY : null,
+    entry:
+      base.strategy === 'S1' || base.strategy === 'S2'
+        ? { ...(base.strategy === 'S1' ? LONG_ENTRY : SHORT_ENTRY), limitUpPrice: limitUp(base.close) }
+        : null,
     flags: base.flags ?? [],
     trendTags: [],
     fubonUrl: `https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_${base.code}.djhtm`,
@@ -119,9 +131,12 @@ function day1210() {
     tradeDate: '2026-12-11',
     configVersion: '2026-12-14.1',
     computedAt: '2026-12-10T10:45:00.000Z',
+    filledAt: '2026-12-10T14:45:00.000Z',
+    historical: false,
     market: {
       state: 'neutral',
       flags: [],
+      reasons: ['加權在 20 日線下（-1.25%）'],
       taiexClose: 38930.1,
       taiexChangePct: 0.79,
       taiexMa20: 39424.29,
@@ -133,12 +148,21 @@ function day1210() {
       limitDown: 3,
     },
     sectors: [
-      { industry: '半導體', count: 3, avgChangePct: 2.1 },
-      { industry: '航運', count: 2, avgChangePct: 1.4 },
-      { industry: '玻璃陶瓷', count: 1, avgChangePct: 9.86 },
-      { industry: '電子零組件', count: 2, avgChangePct: -0.6 },
-      { industry: '光電', count: 1, avgChangePct: 7.2 },
+      { industry: '玻璃陶瓷', stocks: 5, count: 1, avgChangePct: 3.1 },
+      { industry: '光電', stocks: 98, count: 1, avgChangePct: 1.2 },
+      { industry: '航運', stocks: 30, count: 1, avgChangePct: 1.4 },
+      { industry: '半導體', stocks: 160, count: 2, avgChangePct: 0.9 },
+      { industry: '電子零組件', stocks: 210, count: 1, avgChangePct: -0.6 },
+      { industry: '金融保險', stocks: 40, count: 0, avgChangePct: -0.3 },
     ],
+    excluded: [
+      { code: '3017', name: '奇鋐', reason: 'T+1（2026-12-11）在處置期間' },
+      { code: '8299', name: '群聯', reason: 'T 日不在可當沖名單' },
+    ],
+    replay: {
+      '9268': { rate: 0.5, median: null, samples: 3, missing: 0, flags: ['樣本不足'] },
+      '8440': { rate: 0.5, median: null, samples: 5, missing: 0, flags: ['樣本不足'] },
+    },
     signals: [
       signal({
         code: '1802', name: '台玻', market: 'TWSE', industry: '玻璃陶瓷', hotSectors: ['玻纖布'],
@@ -162,6 +186,7 @@ function day1210() {
         code: '3481', name: '群創', market: 'TWSE', industry: '光電',
         strategy: 'S1', label: '偏多觀察', position: 'half', close: 24.5, changePct: 7.22, volumeLots: 612000,
         p: { ratio: 0.012, replay: null, count: 1, close: 0.92, margin: 5.6 },
+        notes: { branchNetRatio: '張數以金額 ÷ 收盤價估算' },
         s: { trust: 900, foreign: 12000, bull: false },
         r: { dt: 0.55, amp: 8.4, run: 22.1, valueYi: 149.0, attention: true, bear: false },
         branches: [br('凱基-台北', 7400, 181000, null, 0, ['資料不足'])],
@@ -205,16 +230,18 @@ function day1210() {
 }
 
 function day1211() {
-  const d = day1210();
+  const { filledAt: _f, ...d } = day1210(); // 12-11 沒有補算
   return {
     ...d,
     date: '2026-12-11',
     tradeDate: '2026-12-14',
     computedAt: '2026-12-11T10:45:00.000Z',
+    excluded: [],
     market: {
       ...d.market,
       state: 'bearish',
       flags: ['資料不足'],
+      reasons: ['加權跌 -1.59%（≤ -1.5%）', '上漲家數比例 24.3%（< 30%）'],
       taiexClose: 38310.4,
       taiexChangePct: -1.59,
       taiexMa20: null,
@@ -226,8 +253,8 @@ function day1211() {
       limitDown: 9,
     },
     sectors: [
-      { industry: '航運', count: 1, avgChangePct: 6.8 },
-      { industry: '半導體', count: 1, avgChangePct: 6.1 },
+      { industry: '航運', stocks: 30, count: 1, avgChangePct: 0.8 },
+      { industry: '半導體', stocks: 160, count: 1, avgChangePct: -1.1 },
     ],
     signals: [
       signal({
@@ -267,6 +294,7 @@ export const MOCK_INDEX = {
           s1: d.signals.filter((s) => s.strategy === 'S1').length,
           s2: d.signals.filter((s) => s.strategy === 'S2').length,
           backfilled: false,
+          historical: d.historical,
         },
       },
     ]),

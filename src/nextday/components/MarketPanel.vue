@@ -14,6 +14,7 @@
       </span>
       <FlagList :flags="market?.flags" />
     </div>
+    <p v-if="market?.reasons?.length" class="mt-1 text-xs text-mute">判斷理由：{{ market.reasons.join('；') }}</p>
     <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-sm text-mute">
       <span>上漲 <b class="text-surge">{{ fmtInt(market?.advancers) }}</b> ／ 下跌 <b class="text-ebb">{{ fmtInt(market?.decliners) }}</b>
         （{{ fmtPct(market?.advancerRatio, { digits: 1, sign: false }) }}）</span>
@@ -21,16 +22,18 @@
     </div>
 
     <div v-if="sectors?.length" class="mt-3">
-      <h2 class="text-xs text-mute">類股強弱（候選股所屬類股）</h2>
+      <h2 class="text-xs text-mute">類股強弱（產業平均漲跌，有候選股的類股標亮）</h2>
       <ul class="mt-1 flex gap-2 overflow-x-auto pb-1">
         <li
           v-for="s in sortedSectors"
           :key="s.industry"
-          class="shrink-0 rounded-sm border border-hairline bg-panel-raised px-2 py-1 text-sm"
+          class="shrink-0 rounded-sm border px-2 py-1 text-sm"
+          :class="s.count > 0 ? 'border-gold/60 bg-panel-raised' : 'border-hairline text-mute'"
+          :title="s.stocks != null ? `該產業 ${s.stocks} 檔，候選 ${s.count} 檔` : `候選 ${s.count} 檔`"
         >
           {{ s.industry }}
-          <span class="font-mono text-xs text-mute">{{ s.count }} 檔</span>
           <span class="font-mono" :class="toneClass(s.avgChangePct)">{{ fmtPct(s.avgChangePct, { digits: 1 }) }}</span>
+          <span v-if="s.count > 0" class="font-mono text-xs text-gold">候選 {{ s.count }}</span>
         </li>
       </ul>
     </div>

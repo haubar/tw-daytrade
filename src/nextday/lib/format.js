@@ -103,3 +103,12 @@ export function topRiskFactors(factors, n = 2) {
     .slice(0, n)
     .map((x) => x.label);
 }
+
+/** ISO 時間 → 台北時間 "MM-DD HH:mm"。 */
+export function fmtTaipeiTime(iso) {
+  if (!iso) return MISSING;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return MISSING;
+  const t = new Date(d.getTime() + 8 * 3600 * 1000).toISOString();
+  return `${t.slice(5, 10)} ${t.slice(11, 16)}`;
+}

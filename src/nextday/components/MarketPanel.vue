@@ -1,0 +1,65 @@
+<template>
+  <section class="rounded-md border border-hairline bg-panel p-3 sm:p-4" aria-label="大盤">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span class="rounded-sm px-2 py-0.5 text-sm font-bold" :class="stateClass">
+        {{ marketStateLabel(market?.state) }}
+      </span>
+      <span class="font-mono">
+        加權 {{ fmtPrice(market?.taiexClose) }}
+        <span :class="toneClass(market?.taiexChangePct)">{{ fmtPct(market?.taiexChangePct) }}</span>
+      </span>
+      <span class="font-mono text-sm">
+        距 20 日線
+        <span :class="toneClass(market?.taiexVsMa20Pct)">{{ fmtPct(market?.taiexVsMa20Pct) }}</span>
+      </span>
+      <FlagList :flags="market?.flags" />
+    </div>
+    <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-sm text-mute">
+      <span>上漲 <b class="text-surge">{{ fmtInt(market?.advancers) }}</b> ／ 下跌 <b class="text-ebb">{{ fmtInt(market?.decliners) }}</b>
+        （{{ fmtPct(market?.advancerRatio, { digits: 1, sign: false }) }}）</span>
+      <span>漲停 {{ fmtInt(market?.limitUp) }} ／ 跌停 {{ fmtInt(market?.limitDown) }}</span>
+    </div>
+
+    <div v-if="sectors?.length" class="mt-3">
+      <h2 class="text-xs text-mute">類股強弱（候選股所屬類股）</h2>
+      <ul class="mt-1 flex gap-2 overflow-x-auto pb-1">
+        <li
+          v-for="s in sortedSectors"
+          :key="s.industry"
+          class="shrink-0 rounded-sm border border-hairline bg-panel-raised px-2 py-1 text-sm"
+        >
+          {{ s.industry }}
+          <span class="font-mono text-xs text-mute">{{ s.count }} 檔</span>
+          <span class="font-mono" :class="toneClass(s.avgChangePct)">{{ fmtPct(s.avgChangePct, { digits: 1 }) }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <p v-if="dataQuality?.missingSources?.length" class="mt-2 text-xs text-gold">
+      缺少資料來源：{{ dataQuality.missingSources.join('、') }}
+    </p>
+    <p v-for="n in dataQuality?.notes ?? []" :key="n" class="mt-1 text-xs text-mute">{{ n }}</p>
+  </section>
+</template>
+
+<script setup>
+import { computed } from 'vue';
+import FlagList from './FlagList.vue';
+import { MARKET_STATE, changeTone, fmtInt, fmtPct, fmtPrice, marketStateLabel } from '../lib/format.js';
+
+const props = defineProps({ market: Object, sectors: Array, dataQuality: Object });
+
+const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
+const toneClass = (v) => TONE[changeTone(v)];
+
+const stateClass = computed(() => {
+  const tone = MARKET_STATE[props.market?.state]?.tone;
+  if (tone === 'up') return 'bg-surge/20 text-surge';
+  if (tone === 'down') return 'bg-ebb/20 text-ebb';
+  return 'bg-panel-raised text-paper';
+});
+
+const sortedSectors = computed(() =>
+  [...(props.sectors ?? [])].sort((a, b) => (b.avgChangePct ?? -Infinity) - (a.avgChangePct ?? -Infinity)),
+);
+</script>

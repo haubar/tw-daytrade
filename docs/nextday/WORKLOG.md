@@ -37,10 +37,20 @@
 - 02:20｜ac｜效能：寫入改平行；櫃買行情 part 只存 4 碼股票（原含上萬筆權證，讀回需 34 秒）；本次抓的 part 不再讀回｜本機回補一天 76 秒 → 19 秒｜6b14811
 - 02:25｜ac｜重抓 12/11 寫入正式 store（含新來源）｜完整｜—
 - 02:30｜ac｜回覆 f6：索引加 `signals` 欄位、nextday-data 加 `type=config`／`type=signals`；索引改為合併寫入｜—｜6b14811
-- 02:40｜ac｜M2 參數寫入 config（版本 2026-12-14.2）｜—｜（本次）
-- 02:50｜ac｜M2 策略純函式：大盤、回吐率、壓力、承接、風險、候選池、標籤、部位、排序｜—｜（本次）
-- 03:00｜ac｜score.mjs、nextday-score 排程（18:45／22:45）、本機 nextday:score｜—｜（本次）
+- 02:40｜ac｜M2 參數寫入 config（版本 2026-12-14.2）｜—｜7ddaf22
+- 02:50｜ac｜M2 策略純函式：大盤、回吐率、壓力、承接、風險、候選池、標籤、部位、排序｜—｜7ddaf22
+- 03:00｜ac｜score.mjs、nextday-score 排程（18:45／22:45）、本機 nextday:score｜—｜7ddaf22
 - 03:05｜ac｜dry-run 正式 store 5 天：12/08、12/10 各 2 檔 S1；12/11 偏空無做多｜—｜—
-- 03:10｜ac｜修正：回吐率只用普通股；只有金額時估算張數；主力排行缺值不觸發資料不足｜—｜（本次）
-- 03:15｜ac｜回覆 f6 三點格式問題；SIGNAL_SCHEMA 補 M2 實作欄位｜—｜（本次）
-- 03:25｜ac｜策略測試 14 項（共 40 項通過），npm test／build 通過｜—｜（本次）
+- 03:10｜ac｜修正：回吐率只用普通股；只有金額時估算張數；主力排行缺值不觸發資料不足｜—｜7ddaf22
+- 03:15｜ac｜回覆 f6 三點格式問題；SIGNAL_SCHEMA 補 M2 實作欄位｜—｜7ddaf22
+- 03:25｜ac｜策略測試 14 項（共 40 項通過），npm test／build 通過｜—｜7ddaf22
+
+> 以下 f6 的時間是它自己記錄的時間，與 ac 的時間不同步。
+
+- 00:38｜f6｜任務 A：`feature/nextday-ui` fast-forward 到 8ce7d18；讀 PLAN v0.3、SIGNAL_SCHEMA；清單頁版面與元件規劃｜克拉克確認｜—
+- 00:40｜f6｜傳給 ac 兩個 schema 問題：沒有 signals 的日期怎麼顯示、參數頁沒有讀取 config 的端點｜ac 同意 404＝此日尚無訊號；加 `type=config`｜—
+- 00:55｜f6｜`feature/nextday-ui` fast-forward 到 6b14811（ac 的收集改版）｜—｜—
+- 00:44｜f6｜任務 A：/nextday 清單頁（大盤區塊、S1／S2／其他分頁、因子明細與分點回吐率、依類股分組、日期選擇、唯讀參數頁、端點失敗改用範例資料）；排序／分組／格式化／日期純函式放 src/nextday/lib；範例資料照 SIGNAL_SCHEMA｜ui-* 測試加入後 nextday 共 50 項通過；npm test、npm run build 通過；本機 1200px 與 390px 截圖檢查無 JS 錯誤｜56258dc
+- 00:44｜f6｜任務 B（60 日回補）：克拉克指示先不跑｜未執行｜—
+- 00:45｜f6｜範例資料依 ac 回覆調整：單一方向因子改為省略（做多無 shortSqueeze、放空無 marketBearish）；測試加上 NONE→none、做多＋偏空→none、NONE 的 entry 為 null｜nextday 50 項通過；npm test、build 通過｜e7a3533
+- 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜—｜（本次）

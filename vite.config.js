@@ -1,9 +1,22 @@
 import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      // 多頁：既有首頁 + 隔日沖獨立頁（/nextday）
+      input: {
+        main: resolve(root, 'index.html'),
+        nextday: resolve(root, 'nextday.html'),
+      },
+    },
+  },
   server: {
     proxy: {
       // 本機開發時，把對 Netlify Functions 的請求轉發到 `netlify dev` 開的埠（預設 8888）

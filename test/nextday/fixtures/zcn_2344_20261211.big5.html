@@ -1,0 +1,387 @@
+<!DOCTYPE>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=big5">
+<script language="JavaScript"><!--
+document.writeln('<script language="JavaScript" src="/z/js/jquery.djjs"></script>\n');
+// --></script>
+<script language="JavaScript" src="/z/js/jsFunction.djjs"></script>
+<script language="JavaScript" src="/z/js/isSpecialKind.djjs"></script>
+<script language="JavaScript" src="/z/js/mdj.js"></script>
+<script type="text/javascript" src="/z/js/Applet2Canvas.djjs"></script>
+<script type="text/javascript" src="/z/js/DJWebGraph.djjs"></script>
+<script type="text/javascript" src="/z/js/xml2jsonJS.djjs"></script>
+<script type="text/javascript" src="/z/js/json2xmlJS.djjs"></script>
+<script type="text/javascript" src="/z/js/json2.djjs"></script>
+<script type="text/javascript" src="/z/js/GenUpDownJS.djjs"></script>
+<link rel=stylesheet href="/z/js/mdj.css" type="text/css">
+<title>個股融資融券-2344</title>
+</head>
+<script language="JavaScript"><!--
+CheckMenu(4, '2344');
+function chkSetUpMenu(){ 
+	if (typeof(SetUpMenu) == 'function'){
+		SetUpMenu(4,'2344');
+}
+	else
+		setTimeout(function(){chkSetUpMenu();},5000);
+}
+// --></script>
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0">
+<div id="SysJustIFRAMEDIV">
+<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td colspan="3" valign="top" align="left">
+<script language="javascript" src="/z/js/disableselectionjs.djjs"></script>
+<script language="javascript" src="/z/js/SU.js"></script>
+<script language="javascript"><!--
+ chkSetUpMenu();
+//--></script>
+</td></tr>
+<tr><td valign="top" align="left">
+<script language="javascript" src="/z/js/SL.js"></script>
+<script language="javascript"><!--
+ SetLeftMenu(4,'2344')
+//--></script>
+</td><td valign="top" width="99%">
+<script language="javascript"><!--
+if(typeof(ContentCenterBegin) == 'function'){ 	ContentCenterBegin();
+ } 
+//--></script>
+
+<script language="javascript" src="/z/js/rollover.djjs"></script>
+
+<SCRIPT LANGUAGE=javascript>
+<!--
+var zcoGo2 = new rollover('zcoGo2', 'zco_go2', 40, 20, '/z/images/submit_go_a.gif', '/z/images/submit_go_b.gif', 'javascript:goC();', '', 'GO', false, '');
+//-->
+</SCRIPT>
+<form name="S">
+<table border="0"><tr><td class="t0">
+<table class="t01" border="0" cellspacing="1" cellpadding="1">
+<tr><td class="t10" colspan="15"><select name="stk" onchange="changeStkID();">
+<option value="" selected>華邦電(2344)</option><option value="23444">華邦電四(23444)</option>
+<option value="23445">華邦電五(23445)</option>
+</select>
+融資融券走勢圖</td></tr>
+<tr><td colspan="15" class="t3n0">
+<div id="SysJustWebGraphDIV"></div>
+</td></tr>
+<tr id="oScrollHead"><td class="t10" colspan="15">華邦電(2344)融資融券明細</td></tr>
+<tr id="oScrollHead"><td class="t12" colspan="15">
+<select name="D" onChange="goA();">
+<option value="0">請選擇</option>
+<option value="1" selected>近五日</option>
+<option value="2">近十日</option>
+<option value="3">近20日</option>
+<option value="4">近40日</option>
+</select>
+ 自設區間：
+<script language="JavaScript" src="/z/js/month.djjs"></script>
+從　<SELECT name="Y2" onChange="javascript:SetMonthDate(document.S.Y2,document.S.M2,document.S.D2);">
+	<OPTION value="91"></OPTION>
+</SELECT>年 
+<SELECT name="M2" onChange="javascript:SetMonthDate(document.S.Y2,document.S.M2,document.S.D2);">
+	<OPTION value="-1"></OPTION>
+</SELECT>月 
+<SELECT name="D2">
+	<OPTION value="-1"></OPTION>
+</SELECT>日 
+ ～ 
+<SELECT name="Y1" onChange="javascript:SetMonthDate(document.S.Y1,document.S.M1,document.S.D1);">
+	<OPTION value="91"></OPTION>
+</SELECT>年 
+<SELECT name="M1" onChange="javascript:SetMonthDate(document.S.Y1,document.S.M1,document.S.D1);">
+	<OPTION value="-1"></OPTION>
+</SELECT>月 
+<SELECT name="D1">
+	<OPTION value="-1"></OPTION>
+</SELECT>日 
+<input type='hidden' name='bDate'>
+<input type='hidden' name='eDate'>
+<SCRIPT LANGUAGE=javascript><!--
+	var toDay ='2026/12/13'
+	var getYMD1 = '2026/12/12';
+	var getYMD2 = '2025/12/13';
+	PageInit(document.S);
+	function PageInit(obj)
+	{	//在 BODY onLoad 時候的初始化
+		ShowYear(obj.Y1,'2026/12/13',1,'N');
+		ShowYear(obj.Y2,'2026/12/13',1,'N');
+		SetOptionValue(obj.M1,1,12);
+		SetOptionValue(obj.M2,1,12);
+		//設定初始值
+		var YMDary1,Hary1;
+		if (getYMD1.indexOf(' ') > -1 ) {
+			YMDary1 = getYMD1.split(' ')[0].split('/');
+		}else {
+			YMDary1 = getYMD1.split('/');
+		}
+		SetFocus(obj.Y1,YMDary1[0]);
+		SetFocus(obj.M1,YMDary1[1]);
+		var YMDary2,Hary2;
+		if (getYMD2.indexOf(' ') > -1 ) {
+			YMDary2 = getYMD2.split(' ')[0].split('/');
+		}else {
+			YMDary2 = getYMD2.split('/');
+		}
+		SetFocus(obj.Y2,YMDary2[0]);
+		SetFocus(obj.M2,YMDary2[1]);
+		SetMonthDate(obj.Y1,obj.M1,obj.D1);
+		SetMonthDate(obj.Y2,obj.M2,obj.D2);
+		SetFocus(obj.D2,YMDary2[2]);
+		SetFocus(obj.D1,YMDary1[2]);
+		removeToday(obj.Y1,obj.M1,obj.D1,toDay);
+		removeToday(obj.Y2,obj.M2,obj.D2,toDay);
+	}
+	function CheckDate()
+	{
+		var Frm = document.S;
+		var y1 = parseInt(Frm.Y1.options[Frm.Y1.selectedIndex].value);
+		var m1 = parseInt(Frm.M1.options[Frm.M1.selectedIndex].value);
+		var d1 = parseInt(Frm.D1.options[Frm.D1.selectedIndex].value);
+		var y2 = parseInt(Frm.Y2.options[Frm.Y2.selectedIndex].value);
+		var m2 = parseInt(Frm.M2.options[Frm.M2.selectedIndex].value);
+		var d2 = parseInt(Frm.D2.options[Frm.D2.selectedIndex].value);
+		var sEDate = y1 + '-' + m1 + '-' + d1;
+		var sBDate = y2 + '-' + m2 + '-' + d2;
+		Frm.bDate.value = sBDate;
+		Frm.eDate.value = sEDate;
+		return checkBEdate(sBDate,sEDate);
+	}
+	function checkBEdate(sBDate,sEDate)
+	{
+		var aymd1 = sBDate.split(' ')[0].split('-');
+		var aymd2 = sEDate.split(' ')[0].split('-');
+		if (aymd1.length < 3 || aymd2.length < 3 ) {
+			alert ('日期選擇錯誤!!');
+			return false;
+		}
+		var nbdate = parseInt(aymd1[0])*1000000 + parseInt(aymd1[1])*10000 + parseInt(aymd1[2])*100;
+		var nedate = parseInt(aymd2[0])*1000000 + parseInt(aymd2[1])*10000 + parseInt(aymd2[2])*100;
+		if (nbdate > nedate) {
+			alert('您所輸入的起始日期大於結束日期');
+			return false;
+		}
+		return true;
+	}
+//--></SCRIPT>
+<INPUT type="button" name="BB" value="查詢" onclick="javascript:goC();">
+</td></tr>
+<tr id="oScrollHead"><td class="t12" colspan="15" style="text-align:right;">
+</td></tr>
+<TR id="oScrollMenu">
+<td class="t2">&nbsp;</td>
+<td class="t2" colspan="7">融資</td>
+<td class="t2" colspan="6">融券</td><td class="t2">資券</td>
+</tr>
+<tr id="oScrollMenu" align="center">
+<TD class="t2" nowrap>日期</TD>
+<TD class="t2" nowrap>買進</TD>
+<TD class="t2" nowrap>賣出</TD>
+<TD class="t2" nowrap>現償</TD>
+<TD class="t2" nowrap>餘額</TD>
+<TD class="t2" nowrap>增減</TD>
+<TD class="t2" nowrap>限額</TD>
+<TD class="t2" nowrap>使用率</TD>
+<TD class="t2" nowrap>賣出</TD>
+<TD class="t2" nowrap>買進</TD>
+<TD class="t2" nowrap>券償</TD>
+<TD class="t2" nowrap>餘額</TD>
+<TD class="t2" nowrap>增減</TD>
+<TD class="t2" nowrap>券資比</TD>
+<TD class="t2" nowrap>相抵</TD>
+</TR>
+<TR>
+<TD nowrap class="t3n0">115/12/11</TD>
+<TD nowrap class="t3n1">1,359</td>
+<TD nowrap class="t3n1">2,864</td>
+<TD nowrap class="t3n1">13</td>
+<TD nowrap class="t3n1">77,095</td>
+<TD nowrap class="t3n1">-1,518</td>
+<TD nowrap class="t3n1">1,125,000</td>
+<TD nowrap class="t3n1">6.85%</td>
+<TD nowrap class="t3n1">0</td>
+<TD nowrap class="t3n1">210</td>
+<TD nowrap class="t3n1">0</td>
+<TD nowrap class="t3n1">4,868</td>
+<TD nowrap class="t3n1">-210</td>
+<TD nowrap class="t3n1">6.31%</td>
+<TD nowrap class="t3n1">0</td>
+</TR>
+<TR>
+<TD nowrap class="t3n0">115/12/10</TD>
+<TD nowrap class="t3n1">4,124</td>
+<TD nowrap class="t3n1">826</td>
+<TD nowrap class="t3n1">1</td>
+<TD nowrap class="t3n1">78,613</td>
+<TD nowrap class="t3n1">3,297</td>
+<TD nowrap class="t3n1">1,125,000</td>
+<TD nowrap class="t3n1">6.99%</td>
+<TD nowrap class="t3n1">1,708</td>
+<TD nowrap class="t3n1">86</td>
+<TD nowrap class="t3n1">13</td>
+<TD nowrap class="t3n1">5,078</td>
+<TD nowrap class="t3n1">1,609</td>
+<TD nowrap class="t3n1">6.46%</td>
+<TD nowrap class="t3n1">29</td>
+</TR>
+<TR>
+<TD nowrap class="t3n0">115/12/09</TD>
+<TD nowrap class="t3n1">847</td>
+<TD nowrap class="t3n1">1,041</td>
+<TD nowrap class="t3n1">7</td>
+<TD nowrap class="t3n1">75,316</td>
+<TD nowrap class="t3n1">-201</td>
+<TD nowrap class="t3n1">1,125,000</td>
+<TD nowrap class="t3n1">6.69%</td>
+<TD nowrap class="t3n1">0</td>
+<TD nowrap class="t3n1">239</td>
+<TD nowrap class="t3n1">9</td>
+<TD nowrap class="t3n1">3,469</td>
+<TD nowrap class="t3n1">-248</td>
+<TD nowrap class="t3n1">4.61%</td>
+<TD nowrap class="t3n1">0</td>
+</TR>
+<TR>
+<TD nowrap class="t3n0">115/12/08</TD>
+<TD nowrap class="t3n1">2,171</td>
+<TD nowrap class="t3n1">719</td>
+<TD nowrap class="t3n1">5</td>
+<TD nowrap class="t3n1">75,517</td>
+<TD nowrap class="t3n1">1,447</td>
+<TD nowrap class="t3n1">1,125,000</td>
+<TD nowrap class="t3n1">6.71%</td>
+<TD nowrap class="t3n1">360</td>
+<TD nowrap class="t3n1">244</td>
+<TD nowrap class="t3n1">2,091</td>
+<TD nowrap class="t3n1">3,717</td>
+<TD nowrap class="t3n1">-1,975</td>
+<TD nowrap class="t3n1">4.92%</td>
+<TD nowrap class="t3n1">0</td>
+</TR>
+<TR>
+<TD nowrap class="t3n0">115/12/07</TD>
+<TD nowrap class="t3n1">1,311</td>
+<TD nowrap class="t3n1">1,953</td>
+<TD nowrap class="t3n1">16</td>
+<TD nowrap class="t3n1">74,070</td>
+<TD nowrap class="t3n1">-658</td>
+<TD nowrap class="t3n1">1,125,000</td>
+<TD nowrap class="t3n1">6.58%</td>
+<TD nowrap class="t3n1">12</td>
+<TD nowrap class="t3n1">698</td>
+<TD nowrap class="t3n1">0</td>
+<TD nowrap class="t3n1">5,692</td>
+<TD nowrap class="t3n1">-686</td>
+<TD nowrap class="t3n1">7.68%</td>
+<TD nowrap class="t3n1">0</td>
+</TR>
+<TR id="oScrollFoot">
+<TD class="t3t1" colspan=5>合計融資餘額增減數</td>
+<TD class="t3n1" colspan=3>2,367</td>
+<TD class="t3t1" colspan=4>合計融券餘額增減數</td>
+<TD class="t3n1" colspan=3>-1,510</td>
+</TR>
+</table>
+</td></tr>
+</table>
+</form>
+<script language="javascript"><!--
+function goA()
+{
+var i = document.S.D.selectedIndex;
+i = document.S.D.options[i].value;
+if (i > 0) {
+window.location.href = '/z/zc/zcn/zcn.djhtm?a=2344&b='+i ;
+}
+}
+function goC()
+{
+	if (CheckDate()) {
+	var bDate = document.S.bDate.value;		//起始日期 
+	var eDate = document.S.eDate.value;		//結束日期 
+		sURL = '/z/zc/zcn/zcn.djhtm?a=2344&c=' + bDate + '&d=' + eDate;
+		window.location.href = sURL;
+	}
+}
+//--></script>
+
+<script language="JavaScript"><!--
+	var $DJWebGraph1;
+	var sRenderTo = 'SysJustWebGraphDIV';
+	var flag = 'True';
+	var dataCount = 0;
+
+	if (flag == 'True')
+	{
+		$(document).ready(function () {
+			if (!!$DJWebGraph) {
+				$DJWebGraph1 = new $DJWebGraph();
+				$DJWebGraph1.CallBack = GetBcdData;
+
+				$DJWebGraph1.CreateGraphObject({
+					'CanvasClass': 'canvas', //表示為複合式圖形
+					'ID': 'ZCL3',
+					'Width': '600',
+					'Height': '350',
+					'RenderTo': sRenderTo,
+					'Type': [['Trade:R'], ['Trade:L', 'Bar'], ['Trade:L', 'Bar'], ['Trade:R']],
+					'Title': [['華邦電股價'], ['融資餘額', '融資增減'], ['融券餘額', '融券增減'], ['券資比%']],
+					'Unit': [['元'], ['張'], ['張'], ['%']],
+					'LineColor': [['0089E9'], ['FF00FF', '13B5B1'], ['8FC31F', '00D2FF'], ['FF1868']],
+					'BgColor': 'FFFFFF',
+					'Mark': 'none',
+					'BCDUrl': '/Z/ZC/ZCN/CZCN.DJBCD?A=2344&B=Y'
+				});
+
+				$DJWebGraph1.GraphObj.setDrawCall(function() {
+					// base 0
+					$DJWebGraph1.GraphObj.moveTip(dataCount - 1);
+				});
+			}
+		});
+	}
+    function GetBcdData(data) {
+        if (!!data.length) {
+            var arrData = data.split(' ');
+            var X = arrData[0];
+            var ArrY = [
+				[arrData[1]],
+                [arrData[2], arrData[4]],
+				[arrData[3], arrData[5]],
+                [arrData[6]]
+			];
+
+			dataCount = X.length;
+            $DJWebGraph1.SetGraphBcd({ 'X': X, 'Y': ArrY });
+        }
+    }
+
+	function changeStkID() {
+		var sUrl;
+		var i = document.S.D.options[document.S.D.selectedIndex].value;
+		if (CheckDate()) {
+			var bDate = document.S.bDate.value;		//起始日期
+			var eDate = document.S.eDate.value;		//結束日期
+		}
+		stk = document.S.stk.options[document.S.stk.selectedIndex].value;
+		if (i>0)
+			sUrl = '/z/zc/zcn/zcn.djhtm?a=' + stk + '&b=' + i;
+		else
+			sUrl = '/z/zc/zcn/zcn.djhtm?a=' + stk + '&b=' + i + '&c=' + bDate + '&d=' + eDate;
+		self.location = sUrl;
+	}
+// --></script>
+<script language="javascript"><!--
+if(typeof(ContentCenterEnd) == 'function'){ 	ContentCenterEnd();
+ } 
+//--></script>
+</td><td valign="top" align="right">
+<script language="javascript" src="/z/js/SR.js"></script>
+</td></tr>
+<tr><td colspan="3" valign="top">
+<script language="javascript" src="/z/js/SD.js"></script>
+</td></tr></table>
+</div>
+</body>
+</html>

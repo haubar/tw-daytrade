@@ -1,0 +1,108 @@
+// netlify/functions/lib/nextday/sources/fubon.mjs
+//
+// 富邦 e-Broker（fubon-ebrokerdj.fbs.com.tw）分點明細頁的抓取與解析。
+// M0 可行性測試版本：只處理 zgb0（分點明細，買超／賣超各約 50 檔）。
+//
+// 頁面特性（2026-12-13 實測，fixtures 在 test/nextday/fixtures/）：
+// - 編碼 Big5，需以 TextDecoder('big5') 解碼原始位元組。
+// - ETF 列：<a href="javascript:Link2Stk('00712');">00712復華富時不動產</a>
+// - 一般股票列：名稱由腳本輸出 GenLink2stk('AS1802','台玻')，文字抽取時是空白，需解析原始 HTML。
+// - 數字欄位缺漏或無法解析的列不補 0，放進 malformed。
+// - 單位：c=E 張數；c=B 金額（仟元）。
+// - 日期：d=1 近一日；e=YYYY-M-D&f=YYYY-M-D 指定區間（實測可回補到 2025 年）。
+
+export const FUBON_HOST = 'https://fubon-ebrokerdj.fbs.com.tw';
+
+/**
+ * 組分點明細網址。分點代號原樣放入（可能是 9268 或 0037003700390063 這種 hex 形式）。
+ * @param {{a:string,b:string,unit?:'E'|'B',date?:string}} p date 為 YYYY-MM-DD；省略則取近一日
+ */
+export function buildBranchUrl({ a, b, unit = 'E', date }) {
+  const base = `${FUBON_HOST}/z/zg/zgb/zgb0.djhtm?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&c=${unit}`;
+  if (!date) return `${base}&d=1`;
+  const [y, m, d] = date.split('-').map((s) => Number(s));
+  const ymd = `${y}-${m}-${d}`;
+  return `${base}&e=${ymd}&f=${ymd}`;
+}
+
+export function decodeBig5(buffer) {
+  return new TextDecoder('big5').decode(buffer);
+}
+
+function toNumber(text) {
+  const cleaned = String(text).replace(/,/g, '').trim();
+  if (cleaned === '' || cleaned === '-') return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseRows(sectionHtml) {
+  const rows = [];
+  const malformed = [];
+  const trs = sectionHtml.split(/<tr[^>]*>/i).slice(1);
+  for (const tr of trs) {
+    let code = null;
+    let name = null;
+    const gen = tr.match(/GenLink2stk\('([^']*)','([^']*)'\)/);
+    const link = tr.match(/Link2Stk\('([^']*)'\);?"?>([^<]*)</);
+    if (gen) {
+      code = gen[1].replace(/^AS/, '');
+      name = gen[2].trim();
+    } else if (link) {
+      code = link[1];
+      name = link[2].trim().replace(new RegExp(`^${code}`), '').trim();
+    } else {
+      continue; // 表頭等非資料列
+    }
+    const nums = [...tr.matchAll(/<td class="t3n1"[^>]*>([^<]*)<\/td>/gi)].map((m) => toNumber(m[1]));
+    if (nums.length !== 3 || nums.some((n) => n === null)) {
+      malformed.push({ code, name });
+      continue;
+    }
+    const [buy, sell, net] = nums;
+    rows.push({ code, name, buy, sell, net });
+  }
+  return { rows, malformed };
+}
+
+/**
+ * 解析分點明細頁 HTML（已解碼為字串）。
+ * @returns {{dataDate:string|null, unit:'lots'|'kNTD'|null, brokerId:string|null, branchId:string|null,
+ *   buy:Array, sell:Array, malformed:Array}}
+ */
+export function parseBranchPage(html) {
+  const dateMatch = html.match(/資料日期：(\d{4})(\d{2})(\d{2})/);
+  const dataDate = dateMatch ? `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}` : null;
+  const unitMatch = html.match(/單位：(張數|仟元)/);
+  const unit = unitMatch ? (unitMatch[1] === '張數' ? 'lots' : 'kNTD') : null;
+  const combo = html.match(/GenFundCorpCombo\('([^']*)','([^']*)'/);
+
+  const sellHeaderIdx = html.search(/colspan="4">賣超</);
+  const buyHeaderIdx = html.search(/colspan="4">買超</);
+  const buyPart = buyHeaderIdx >= 0 ? html.slice(buyHeaderIdx, sellHeaderIdx >= 0 ? sellHeaderIdx : undefined) : '';
+  const sellPart = sellHeaderIdx >= 0 ? html.slice(sellHeaderIdx) : '';
+  const buy = parseRows(buyPart);
+  const sell = parseRows(sellPart);
+
+  return {
+    dataDate,
+    unit,
+    brokerId: combo ? combo[1] : null,
+    branchId: combo ? combo[2] : null,
+    buy: buy.rows,
+    sell: sell.rows,
+    malformed: [...buy.malformed.map((r) => ({ ...r, side: 'buy' })), ...sell.malformed.map((r) => ({ ...r, side: 'sell' }))],
+  };
+}
+
+/** 抓取並解析一個分點一日的明細。失敗時丟錯，由呼叫端決定是否繼續其他分點。 */
+export async function fetchBranchDaily({ a, b, unit = 'E', date }, { fetchImpl = fetch, timeoutMs = 15000 } = {}) {
+  const url = buildBranchUrl({ a, b, unit, date });
+  const res = await fetchImpl(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw new Error(`fubon zgb0 HTTP ${res.status} (${url})`);
+  const html = decodeBig5(new Uint8Array(await res.arrayBuffer()));
+  return { url, ...parseBranchPage(html) };
+}

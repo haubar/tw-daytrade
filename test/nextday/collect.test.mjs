@@ -83,7 +83,7 @@ test('collectDay：全部來源成功 → complete，資料組合正確', async 
   const b = branches.find((r) => r.code === '2344');
   assert.deepEqual(b, {
     date: D, brokerId: '9200', branchId: '9268', branchName: '凱基-台北', code: '2344', name: '華邦電', side: 'buy',
-    buyLots: 4087, sellLots: 2472, netLots: 1615, buyAmtK: 417197, sellAmtK: 252019, netAmtK: 165178,
+    buyLots: 4087, sellLots: 2472, netLots: 1615, buyAmtK: 417197, sellAmtK: 252019, netAmtK: 165178, changePct: -7.34,
   });
   // 只出現在張數頁或金額頁其中之一的列，另一種單位記 null
   assert.ok(branches.some((r) => r.netLots !== null && r.netAmtK === null) || branches.some((r) => r.netAmtK !== null && r.netLots === null));

@@ -9,8 +9,8 @@ import { computeReplayRates } from '../../netlify/functions/lib/nextday/strategi
 import { keys, memoryStore } from '../../netlify/functions/lib/nextday/store.mjs';
 
 const FIX = fileURLToPath(new URL('./fixtures/zco0_2344_9200_9268_20261101_20261211.big5.html', import.meta.url));
-const CFG = { windowDays: 60, minSamples: 1, defaultRate: 0.5, minSampleNetLots: 100, gapfillPauseMs: 0 };
-const r = (branchId, code, side, netLots) => ({ brokerId: '9200', branchId, code, side, netLots, netAmtK: null });
+const CFG = { windowDays: 60, minSamples: 1, defaultRate: 0.5, aggregate: 'mean', sampleMinChangePct: 6, sampleNetLots: 500, sampleNetAmtK: 30000, gapfillPauseMs: 0 };
+const r = (branchId, code, side, netLots) => ({ brokerId: '9200', branchId, code, side, netLots, netAmtK: null, changePct: 8 });
 
 test('zco0：網址與解析（真實樣本 11/02–12/11）', () => {
   assert.equal(
@@ -29,7 +29,7 @@ const days = [
   { date: '2026-12-11', rows: [] }, // 2344、3333 都不在榜上
 ];
 
-test('findGaps／groupGaps：只找普通股、達最小樣本、T+1 不在榜上的', () => {
+test('findGaps／groupGaps：只找回吐率樣本（大漲大買普通股）且 T+1 不在榜上的', () => {
   const gaps = findGaps(days, {}, CFG);
   assert.deepEqual(gaps.map((g) => `${g.code}@${g.date}`).sort(), ['2344@2026-12-11', '3333@2026-12-11']);
   const groups = groupGaps([...gaps, { branchId: '9268', brokerId: '9200', code: '2344', date: '2026-11-20' }]);

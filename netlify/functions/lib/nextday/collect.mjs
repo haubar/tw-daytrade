@@ -206,10 +206,13 @@ export function buildStocks(date, parts, companies) {
 /** 由分點 part 組出 branchDaily。 */
 export function buildBranches(date, parts, branches) {
   const out = [];
+  // 寫入個股當天漲跌幅，回吐率挑樣本時不必再讀整天的個股資料
+  const chg = new Map();
+  for (const q of [...(parts.twseQuotes?.quotes || []), ...(parts.tpexQuotes || [])]) chg.set(q.code, q.changePct);
   for (const b of branches) {
     const p = parts[`branch-${b.a}-${b.b}`];
     if (!p) continue;
-    for (const r of p.rows) out.push({ date, brokerId: b.a, branchId: b.b, branchName: b.name, ...r });
+    for (const r of p.rows) out.push({ date, brokerId: b.a, branchId: b.b, branchName: b.name, ...r, changePct: chg.has(r.code) ? chg.get(r.code) : null });
   }
   return out;
 }

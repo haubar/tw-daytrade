@@ -6,6 +6,7 @@
 
 import { keys } from './store.mjs';
 import { fetchZco0 } from './sources/fubon.mjs';
+import { isReplaySample } from './strategies/replay.mjs';
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 export const isCommon = (code) => /^[1-9]\d{3}$/.test(code);
@@ -30,7 +31,8 @@ export function findGaps(days, supp, cfg) {
     const t1 = sorted[i + 1];
     const present = new Set(t1.rows.map((r) => `${r.branchId}:${r.code}`));
     for (const r of t.rows) {
-      if (r.side !== 'buy' || !isCommon(r.code) || r.netLots === null || r.netLots < cfg.minSampleNetLots) continue;
+      // 只補會用到的樣本；zco0 是張數，T 日要有張數才能相除
+      if (!isReplaySample(r, cfg) || r.netLots === null) continue;
       const key = `${r.branchId}:${r.code}`;
       if (present.has(key) || supp?.[t1.date]?.[key] !== undefined) continue;
       gaps.push({ branchId: r.branchId, brokerId: r.brokerId, code: r.code, date: t1.date });

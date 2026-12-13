@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MISSING, changeTone, flagTone, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
-  marketStateLabel, positionLabel, riskLabel, topRiskFactors,
+  fmtTaipeiTime, marketStateLabel, positionLabel, riskLabel, topRiskFactors,
 } from '../../src/nextday/lib/format.js';
 
 test('缺值一律顯示「—」，不當 0', () => {
@@ -70,4 +70,11 @@ test('主要風險因子：依得分占滿分比例，略過缺值與 0 分', ()
   ];
   assert.deepEqual(topRiskFactors(f), ['振幅', '當沖率']);
   assert.deepEqual(topRiskFactors(undefined), []);
+});
+
+test('台北時間', () => {
+  assert.equal(fmtTaipeiTime('2026-12-10T14:45:00.000Z'), '12-10 22:45');
+  assert.equal(fmtTaipeiTime('2026-12-10T16:30:00.000Z'), '12-11 00:30');
+  assert.equal(fmtTaipeiTime(null), MISSING);
+  assert.equal(fmtTaipeiTime('bad'), MISSING);
 });

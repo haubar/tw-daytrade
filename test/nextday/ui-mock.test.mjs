@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { MOCK_DAYS, MOCK_INDEX, mockDay } from '../../src/nextday/mock/index.js';
 import { loadIndex, loadSignals } from '../../src/nextday/lib/api.js';
 
-const DAY_KEYS = ['date', 'tradeDate', 'configVersion', 'computedAt', 'market', 'sectors', 'signals', 'dataQuality'];
+const DAY_KEYS = [
+  'date', 'tradeDate', 'configVersion', 'computedAt', 'historical', 'market', 'sectors', 'excluded', 'replay', 'signals', 'dataQuality',
+];
+const OPTIONAL_DAY_KEYS = ['filledAt'];
 const SIGNAL_KEYS = [
   'code', 'name', 'market', 'industry', 'hotSectors', 'strategy', 'label', 'pressure', 'support', 'risk', 'riskLevel',
   'position', 'close', 'changePct', 'volumeLots', 'factors', 'branches', 'entry', 'flags', 'trendTags', 'fubonUrl', 'backfilled',
@@ -13,8 +16,12 @@ const FACTOR_KEYS = ['key', 'label', 'value', 'display', 'score', 'max', 'missin
 
 test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
   for (const day of Object.values(MOCK_DAYS)) {
-    assert.deepEqual(Object.keys(day).sort(), [...DAY_KEYS].sort());
+    assert.deepEqual(Object.keys(day).filter((k) => !OPTIONAL_DAY_KEYS.includes(k)).sort(), [...DAY_KEYS].sort());
     assert.ok(['bearish', 'neutral', 'bullish'].includes(day.market.state));
+    assert.ok(Array.isArray(day.market.reasons) && day.market.reasons.length > 0);
+    for (const sec of day.sectors) assert.ok(Number.isInteger(sec.stocks) && sec.count <= sec.stocks);
+    for (const e of day.excluded) assert.deepEqual(Object.keys(e).sort(), ['code', 'name', 'reason']);
+    for (const r of Object.values(day.replay)) assert.deepEqual(Object.keys(r).sort(), ['flags', 'median', 'missing', 'rate', 'samples']);
     for (const s of day.signals) {
       assert.deepEqual(Object.keys(s).sort(), [...SIGNAL_KEYS].sort(), s.code);
       assert.ok(['S1', 'S2', 'NONE'].includes(s.strategy));
@@ -25,7 +32,7 @@ test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
       for (const k of ['pressure', 'support', 'risk']) {
         assert.ok(s[k] >= 0 && s[k] <= 100, `${s.code} ${k}=${s[k]}`);
         for (const f of s.factors[k]) {
-          assert.deepEqual(Object.keys(f).sort(), [...FACTOR_KEYS].sort());
+          assert.deepEqual(Object.keys(f).filter((x) => x !== 'note').sort(), [...FACTOR_KEYS].sort());
           if (f.missing) assert.equal(f.score, null);
         }
       }
@@ -37,6 +44,10 @@ test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
       const riskKeys = s.factors.risk.map((x) => x.key);
       if (s.strategy === 'S1') assert.ok(!riskKeys.includes('shortSqueeze'), `${s.code} 做多不應有 shortSqueeze`);
       if (s.strategy === 'S2') assert.ok(!riskKeys.includes('marketBearish'), `${s.code} 放空不應有 marketBearish`);
+      if (s.entry) {
+        assert.equal(typeof s.entry.skipIfOpenAbovePct, 'number');
+        assert.ok(s.entry.limitUpPrice > s.close, `${s.code} 漲停價應高於收盤`);
+      }
       if (s.riskLevel === 'high') assert.equal(s.position, 'none', `${s.code} 風險高應為 none`);
       if (s.riskLevel === 'medium') assert.notEqual(s.position, 'full', `${s.code} 風險中不可為 full`);
       assert.match(s.fubonUrl, /^https:\/\/fubon-ebrokerdj\.fbs\.com\.tw\//);
@@ -50,6 +61,9 @@ test('範例資料涵蓋高風險、S2、NONE、缺值', () => {
   assert.ok(all.some((s) => s.strategy === 'S2'));
   assert.ok(all.some((s) => s.strategy === 'NONE'));
   assert.ok(all.some((s) => s.factors.support.some((f) => f.missing)));
+  assert.ok(all.some((s) => Object.values(s.factors).flat().some((f) => f.note)));
+  assert.ok(Object.values(MOCK_DAYS).some((d) => d.excluded.length > 0));
+  assert.ok(Object.values(MOCK_DAYS).some((d) => d.filledAt));
   assert.equal(Object.keys(MOCK_INDEX.dates).length, Object.keys(MOCK_DAYS).length);
   assert.equal(mockDay('1999-01-01').date, '2026-12-11');
 });

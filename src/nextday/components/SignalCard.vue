@@ -64,6 +64,14 @@
         <dd>{{ signal.entry.side === 'short' ? '放空（先賣後買）' : '做多' }}</dd>
         <dt class="text-mute">開盤漲幅</dt>
         <dd class="font-mono">{{ fmtRange(signal.entry.openRangePct) }}</dd>
+        <template v-if="signal.entry.skipIfOpenAbovePct != null">
+          <dt class="text-mute">不做</dt>
+          <dd>開盤漲幅超過 <span class="font-mono">{{ signal.entry.skipIfOpenAbovePct }}%</span></dd>
+        </template>
+        <template v-if="signal.entry.limitUpPrice != null">
+          <dt class="text-mute">T+1 漲停價</dt>
+          <dd class="font-mono">{{ fmtPrice(signal.entry.limitUpPrice) }}</dd>
+        </template>
         <dt class="text-mute">觸發</dt>
         <dd>{{ signal.entry.trigger }}</dd>
         <dt class="text-mute">停損</dt>

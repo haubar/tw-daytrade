@@ -72,7 +72,8 @@ async function concentration5d({ store, date, code, dates5, volLots5, fetchImpl,
 
 export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial', now = new Date() }) {
   const startedAt = Date.now();
-  const deadline = config.score?.budgetMs ? startedAt + config.score.budgetMs : null;
+  // 時限只給排程（30 秒上限）用；本機重建歷史不設時限，避免集中度因「超過時限」而缺值
+  const deadline = mode !== 'historical' && config.score?.budgetMs ? startedAt + config.score.budgetMs : null;
   const existing = await store.get(keys.signals(date), { type: 'json' });
   if (existing && mode === 'initial') return { date, skipped: '已有訊號，不重寫', count: existing.signals.length };
 

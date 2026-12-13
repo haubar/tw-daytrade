@@ -104,5 +104,50 @@ export async function fetchBranchDaily({ a, b, unit = 'E', date }, { fetchImpl =
   });
   if (!res.ok) throw new Error(`fubon zgb0 HTTP ${res.status} (${url})`);
   const html = decodeBig5(new Uint8Array(await res.arrayBuffer()));
-  return { url, ...parseBranchPage(html) };
+  return { url, html, ...parseBranchPage(html) };
+}
+
+/**
+ * 合併同一分點同一天的張數頁（E）與金額頁（B）。
+ * 兩頁各自依張數／金額排前 50，名單可能不同；只出現在其中一頁的欄位記 null，不補 0。
+ * @returns {Array<{code,name,side,buyLots,sellLots,netLots,buyAmtK,sellAmtK,netAmtK}>}
+ */
+export function mergeBranchUnits(lotsPage, amountPage) {
+  const byCode = new Map();
+  const put = (rows, side, kind) => {
+    for (const r of rows || []) {
+      const key = `${side}:${r.code}`;
+      const row = byCode.get(key) ?? {
+        code: r.code, name: r.name, side,
+        buyLots: null, sellLots: null, netLots: null,
+        buyAmtK: null, sellAmtK: null, netAmtK: null,
+      };
+      if (kind === 'lots') Object.assign(row, { buyLots: r.buy, sellLots: r.sell, netLots: r.net });
+      else Object.assign(row, { buyAmtK: r.buy, sellAmtK: r.sell, netAmtK: r.net });
+      byCode.set(key, row);
+    }
+  };
+  put(lotsPage?.buy, 'buy', 'lots');
+  put(lotsPage?.sell, 'sell', 'lots');
+  put(amountPage?.buy, 'buy', 'amount');
+  put(amountPage?.sell, 'sell', 'amount');
+  return [...byCode.values()];
+}
+
+/**
+ * 抓一個分點某日的張數頁與金額頁並合併；資料日期與要求日期不符（未更新或休市）就丟錯。
+ */
+export async function fetchBranchDay(branch, date, opts = {}) {
+  const lots = await fetchBranchDaily({ a: branch.a, b: branch.b, unit: 'E', date }, opts);
+  if (opts.pauseMs) await new Promise((r) => setTimeout(r, opts.pauseMs));
+  const amount = await fetchBranchDaily({ a: branch.a, b: branch.b, unit: 'B', date }, opts);
+  for (const p of [lots, amount]) {
+    if (p.dataDate !== date) throw new Error(`富邦 ${branch.name} 資料日期 ${p.dataDate} 與要求 ${date} 不同`);
+    if (p.branchId !== branch.b) throw new Error(`富邦回應分點 ${p.branchId} 與要求 ${branch.b} 不同`);
+  }
+  return {
+    rows: mergeBranchUnits(lots, amount),
+    malformed: [...lots.malformed, ...amount.malformed],
+    raw: { E: lots.html, B: amount.html },
+  };
 }

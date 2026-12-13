@@ -57,3 +57,51 @@
 ### 下一步
 
 - 上面第 1–3 點確認後進入 M1（資料收集：branchDaily／stockDaily 寫入新的 Blobs store、排程、缺漏標示）。
+
+## M1 資料收集（2026-12-14，程式完成，驗收待正式上線）
+
+### 完成項目
+
+- 證交所解析 `sources/twse.mjs`：MI_INDEX（個股行情、加權指數、漲跌家數）、T86（外資含外資自營商；自營商分自行買賣與避險）、MI_MARGN、FMTQIK（20 日線）、處置公告、上市公司清單（普通股與產業別）。
+- 櫃買解析 `sources/tpex.mjs`：每日行情、三大法人（欄位名重複，依位置取值並檢查欄數 24）、融資融券、處置公告、上櫃公司清單。
+- 富邦：張數頁與金額頁合併成一筆分點資料，只出現在其中一頁的單位記 null；回應的資料日期或分點代號與要求不符就記為 error。
+- `collect.mjs`：
+  - 每個來源存成獨立的 part，各自記狀態（ok／nodata／error／skipped）。
+  - 先抓上市、上櫃行情判斷是否開盤，休市就停止。
+  - 證交所依序抓、每次間隔 1.5 秒；富邦依序抓、間隔 0.5 秒、逾時 8 秒；三組來源之間並行。
+  - 總時限 22 秒，未抓的來源留給下一次。
+  - 重跑同一天時只補抓不是 ok 的來源。
+- `store.mjs`：新的 Blobs store `nextday`，key 規則：
+  - `day/{date}/{status|stocks|branches|market}.json`
+  - `day/{date}/part/*`
+  - `day/{date}/raw/*.html`（富邦原始頁）
+  - `ref/companies.json`（7 天更新一次）
+  - `index/dates.json`
+- `nextday-collect.mjs`：排程 UTC 10:30、14:30（台灣 18:30、22:30），週一到週五。現有 18:00 的排程不動。
+- `nextday-data.mjs`：唯讀端點，可查索引、單日狀態、market／stocks／branches，也能用 `code` 篩單一個股。
+- `scripts/nextday-backfill.mjs`：本機回補，支援 `--from/--to`、`--dates`、`--force`、`--dry-run`。
+- 刪除 M0 的 `nextday-probe.mjs`。
+- `config/nextday.json`：收集參數與大盤濾網門檻（起始假設）。
+
+### 驗證結果
+
+- `npm test` 通過（nextday 21 項，含解析、部分來源失敗、重跑補抓、休市、富邦日期不符）。`npm run build` 通過。
+- 本機 dry-run 抓真實資料：
+  - 2026-12-11、2026-12-10 都完整，普通股 1,983 檔，分點列 708／737 列，各約 8 秒。
+  - 2026-12-13（週日）判斷為休市，0.1 秒結束。
+- 抽查 2026-12-11 的 2344 華邦電：
+  - 凱基-台北 4,087／2,472／1,615、摩根大通 1,751／813／938、美林 1,861／959／902，和富邦 `zco` 頁一致。
+  - 融資餘額 77,095、融券 4,868，和富邦 `zcn` 頁一致。
+- 富邦 `zco0`（單一分點歷史頁）同一天顯示 1,616 張，比 `zgb0` 多 1 張，推測是兩頁的進位方式不同。回吐率以 `zgb0` 為主，`zco0` 只用來補缺。
+- draft deploy `https://nextday-m1--tw-daytrade.netlify.app`：函式打包正常，`nextday-data` 回空索引，`nextday-collect` 用網址呼叫回 403（排程函式本來就不能用網址觸發）。
+
+### 未解問題
+
+1. **驗收需要正式上線**：排程只在 production 執行。要 merge 到 main 並部署（或由克拉克 push），也要決定要不要先用回補把過去 5 個交易日寫進 `nextday` store。
+2. 公司清單只有「目前」的資料。回補歷史日期時，已下市的公司不會出現（倖存者偏差），M3 統計時要注意。
+3. 處置股只保留 T 日當天仍有效、或之後才開始的期間；S1「非處置股」要看 T 日還是 T+1 日，M2 前確認。
+
+### 下一步
+
+- 正式上線後連續觀察 5 個交易日，每天看 `nextday-data` 索引確認 `complete`，再抽查 10 筆。
+- 驗收通過後進入 M2。

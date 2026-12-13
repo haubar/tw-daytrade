@@ -1,0 +1,27 @@
+{
+  "_note": "隔日沖模組參數。所有門檻與權重都是起始假設、尚未回測（PLAN §0-7）。改動時 version 要加一。",
+  "version": "2026-12-14.1",
+  "collect": {
+    "timeoutMs": 15000,
+    "timeoutByGroup": {
+      "fubon": 8000
+    },
+    "pauseMs": 1500,
+    "pauseByGroup": {
+      "twse": 1500,
+      "tpex": 500,
+      "fubon": 500
+    },
+    "budgetMs": 22000,
+    "companiesMaxAgeDays": 7,
+    "scheduleTaipei": [
+      "18:30",
+      "22:30"
+    ]
+  },
+  "marketFilter": {
+    "bearishTaiexDropPct": -1.5,
+    "bearishAdvancerRatioPct": 30,
+    "maDays": 20
+  }
+}

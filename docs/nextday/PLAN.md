@@ -185,9 +185,11 @@ config/nextday.json        門檻、權重、版本號
 config/branches.json       觀察分點 {name,a,b,enabled}
 netlify/functions/         新增 nextday-*（現有檔案不動）
 netlify/functions/lib/nextday/
-  sources/                 富邦抓取與解析
+  sources/                 富邦、證交所、櫃買抓取與解析
+  collect.mjs、store.mjs   每日收集流程、Blobs store（名稱 nextday）
   strategies/              S1、S2、M（純函式：(data, config) => signals）
   eval/                    結果回填與統計
+scripts/nextday-backfill.mjs  本機歷史回補（npm run nextday:backfill）
 nextday.html
 src/nextday/               新頁面
 test/nextday/              測試與 fixtures
@@ -197,11 +199,17 @@ docs/nextday/              PLAN.md、PROGRESS.md
 資料結構（使用獨立的新 Blobs store）：
 
 ```
-branchDaily { date, branchId, code, buy, sell, net, unit }
-marketDaily { date, taiexClose, taiexChangePct, taiexMa20, advancers, decliners, unchanged }
-stockDaily  { date, code, name, market, industry, open, high, low, close, volume,
+marketDaily { date, taiexClose, taiexChangePct, taiexMa20, taiexVsMa20Pct,
+              advancers, decliners, unchanged, limitUp, limitDown, advancerRatio }
+stockDaily  { date, code, name, market, industryCode, industry, open, high, low, close,
+              prevClose, changePct, volume, value, note,
               foreignNet, trustNet, dealerSelfNet, dealerHedgeNet,
-              marginBal, shortBal }
+              marginBal, marginPrevBal, shortBal, shortPrevBal, disposal }
+branchDaily { date, brokerId, branchId, branchName, code, name, side,
+              buyLots, sellLots, netLots, buyAmtK, sellAmtK, netAmtK }
+單位：volume 與法人買賣為股；融資融券為張；分點為張（Lots）與仟元（AmtK）。缺值為 null。
+stockDaily 只含上市櫃普通股（公司基本資料清單，排除 ETF、權證、存託憑證）。
+disposal 為 T 日仍有效或之後才開始的處置期間 [{from,to}]，來源失敗時為 null。
 signal      { date, code, strategy, pressure, support, label,
               factors, configVersion, marketState }
 outcome     { signalKey, gapPct, toHighPct, toLowPct, o2cPct, netPct }

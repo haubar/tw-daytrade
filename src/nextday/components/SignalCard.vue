@@ -36,6 +36,8 @@
         <span class="font-body text-xs text-mute">{{ signal.label }}</span>
       </div>
 
+      <div v-if="outcome" class="mt-1.5"><OutcomeBadge :outcome="outcome" /></div>
+
       <div v-if="topRisks.length || signal.flags?.length" class="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
         <span v-if="topRisks.length" class="text-mute">主要風險：{{ topRisks.join('、') }}</span>
         <FlagList :flags="signal.flags" />
@@ -58,6 +60,8 @@
       <div v-if="high" class="rounded-sm border border-surge px-3 py-2 text-sm text-surge">
         風險高：不建議操作，僅列出供記錄。
       </div>
+
+      <OutcomeDetail v-if="outcome" :outcome="outcome" :trade-date="tradeDate" />
 
       <dl v-if="signal.entry" class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt class="text-mute">方向</dt>
@@ -94,12 +98,14 @@ import { computed, ref } from 'vue';
 import FlagList from './FlagList.vue';
 import FactorTable from './FactorTable.vue';
 import BranchTable from './BranchTable.vue';
+import OutcomeBadge from './OutcomeBadge.vue';
+import OutcomeDetail from './OutcomeDetail.vue';
 import {
   changeTone, fmtInt, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors,
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
 
-const props = defineProps({ signal: { type: Object, required: true } });
+const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String });
 const open = ref(false);
 
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };

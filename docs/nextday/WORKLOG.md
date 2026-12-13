@@ -63,3 +63,6 @@
 - 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜6b4f064
 - 04:20｜ac｜merge feature/nextday-ui（6b4f064）→ feature/nextday｜nextday 70 項、npm test／build 通過｜05b9034
 - 01:07｜f6｜任務 B：`npm run nextday:backfill -- --from 2026-10-30 --to 2026-12-11` 寫入正式 `nextday` store（克拉克確認）｜31 個交易日全部完整、0 休市、0 不完整；普通股 1,979–1,986 檔、分點列 678–738 列；每天 14–45 秒，總耗時 17 分 28 秒；依 ac 調整，未跑 nextday:score｜aa8c06f
+- 01:27｜f6｜任務 C：merge feature/nextday（f7be8f0，非 fast-forward，WORKLOG 衝突保留 ac 版本並補回 aa8c06f 那一行）；讀 PLAN §4、SIGNAL_SCHEMA M3｜—｜42b1707
+- 01:27｜f6｜任務 C 畫面規劃：報表、分點兩個新分頁，清單卡片加 T+1 結果｜克拉克確認，並要求非老手也能看懂（白話結論句、10 萬元換算、名詞解釋）｜—
+- 01:31｜f6｜任務 C：頁面改為上方四個分頁（每日清單／驗證報表／觀察分點／參數）；驗證報表（分組×範圍、白話結論句、10 萬元換算、樣本不足標示、保守近似警示、最近結果）；清單卡片加隔天結果徽章與明細；觀察分點頁；名詞解釋；M3 範例資料；真實訊號配上結果讀取失敗時不改用範例｜nextday 82 項通過；1200px／390px 截圖無 JS 錯誤（手機改格子排版避免橫向捲動）｜（本次）

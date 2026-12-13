@@ -97,15 +97,16 @@
 
 ### 3.7 M 大盤濾網（由上往下，先符合者為準）
 
-> 2026-12-13 克拉克決定：**不使用台指夜盤與費半**。原本「偏空」列的條件只有這兩項，拿掉後規則還沒定案，M2 前要確認（見 PROGRESS 未解問題）。
+> 2026-12-14 克拉克決定：**不使用台指夜盤與費半**，偏空改用 T 日收盤就有的資料判斷（方案 B）。門檻是起始假設，放 `config/nextday.json`。
 
-| 狀態 | 條件 | 動作 |
+| 狀態 | 條件（T 日收盤後） | 動作 |
 |---|---|---|
-| ~~偏空~~ | ~~台指夜盤 ≤ −1% 或費半 ≤ −2%~~（已取消） | — |
-| 中性 | 加權指數在 20 日線下 | 部位減半 |
+| 偏空 | 加權當日跌幅 ≥ 1.5% 或上漲家數比例 < 30% | 不做多 |
+| 中性 | 其他，或加權指數在 20 日線下 | 部位減半 |
 | 偏多 | 加權在 20 日線上 | 正常 |
 
-所有訊號照樣記錄並標上狀態，以便比較濾網是否有效。
+- 上漲家數比例＝上市上漲家數 ÷（上漲＋下跌家數），平盤不計。
+- 所有訊號照樣記錄並標上狀態與原始數值（加權漲跌、與 20 日線距離、上漲家數比例），以便比較濾網是否有效。
 
 ## 4. 驗證
 
@@ -197,7 +198,8 @@ docs/nextday/              PLAN.md、PROGRESS.md
 
 ```
 branchDaily { date, branchId, code, buy, sell, net, unit }
-stockDaily  { date, code, name, market, open, high, low, close, volume,
+marketDaily { date, taiexClose, taiexChangePct, taiexMa20, advancers, decliners, unchanged }
+stockDaily  { date, code, name, market, industry, open, high, low, close, volume,
               foreignNet, trustNet, dealerSelfNet, dealerHedgeNet,
               marginBal, shortBal }
 signal      { date, code, strategy, pressure, support, label,
@@ -207,7 +209,8 @@ outcome     { signalKey, gapPct, toHighPct, toLowPct, o2cPct, netPct }
 
 畫面：
 
-- 今日清單：策略分頁、分數排序、展開看理由、一鍵開富邦個股頁
+- 大盤區塊（清單頁上方）：M 狀態、加權漲跌、與 20 日線距離、漲跌家數、類股強弱
+- 今日清單：策略分頁、分數排序、展開看理由、一鍵開富邦個股頁；可切換「依類股分組」（官方產業別為主，repo 既有熱門板塊為輔助標籤）
 - 分點管理：清單、回吐率、樣本數
 - 驗證報表：勝率、期望值、對照組、依大盤狀態分組
 - 參數頁：第一版唯讀
@@ -217,7 +220,7 @@ outcome     { signalKey, gapPct, toHighPct, toLowPct, o2cPct, netPct }
 | 階段 | 內容 | 驗收 |
 |---|---|---|
 | M0 | 可行性測試 | Netlify 抓得到富邦頁面並解出股名與張數；歷史日期能否回補；方案支援背景函式（免費方案不支援，改用排程函式＋本機回補，2026-12-13 決定）；5 個分點代號正確（夜盤與費半已取消） |
-| M1 | 資料收集 | 連續 5 個交易日無缺漏，抽查 10 筆一致 |
+| M1 | 資料收集（分點、個股、大盤、產業別） | 連續 5 個交易日無缺漏，抽查 10 筆一致 |
 | M2 | S1、S2、M 與清單頁 | 同輸入同結果；可看因子明細 |
 | M3 | 回填與報表 | 成本計算有測試；無未來資料混入 |
 | M4 | S3–S5 | 各有測試與獨立統計 |

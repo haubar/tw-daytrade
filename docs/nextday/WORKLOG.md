@@ -29,4 +29,6 @@
 - 01:25｜ac｜聯繫協作對話 f6，請它讀計畫；f6 回報 10 項 M2 風險｜—｜—
 - 01:35｜ac｜查證：S1 候選池每天 2–10 檔；ZGK_F 無日期參數；證交所／櫃買當沖統計可查歷史（含可當沖名單、暫停先賣後買註記）｜—｜—
 - 01:45｜ac｜PLAN v0.3：只做當沖、新增當沖風險 R、處置看 T+1、M2 各項決定｜克拉克確認｜b0f4cec
-- 01:50｜ac｜新增 WORKLOG.md、SIGNAL_SCHEMA.md｜—｜（本次）
+- 01:50｜ac｜新增 WORKLOG.md、SIGNAL_SCHEMA.md｜—｜d6e2e8f
+- 01:55｜ac｜分工環境：f6 在主目錄 `feature/nextday-ui`；ac 在 worktree `../tw-daytrade-strategy` 的 `feature/nextday`｜—｜—
+- 02:00｜ac｜PLAN：新增 M5 系統使用文件（教學）、工作記錄規則｜克拉克要求｜（本次）

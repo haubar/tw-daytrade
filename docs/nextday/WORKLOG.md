@@ -62,6 +62,11 @@
 - 04:15｜ac｜通知 f6：回補完先不要重建訊號，等 gapfill 完成｜—｜—
 - 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜6b4f064
 - 04:20｜ac｜merge feature/nextday-ui（6b4f064）→ feature/nextday｜nextday 70 項、npm test／build 通過｜05b9034
+- 04:30｜ac｜回吐率歷史補值 `nextday:gapfill --to 2026-12-11`：645 頁、補 1,220 筆、1 頁逾時（重跑補上）｜—｜—
+- 04:40｜ac｜重建歷史訊號 11/03–11/12 完成，之後網路逾時中斷；腳本加每日重試，11/13 起背景續跑｜S2 至今 0 筆｜（本次）
+- 04:45｜ac｜M3 計畫（保守近似、成本 0.435%、對照組、分組報表）克拉克確認；PLAN §4、SIGNAL_SCHEMA M3 節、config 2026-12-14.4｜—｜f7be8f0
+- 04:50｜ac｜派任務 C（報表頁、單日結果、分點管理頁）給 f6｜—｜—
+- 05:05｜ac｜outcome.mjs、nextday-outcome 排程（18:50）、本機 nextday:outcome、nextday-data 加 outcomes／report／branchstats｜測試抓到成本被捨入成 0.43%，已修正；nextday 80 項、npm test／build 通過｜（本次）
 - 01:07｜f6｜任務 B：`npm run nextday:backfill -- --from 2026-10-30 --to 2026-12-11` 寫入正式 `nextday` store（克拉克確認）｜31 個交易日全部完整、0 休市、0 不完整；普通股 1,979–1,986 檔、分點列 678–738 列；每天 14–45 秒，總耗時 17 分 28 秒；依 ac 調整，未跑 nextday:score｜aa8c06f
 - 01:27｜f6｜任務 C：merge feature/nextday（f7be8f0，非 fast-forward，WORKLOG 衝突保留 ac 版本並補回 aa8c06f 那一行）；讀 PLAN §4、SIGNAL_SCHEMA M3｜—｜42b1707
 - 01:27｜f6｜任務 C 畫面規劃：報表、分點兩個新分頁，清單卡片加 T+1 結果｜克拉克確認，並要求非老手也能看懂（白話結論句、10 萬元換算、名詞解釋）｜—

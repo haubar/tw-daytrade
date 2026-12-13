@@ -13,8 +13,8 @@
 | 歷史日期回補 | ✅ | `e=YYYY-M-D&f=YYYY-M-D` 可指定單日，實測 2026-12-01、2026-09-01、2025-12-01 都有資料，且內容與當日不同 |
 | 背景函式方案 | ⏳ 需克拉克確認 | 本機無法查方案。Netlify 文件說明舊版方案除 Enterprise 外不支援背景函式；新的 credit 制方案依等級而定。**備案**：每日收集只抓 5 個分點頁（每頁約 0.1–0.2 秒），放在 30 秒內的排程函式即可；背景函式只在大量回補時需要，回補也可以改成本機執行腳本 |
 | 5 個分點代號 | ✅ 全部正確 | 依富邦 `/z/js/zbrokerjs.djjs` 券商清單：9268 凱基-台北、9217 凱基-松山、9875 元大-土城永寧、8440 摩根大通、1440 美林。5 個 zgb0 頁都回應正確分點並有資料。無效代號（9800/9999）回 0 列 |
-| 夜盤來源 | ✅ | 期交所 OpenAPI `https://openapi.taifex.com.tw/v1/DailyMarketReportFut`，`Contract=TX`、`TradingSession=盤後`。**注意日期慣例**：盤後列的 Date 是所屬交易日（夜盤 12/10 15:00–12/11 05:00 標為 20261211），漲跌以前一交易日結算價為基準。歷史資料可用 `POST /cht/3/futDataDown` CSV（Big5） |
-| 費半來源 | ✅ | FinMind `dataset=USStockPrice&data_id=^SOX`（repo 已使用 FinMind）。備援：Nasdaq API `api.nasdaq.com/api/quote/SOX/historical?assetclass=index`。Yahoo 回 429、Stooq 要瀏覽器 JS 驗證，不採用 |
+| 夜盤來源 | 取消 | 2026-12-13 克拉克決定不使用。曾測過期交所 OpenAPI `DailyMarketReportFut` 可用，僅留作紀錄 |
+| 費半來源 | 取消 | 同上，不使用。曾測過 FinMind `USStockPrice ^SOX` 可用；Yahoo 回 429、Stooq 有 JS 驗證 |
 | `/nextday` 網址 | ✅ build／⏳ 部署待驗 | 新增佔位 `nextday.html`，`vite build` 產出 `dist/nextday.html`。Netlify 預設會把 `/nextday` 對到 `nextday.html`，repo 沒有 `_redirects` 或 SPA 全導向規則 |
 
 ### 其他發現（供 M1 使用）
@@ -49,7 +49,7 @@
    `/.netlify/functions/nextday-probe` 與 `/nextday`，確認雲端 IP 也抓得到富邦頁面。
 2. **背景函式**：請確認 Netlify 方案是否支援。不支援就採用上面的備案。
 3. **使用條款**：富邦 e-Broker 頁面與 fubon.com 沒找到明確的轉載或自動抓取條款。另外，repo 內 `lib/finmind.mjs` 的註解寫過不用券商看盤網站當爬蟲來源。是否接受「低頻、個人使用、快取」的做法，請確認。
-4. **大盤濾網 M**：夜盤與費半是計畫書 3.7 節的條件。如果要簡化（例如只看加權指數和 20 日線），屬於改規格，請指示。
+4. **大盤濾網 M**：已決定不用夜盤與費半，PLAN 3.7 已更新。原本「偏空」（不做多）只靠這兩項判斷，拿掉後只剩「加權在 20 日線上 → 偏多／線下 → 中性」，沒有偏空狀態。這樣是否可以？或要改用其他條件（例如加權當日跌幅）？M2 前確認即可，不擋 M1。
 5. 本機 Node 是 v26，`engines` 要求 <23。這次測試沒有受到影響，Netlify 實際用 20.18.1。
 
 ### 下一步

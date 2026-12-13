@@ -14,6 +14,7 @@ export const keys = {
   stocks: (date) => `day/${date}/stocks.json`,
   branches: (date) => `day/${date}/branches.json`,
   market: (date) => `day/${date}/market.json`,
+  signals: (date) => `day/${date}/signals.json`,
 };
 
 /**

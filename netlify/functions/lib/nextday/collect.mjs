@@ -11,7 +11,7 @@
 import { fetchJson } from './sources/http.mjs';
 import * as twse from './sources/twse.mjs';
 import * as tpex from './sources/tpex.mjs';
-import { fetchBranchDay } from './sources/fubon.mjs';
+import { fetchBranchDay, fetchMainForceRank } from './sources/fubon.mjs';
 import { NON_COMMON_INDUSTRY_CODES, industryName } from './industry.mjs';
 import { keys } from './store.mjs';
 
@@ -34,12 +34,15 @@ const mapToObject = (m) => Object.fromEntries(m);
 
 /** 每個來源的抓取方式。group 決定是否需要和同組依序執行。 */
 export function sourceDefinitions(date, { branches = [] } = {}) {
+  // liveOnly：來源沒有歷史資料，只能在當天收集（回補時標為 unavailable，不算缺漏）。
   const lookback = addDays(date, -30);
   const defs = [
     { id: 'twseQuotes', group: 'twse', run: (o) => fetchJson(twse.twseUrls.miIndex(date), o).then((j) => twse.parseMiIndex(j, date)) },
     { id: 'twseInsti', group: 'twse', run: (o) => fetchJson(twse.twseUrls.t86(date), o).then((j) => mapToObject(twse.parseT86(j, date))) },
     { id: 'twseMargin', group: 'twse', run: (o) => fetchJson(twse.twseUrls.margin(date), o).then((j) => mapToObject(twse.parseMargin(j, date))) },
     { id: 'twseDisposal', group: 'twse', run: (o) => fetchJson(twse.twseUrls.punish(lookback, date), o).then(twse.parsePunish) },
+    { id: 'twseDayTrade', group: 'twse', run: (o) => fetchJson(twse.twseUrls.dayTrade(date), o).then((j) => twse.parseDayTrade(j, date)) },
+    { id: 'twseNotice', group: 'twse', run: (o) => fetchJson(twse.twseUrls.notice(date), o).then(twse.parseNotice) },
     {
       id: 'taiexHistory',
       group: 'twse',
@@ -50,10 +53,15 @@ export function sourceDefinitions(date, { branches = [] } = {}) {
         return [...prev, ...cur].filter((x) => x.date <= date);
       },
     },
-    { id: 'tpexQuotes', group: 'tpex', run: (o) => fetchJson(tpex.tpexUrls.quotes(date), o).then((j) => tpex.parseQuotes(j, date)) },
+    // 櫃買行情含上萬筆權證，只存 4 碼股票代號（普通股都是 4 碼），避免 part 過大。
+    { id: 'tpexQuotes', group: 'tpex', run: (o) => fetchJson(tpex.tpexUrls.quotes(date), o).then((j) => tpex.parseQuotes(j, date).filter((q) => /^\d{4}$/.test(q.code))) },
     { id: 'tpexInsti', group: 'tpex', run: (o) => fetchJson(tpex.tpexUrls.insti(date), o).then((j) => mapToObject(tpex.parseInsti(j, date))) },
     { id: 'tpexMargin', group: 'tpex', run: (o) => fetchJson(tpex.tpexUrls.margin(date), o).then((j) => mapToObject(tpex.parseMargin(j, date))) },
     { id: 'tpexDisposal', group: 'tpex', run: (o) => fetchJson(tpex.tpexUrls.disposal(lookback, date), o).then(tpex.parseDisposal) },
+    { id: 'tpexDayTrade', group: 'tpex', run: (o) => fetchJson(tpex.tpexUrls.dayTrade(date), o).then((j) => tpex.parseDayTrade(j, date)) },
+    { id: 'tpexAttention', group: 'tpex', run: (o) => fetchJson(tpex.tpexUrls.attention(date), o).then(tpex.parseAttention) },
+    { id: 'twseMainForceRank', group: 'fubon', liveOnly: true, run: (o) => fetchMainForceRank('TWSE', date, o) },
+    { id: 'tpexMainForceRank', group: 'fubon', liveOnly: true, run: (o) => fetchMainForceRank('TPEx', date, o) },
   ];
   for (const b of branches.filter((x) => x.enabled !== false)) {
     defs.push({ id: `branch-${b.a}-${b.b}`, group: 'fubon', branch: b, run: (o) => fetchBranchDay(b, date, o) });
@@ -133,13 +141,25 @@ function disposalIndex(list, date) {
 export function buildStocks(date, parts, companies) {
   const out = [];
   const markets = [
-    { market: 'TWSE', quotes: parts.twseQuotes?.quotes, insti: parts.twseInsti, margin: parts.twseMargin, disposal: parts.twseDisposal },
-    { market: 'TPEx', quotes: parts.tpexQuotes, insti: parts.tpexInsti, margin: parts.tpexMargin, disposal: parts.tpexDisposal },
+    {
+      market: 'TWSE', quotes: parts.twseQuotes?.quotes, insti: parts.twseInsti, margin: parts.twseMargin, disposal: parts.twseDisposal,
+      dayTrade: parts.twseDayTrade, attention: parts.twseNotice, rank: parts.twseMainForceRank,
+    },
+    {
+      market: 'TPEx', quotes: parts.tpexQuotes, insti: parts.tpexInsti, margin: parts.tpexMargin, disposal: parts.tpexDisposal,
+      dayTrade: parts.tpexDayTrade, attention: parts.tpexAttention, rank: parts.tpexMainForceRank,
+    },
   ];
   const companyByCode = new Map((companies || []).map((c) => [`${c.market}:${c.code}`, c]));
   for (const m of markets) {
     if (!Array.isArray(m.quotes)) continue;
     const disp = disposalIndex(m.disposal, date);
+    const attention = Array.isArray(m.attention) ? new Set(m.attention) : null;
+    const rankByCode = new Map();
+    if (m.rank) {
+      for (const r of m.rank.buy) rankByCode.set(r.code, { side: 'buy', rank: r.rank, netLots: r.netLots });
+      for (const r of m.rank.sell) rankByCode.set(r.code, { side: 'sell', rank: r.rank, netLots: r.netLots });
+    }
     for (const q of m.quotes) {
       const c = companyByCode.get(`${m.market}:${q.code}`);
       if (!c || NON_COMMON_INDUSTRY_CODES.has(c.industryCode)) continue;
@@ -170,6 +190,13 @@ export function buildStocks(date, parts, companies) {
         shortBal: mg?.shortBal ?? null,
         shortPrevBal: mg?.shortPrevBal ?? null,
         disposal: m.disposal ? disp.get(q.code) ?? [] : null,
+        // 當沖：名單上有列 = 當日可當沖；來源失敗時三個欄位皆為 null
+        dayTradeEligible: m.dayTrade ? Boolean(m.dayTrade[q.code]) : null,
+        dayTradeShares: m.dayTrade ? m.dayTrade[q.code]?.dayTradeShares ?? 0 : null,
+        suspendShortFirst: m.dayTrade ? m.dayTrade[q.code]?.suspendShortFirst ?? null : null,
+        attention: attention ? attention.has(q.code) : null,
+        // 主力排行：null = 沒有資料（回補日或來源失敗）；{ side: 'none' } = 有資料但不在排行內
+        mainForceRank: m.rank ? rankByCode.get(q.code) ?? { side: 'none', rank: null, netLots: null } : null,
       });
     }
   }
@@ -211,7 +238,7 @@ export async function loadCompanies(store, { fetchOpts = {}, maxAgeDays = 7, now
  * 收集某一天。已 ok 的來源不重抓（除非 force）；結果寫入 store。
  * @returns 當日狀態摘要
  */
-export async function collectDay(date, { store, branches, config = {}, fetchImpl, force = false, now = new Date() }) {
+export async function collectDay(date, { store, branches, config = {}, fetchImpl, force = false, now = new Date(), live = false }) {
   const startedAt = Date.now();
   const fetchOpts = {
     fetchImpl,
@@ -225,7 +252,12 @@ export async function collectDay(date, { store, branches, config = {}, fetchImpl
   const sources = { ...(prevStatus?.sources || {}) };
 
   const allDefs = sourceDefinitions(date, { branches });
-  const todo = allDefs.filter((d) => force || sources[d.id]?.status !== 'ok');
+  for (const d of allDefs) {
+    if (d.liveOnly && !live && sources[d.id]?.status !== 'ok') {
+      sources[d.id] = { status: 'unavailable', fetchedAt: now.toISOString(), error: '此來源沒有歷史資料，只在當天排程收集' };
+    }
+  }
+  const todo = allDefs.filter((d) => (force || sources[d.id]?.status !== 'ok') && (live || !d.liveOnly));
 
   // 第一階段：先抓上市、上櫃行情判斷是否開盤；兩邊都無資料就視為休市，不再抓其他來源。
   const QUOTE_IDS = new Set(['twseQuotes', 'tpexQuotes']);
@@ -234,22 +266,26 @@ export async function collectDay(date, { store, branches, config = {}, fetchImpl
   const closed = quoteState('twseQuotes') === 'nodata' && quoteState('tpexQuotes') === 'nodata';
   if (!closed) results.push(...(await fetchSources(todo.filter((d) => !QUOTE_IDS.has(d.id)), fetchOpts)));
 
-  for (const r of results) {
-    const fetchedAt = now.toISOString();
+  const fetchedAt = now.toISOString();
+  const freshParts = {};
+  await Promise.all(results.map(async (r) => {
     if (r.status === 'ok') {
       let data = r.data;
-      if (r.def.group === 'fubon') {
-        await store.set(keys.raw(date, `${r.def.id}-E.html`), data.raw.E);
-        await store.set(keys.raw(date, `${r.def.id}-B.html`), data.raw.B);
+      const writes = [];
+      if (r.def.group === 'fubon' && data.raw) {
+        writes.push(store.set(keys.raw(date, `${r.def.id}-E.html`), data.raw.E));
+        writes.push(store.set(keys.raw(date, `${r.def.id}-B.html`), data.raw.B));
         data = { rows: data.rows, malformed: data.malformed };
       }
-      await store.setJSON(keys.part(date, r.def.id), data);
-      const count = Array.isArray(data) ? data.length : data.rows?.length ?? data.quotes?.length ?? Object.keys(data).length;
+      freshParts[r.def.id] = data;
+      writes.push(store.setJSON(keys.part(date, r.def.id), data));
+      await Promise.all(writes);
+      const count = Array.isArray(data) ? data.length : data.rows?.length ?? data.quotes?.length ?? data.buy?.length ?? Object.keys(data).length;
       sources[r.def.id] = { status: 'ok', fetchedAt, count, ms: r.ms, ...(data.malformed?.length ? { malformed: data.malformed.length } : {}) };
     } else {
       sources[r.def.id] = { status: r.status, fetchedAt, error: r.error, ms: r.ms, attempts: (sources[r.def.id]?.attempts || 0) + 1 };
     }
-  }
+  }));
 
   // 交易日判斷：上市與上櫃行情都回「無資料」視為休市。
   const tradingDay =
@@ -269,20 +305,23 @@ export async function collectDay(date, { store, branches, config = {}, fetchImpl
   }
 
   const parts = {};
-  for (const d of allDefs) {
-    if (sources[d.id]?.status === 'ok') parts[d.id] = await store.get(keys.part(date, d.id), { type: 'json' });
-  }
+  // 本次剛抓到的用記憶體中的資料；先前已成功的才從 store 讀回。
+  await Promise.all(allDefs.filter((d) => sources[d.id]?.status === 'ok').map(async (d) => {
+    parts[d.id] = freshParts[d.id] ?? (await store.get(keys.part(date, d.id), { type: 'json' }));
+  }));
   const stocks = companies.list.length ? buildStocks(date, parts, companies.list) : [];
   const branchRows = buildBranches(date, parts, branches.filter((b) => b.enabled !== false));
   const market = buildMarket(date, parts);
 
   if (tradingDay !== false) {
-    await store.setJSON(keys.stocks(date), stocks);
-    await store.setJSON(keys.branches(date), branchRows);
-    await store.setJSON(keys.market(date), market);
+    await Promise.all([
+      store.setJSON(keys.stocks(date), stocks),
+      store.setJSON(keys.branches(date), branchRows),
+      store.setJSON(keys.market(date), market),
+    ]);
   }
 
-  const missing = allDefs.map((d) => d.id).filter((id) => sources[id]?.status !== 'ok');
+  const missing = allDefs.map((d) => d.id).filter((id) => !['ok', 'unavailable'].includes(sources[id]?.status));
   const status = {
     date,
     tradingDay,
@@ -303,6 +342,7 @@ export async function collectDay(date, { store, branches, config = {}, fetchImpl
 async function updateIndex(store, status) {
   const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
   index.dates[status.date] = {
+    ...index.dates[status.date], // 保留計分程式寫入的 signals 欄位
     tradingDay: status.tradingDay,
     complete: status.complete,
     missing: status.missing,

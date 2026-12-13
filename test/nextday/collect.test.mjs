@@ -25,6 +25,12 @@ const ROUTES = [
   [/insti\/dailyTrade/, 'tpex_insti_20261211.json'],
   [/margin\/balance/, 'tpex_margin_20261211.json'],
   [/bulletin\/disposal/, 'tpex_disposal_20261111_20261211.json'],
+  [/dayTrading\/TWTB4U/, 'twse_TWTB4U_20261211.json'],
+  [/announcement\/notice/, 'twse_notice_20261211.json'],
+  [/intraday\/stat/, 'tpex_intraday_stat_20261211.json'],
+  [/bulletin\/attention/, 'tpex_attention_20261211.json'],
+  [/zgk\.djhtm\?A=F&B=0/, 'zgk_F_twse_1d_20261211.big5.html'],
+  [/zgk\.djhtm\?A=F&B=1/, 'zgk_F_tpex_1d_20261211.big5.html'],
   [/zgb0\.djhtm.*c=E/, 'zgb0_9200_9268_E_20261211.big5.html'],
   [/zgb0\.djhtm.*c=B/, 'zgb0_9200_9268_B_20261211.big5.html'],
 ];
@@ -88,6 +94,28 @@ test('collectDay：全部來源成功 → complete，資料組合正確', async 
   assert.ok(market.taiexMa20 > 0);
 
   assert.ok(await store.get(keys.raw(D, 'branch-9200-9268-E.html')));
+
+  // 當沖名單：2344 可當沖；2330 暫停先賣後買；處置中的 6213、8155 不在名單上
+  assert.equal(s2344.dayTradeEligible, true);
+  assert.equal(s2344.dayTradeShares, 33138000);
+  assert.equal(s2344.suspendShortFirst, false);
+  assert.equal(stocks.find((s) => s.code === '2330').suspendShortFirst, true);
+  assert.equal(stocks.find((s) => s.code === '6213').dayTradeEligible, false);
+  assert.equal(stocks.find((s) => s.code === '8155').dayTradeEligible, false);
+  assert.equal(stocks.find((s) => s.code === '1591')?.attention ?? true, true);
+  assert.equal(s2344.attention, false);
+  // 回補（非 live）：主力排行標為 unavailable，不算缺漏，欄位為 null
+  assert.equal(status.sources.twseMainForceRank.status, 'unavailable');
+  assert.equal(s2344.mainForceRank, null);
+});
+
+test('collectDay：live 模式收主力排行', async () => {
+  const store = await seededStore();
+  const status = await collectDay(D, { store, branches: BRANCHES, config: CONFIG, fetchImpl: fakeFetch(), now: NOW, live: true });
+  assert.equal(status.complete, true);
+  assert.equal(status.sources.twseMainForceRank.status, 'ok');
+  const stocks = await store.get(keys.stocks(D), { type: 'json' });
+  assert.deepEqual(stocks.find((s) => s.code === '2344').mainForceRank.side !== undefined, true);
 });
 
 test('collectDay：單一來源失敗不中斷，缺值記 null；重跑只補抓失敗來源', async () => {

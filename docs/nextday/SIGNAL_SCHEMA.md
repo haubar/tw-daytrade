@@ -9,6 +9,11 @@
 
 Blobs key：`day/{date}/signals.json`
 
+- 日期索引 `GET nextday-data`（不帶 date）→ `{ dates: { "YYYY-MM-DD": { tradingDay, complete, missing, stocks, branchRows, updatedAt, signals } } }`
+  - `signals`：`null` 表示還沒有訊號；有訊號時是 `{ computedAt, count, s1, s2, backfilled }`。
+  - 選到沒有訊號的日期時，`type=signals` 回 404，畫面顯示「此日尚無訊號」（不要改用假資料）。
+- 參數：`GET nextday-data?type=config` → `config/nextday.json` 全文。
+
 ## SignalDay
 
 ```json

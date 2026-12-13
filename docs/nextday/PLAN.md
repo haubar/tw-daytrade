@@ -250,12 +250,15 @@ marketDaily { date, taiexClose, taiexChangePct, taiexMa20, taiexVsMa20Pct,
 stockDaily  { date, code, name, market, industryCode, industry, open, high, low, close,
               prevClose, changePct, volume, value, note,
               foreignNet, trustNet, dealerSelfNet, dealerHedgeNet,
-              marginBal, marginPrevBal, shortBal, shortPrevBal, disposal }
+              marginBal, marginPrevBal, shortBal, shortPrevBal, disposal,
+              dayTradeEligible, dayTradeShares, suspendShortFirst, attention, mainForceRank }
 branchDaily { date, brokerId, branchId, branchName, code, name, side,
               buyLots, sellLots, netLots, buyAmtK, sellAmtK, netAmtK }
 單位：volume 與法人買賣為股；融資融券為張；分點為張（Lots）與仟元（AmtK）。缺值為 null。
 stockDaily 只含上市櫃普通股（公司基本資料清單，排除 ETF、權證、存託憑證）。
 disposal 為 T 日仍有效或之後才開始的處置期間 [{from,to}]，來源失敗時為 null。
+dayTradeEligible＝T 日在當沖名單上；suspendShortFirst＝暫停先賣後買；attention＝T 日被公布注意；
+mainForceRank 為 {side,rank,netLots}，null 表示沒有資料（主力排行無歷史，回補日一律 null）。
 signal      { date, code, name, market, industry, strategy, label,
               pressure, support, risk, riskLevel, factors, flags,
               entry, marketState, configVersion, computedAt, backfilled }

@@ -4,6 +4,7 @@
 // 單位：成交量與法人買賣為「股」，融資融券為「張」。
 
 import { compactDate, fetchJson, num, round, slashDate, toIsoDate } from './http.mjs';
+import { parseDayTradeTable } from './twse.mjs';
 
 const BASE = 'https://www.tpex.org.tw/www/zh-tw';
 const enc = (iso) => encodeURIComponent(slashDate(iso));
@@ -14,6 +15,8 @@ export const tpexUrls = {
   margin: (iso) => `${BASE}/margin/balance?date=${enc(iso)}&response=json`,
   disposal: (fromIso, toIso) => `${BASE}/bulletin/disposal?startDate=${enc(fromIso)}&endDate=${enc(toIso)}&response=json`,
   companies: () => 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O',
+  dayTrade: (iso) => `${BASE}/intraday/stat?type=Daily&date=${enc(iso)}&response=json`,
+  attention: (iso) => `${BASE}/bulletin/attention?startDate=${enc(iso)}&endDate=${enc(iso)}&response=json`,
 };
 
 export class TpexNoDataError extends Error {
@@ -114,6 +117,24 @@ export function parseDisposal(json) {
       return { code: String(r[iCode]).trim(), from: a, to: b };
     })
     .filter((x) => x.code && x.from && x.to);
+}
+
+/** 上櫃當沖統計（第二張表為個股）。格式與證交所 TWTB4U 相同。 */
+export function parseDayTrade(json, iso) {
+  if (!json || String(json.stat).toLowerCase() !== 'ok') throw new TpexNoDataError(`TPEx dayTrade ${iso} 無資料：${json?.stat ?? '空回應'}`);
+  if (json.date && json.date !== compactDate(iso)) throw new TpexNoDataError(`TPEx dayTrade 回應日期 ${json.date} 與要求 ${iso} 不同`);
+  const table = (json.tables || []).find((t) => (t.fields || [])[0] === '證券代號');
+  if (!table || !Array.isArray(table.data) || table.data.length === 0) throw new TpexNoDataError(`TPEx dayTrade ${iso} 個股表為空`);
+  return parseDayTradeTable(table);
+}
+
+/** 上櫃公布注意有價證券（單日）→ 代號陣列。 */
+export function parseAttention(json) {
+  const t = (json?.tables || [])[0];
+  if (!t || !Array.isArray(t.data)) throw new Error('TPEx attention 缺少資料表');
+  const i = t.fields.indexOf('證券代號');
+  if (i < 0) throw new Error('TPEx attention 缺「證券代號」欄位');
+  return [...new Set(t.data.map((r) => String(r[i]).trim()))];
 }
 
 /** 上櫃公司基本資料（普通股清單、產業別）。 */

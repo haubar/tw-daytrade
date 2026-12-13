@@ -15,6 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { formatTaiwanIsoDate } from '../netlify/functions/lib/trading-day.mjs';
 import { collectDay } from '../netlify/functions/lib/nextday/collect.mjs';
 import { memoryStore, nextdayStore } from '../netlify/functions/lib/nextday/store.mjs';
 import branchesConfig from '../config/branches.json' with { type: 'json' };
@@ -96,12 +97,13 @@ for (const [i, date] of dates.entries()) {
       branches: branchesConfig.branches,
       config: { ...nextdayConfig.collect, version: nextdayConfig.version },
       force: args.force,
+      live: date === formatTaiwanIsoDate(new Date()),
     });
     const tag = s.tradingDay === false ? '休市' : s.complete ? '完整' : `缺 ${s.missing.join(',')}`;
     if (s.tradingDay !== false && !s.complete) incomplete++;
     console.log(`${date}  ${tag}  股票 ${s.counts.stocks}  分點列 ${s.counts.branchRows}  ${((Date.now() - started) / 1000).toFixed(1)}s`);
     for (const [id, src] of Object.entries(s.sources)) {
-      if (src.status !== 'ok' && s.tradingDay !== false) console.log(`    ${id}: ${src.status} ${src.error ?? ''}`);
+      if (!['ok', 'unavailable'].includes(src.status) && s.tradingDay !== false) console.log(`    ${id}: ${src.status} ${src.error ?? ''}`);
     }
   } catch (err) {
     incomplete++;

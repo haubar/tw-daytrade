@@ -151,3 +151,42 @@ export async function fetchBranchDay(branch, date, opts = {}) {
     raw: { E: lots.html, B: amount.html },
   };
 }
+
+/** 主力買賣超一日排行（上市 B=0、上櫃 B=1）。只有當天資料，沒有日期參數。 */
+export const mainForceRankUrl = (market) => `${FUBON_HOST}/z/zg/zgk.djhtm?A=F&B=${market === 'TPEx' ? 1 : 0}&C=1`;
+
+/**
+ * 解析主力買賣超排行。頁面只有「月/日」，由呼叫端提供年份比對。
+ * @returns {{ monthDay: string|null, buy: Array<{rank,code,netLots}>, sell: Array<{rank,code,netLots}> }}
+ */
+export function parseMainForceRank(html) {
+  const md = html.match(/日期：(\d{1,2})\/(\d{1,2})/);
+  const monthDay = md ? `${md[1].padStart(2, '0')}-${md[2].padStart(2, '0')}` : null;
+  const buy = [];
+  const sell = [];
+  for (const tr of html.split(/<tr[^>]*>/i).slice(1)) {
+    const cells = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => m[1]);
+    if (cells.length < 10) continue;
+    const pick = (offset, list) => {
+      const code = cells[offset + 1].match(/Link2Stk\('([^']*)'\)/)?.[1];
+      const rank = Number(cells[offset].replace(/<[^>]*>/g, '').trim());
+      const net = Number(cells[offset + 2].replace(/<[^>]*>|,/g, '').trim());
+      if (code && Number.isFinite(rank) && Number.isFinite(net)) list.push({ rank, code, netLots: net });
+    };
+    pick(0, buy);
+    pick(5, sell);
+  }
+  return { monthDay, buy, sell };
+}
+
+export async function fetchMainForceRank(market, date, { fetchImpl = fetch, timeoutMs = 15000 } = {}) {
+  const res = await fetchImpl(mainForceRankUrl(market), {
+    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw new Error(`fubon zgk HTTP ${res.status}`);
+  const parsed = parseMainForceRank(decodeBig5(new Uint8Array(await res.arrayBuffer())));
+  if (parsed.monthDay !== date.slice(5)) throw new Error(`主力排行日期 ${parsed.monthDay} 與要求 ${date} 不同`);
+  if (parsed.buy.length === 0) throw new Error('主力排行解析不到任何列');
+  return parsed;
+}

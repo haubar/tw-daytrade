@@ -5,17 +5,21 @@
 //   GET /.netlify/functions/nextday-data?date=2026-12-11     → 當日收集狀態
 //   GET ...?date=2026-12-11&type=market|stocks|branches      → 當日資料
 //   GET ...?date=2026-12-11&type=stocks&code=2344            → 單一個股（抽查用）
+//   GET ...?date=2026-12-11&type=signals                     → 當日訊號（M2，格式見 docs/nextday/SIGNAL_SCHEMA.md）
+//   GET ...?type=config                                       → 目前參數（config/nextday.json）
 
 import { keys, nextdayStore } from './lib/nextday/store.mjs';
 import { jsonResponse } from './lib/http.mjs';
+import nextdayConfig from '../../config/nextday.json' with { type: 'json' };
 
-const TYPES = new Set(['status', 'market', 'stocks', 'branches']);
+const TYPES = new Set(['status', 'market', 'stocks', 'branches', 'signals']);
 
 export default async (req) => {
   const url = new URL(req.url);
   const date = url.searchParams.get('date');
   const type = url.searchParams.get('type') || 'status';
   const code = url.searchParams.get('code');
+  if (type === 'config') return jsonResponse(nextdayConfig);
   const store = nextdayStore();
 
   if (!date) {

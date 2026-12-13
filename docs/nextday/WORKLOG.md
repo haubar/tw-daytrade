@@ -53,4 +53,6 @@
 - 00:44｜f6｜任務 A：/nextday 清單頁（大盤區塊、S1／S2／其他分頁、因子明細與分點回吐率、依類股分組、日期選擇、唯讀參數頁、端點失敗改用範例資料）；排序／分組／格式化／日期純函式放 src/nextday/lib；範例資料照 SIGNAL_SCHEMA｜ui-* 測試加入後 nextday 共 50 項通過；npm test、npm run build 通過；本機 1200px 與 390px 截圖檢查無 JS 錯誤｜56258dc
 - 00:44｜f6｜任務 B（60 日回補）：克拉克指示先不跑｜未執行｜—
 - 00:45｜f6｜範例資料依 ac 回覆調整：單一方向因子改為省略（做多無 shortSqueeze、放空無 marketBearish）；測試加上 NONE→none、做多＋偏空→none、NONE 的 entry 為 null｜nextday 50 項通過；npm test、build 通過｜e7a3533
-- 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜—｜（本次）
+- 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜nextday 64 項、npm test／build 通過｜c63fd1a
+- 03:40｜ac｜克拉克同意回補 30 日 → 派給 f6：回補 10/30–12/11，再重建 11/03–12/11 歷史訊號｜—｜—
+- 03:45｜ac｜draft deploy `nextday-m2`：/nextday 200、type=config 正常、signals 尚未產生回 404、nextday-score 為排程函式（403）、首頁正常｜—｜（本次）

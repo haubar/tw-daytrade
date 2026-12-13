@@ -57,12 +57,11 @@ function riskFactors({ dt, amp, run, valueYi, attention, shortRatio, bear }) {
     f('run3d', '近 3 日累計漲幅／連續漲停', run, `${run.toFixed(1)}%`, lin(run, 0, 20, 15), 15),
     f('lowValue', '成交金額太小', valueYi, `${valueYi.toFixed(1)} 億`, Math.round((1 - Math.max(0, Math.min(1, (valueYi - 1) / 2))) * 100) / 10, 10),
     f('attention', 'T 日注意股', attention, attention ? '是' : '否', attention ? 10 : 0, 10),
-    shortRatio === undefined
-      ? f('shortMarginRatio', '券資比（只算放空）', null, '不適用', 0, 0)
-      : f('shortMarginRatio', '券資比（只算放空）', shortRatio, `${shortRatio.toFixed(1)}%`, lin(shortRatio, 0, 30, 10), 10),
-    bear === undefined
-      ? f('marketBearish', '大盤偏空（只算做多）', null, '不適用', 0, 0)
-      : f('marketBearish', '大盤偏空（只算做多）', bear, bear ? '是' : '否', bear ? 10 : 0, 10),
+    // 只適用單一方向的因子：另一方向直接省略（ac 2026-12-14 確認）
+    ...(shortRatio === undefined
+      ? []
+      : [f('shortSqueeze', '券資比（只算放空）', shortRatio, `${shortRatio.toFixed(1)}%`, lin(shortRatio, 0, 30, 10), 10)]),
+    ...(bear === undefined ? [] : [f('marketBearish', '大盤偏空（只算做多）', bear, bear ? '是' : '否', bear ? 10 : 0, 10)]),
   ];
 }
 

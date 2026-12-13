@@ -29,6 +29,14 @@ test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
           if (f.missing) assert.equal(f.score, null);
         }
       }
+      if (s.strategy === 'NONE') {
+        assert.equal(s.position, 'none');
+        assert.equal(s.entry, null);
+      }
+      if (s.strategy === 'S1' && day.market.state === 'bearish') assert.equal(s.position, 'none', `${s.code} 做多＋偏空`);
+      const riskKeys = s.factors.risk.map((x) => x.key);
+      if (s.strategy === 'S1') assert.ok(!riskKeys.includes('shortSqueeze'), `${s.code} 做多不應有 shortSqueeze`);
+      if (s.strategy === 'S2') assert.ok(!riskKeys.includes('marketBearish'), `${s.code} 放空不應有 marketBearish`);
       if (s.riskLevel === 'high') assert.equal(s.position, 'none', `${s.code} 風險高應為 none`);
       if (s.riskLevel === 'medium') assert.notEqual(s.position, 'full', `${s.code} 風險中不可為 full`);
       assert.match(s.fubonUrl, /^https:\/\/fubon-ebrokerdj\.fbs\.com\.tw\//);

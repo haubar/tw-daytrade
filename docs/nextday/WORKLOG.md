@@ -1,0 +1,32 @@
+# 隔日沖模組工作記錄
+
+依時間記錄每一步：做了什麼、誰做的、結果、commit。PROGRESS.md 記里程碑狀態，這裡記過程。
+執行者代號：`ac` = 主對話（claude-ac，策略與資料）、`f6` = 協作對話（tw-daytrade-f6，頁面與回補）。
+
+格式：`- 時間｜執行者｜內容｜結果｜commit`
+
+## 2026-12-13
+
+- 23:35｜ac｜讀 PLAN，檢查 repo（main、乾淨、npm test／build 通過）｜—｜—
+- 23:40｜ac｜M0：本機抓富邦 zgb0／ZGB／ZGK_F、日期參數 e/f、5 個分點代號（對照 zbrokerjs.djjs）｜全部可用，可回補到 2025 年｜—
+- 23:45｜ac｜M0：測夜盤（期交所 OpenAPI 可用）、費半（FinMind 可用，Yahoo 429、Stooq 有 JS 驗證）｜克拉克決定兩者都不用｜—
+- 23:50｜ac｜M0：富邦解析器、探測端點、佔位頁 /nextday、fixtures、測試｜npm test／build 通過｜a17e081
+- 23:55｜ac｜PLAN：取消夜盤與費半；記錄「每步先確認、同步改計畫書」規則｜—｜9af60a1、0584bab
+
+## 2026-12-14
+
+- 00:05｜ac｜PLAN：Netlify 免費方案 → 排程函式＋本機回補｜克拉克確認｜741758c
+- 00:10｜ac｜升級全域 netlify-cli 15.10.0 → 27.29.0（舊版在 Node 26 當掉）｜克拉克同意｜—
+- 00:15｜ac｜M0：draft deploy `nextday-m0`，雲端呼叫探測端點｜5 個分點、歷史日期、/nextday 都通過｜9883752、2dfe456
+- 00:20｜ac｜PLAN：大盤濾網改用 T 日收盤資料（方案 B）；新增大盤區塊、依類股分組｜克拉克選 B｜cdead1e
+- 00:25｜ac｜M1：實測證交所／櫃買可指定日期端點（行情、法人、資券、處置、公司清單、FMTQIK）｜全部可用｜—
+- 00:40｜ac｜M1：解析器、collect、store、排程 nextday-collect、nextday-data、回補腳本；刪除探測端點｜21 項測試通過、build 通過｜dcab896
+- 00:45｜ac｜M1：dry-run 12/10、12/11 完整，各約 8 秒；休市日 0.1 秒結束｜—｜—
+- 00:50｜ac｜M1：draft deploy `nextday-m1`，函式打包正常｜—｜—
+- 01:10｜ac｜M1：回補 12/07–12/11 到正式 `nextday` store｜5 天完整，每天本機約 80 秒｜—
+- 01:15｜ac｜M1：抽查 12 筆（分點 8、資券 4）對照富邦 zco／zcn｜12/12 一致｜0ce722d
+- 01:20｜ac｜merge feature/nextday → main（本機，待克拉克 push）｜main 上 npm test／build 通過｜114e191
+- 01:25｜ac｜聯繫協作對話 f6，請它讀計畫；f6 回報 10 項 M2 風險｜—｜—
+- 01:35｜ac｜查證：S1 候選池每天 2–10 檔；ZGK_F 無日期參數；證交所／櫃買當沖統計可查歷史（含可當沖名單、暫停先賣後買註記）｜—｜—
+- 01:45｜ac｜PLAN v0.3：只做當沖、新增當沖風險 R、處置看 T+1、M2 各項決定｜克拉克確認｜b0f4cec
+- 01:50｜ac｜新增 WORKLOG.md、SIGNAL_SCHEMA.md｜—｜（本次）

@@ -96,7 +96,7 @@
     </section>
 
     <ReportPanel v-else-if="view === 'REPORT'" class="mt-4" :report="report.data" :empty="report.empty" />
-    <BranchStatsPanel v-else-if="view === 'BRANCHES'" class="mt-4" :stats="branchStats.data" :empty="branchStats.empty" />
+    <BranchStatsPanel v-else-if="view === 'BRANCHES'" class="mt-4" :stats="branchStats.data" :empty="branchStats.empty" :aggregate="replayAggregate" />
     <ParamsPanel v-else class="mt-4" :config="config" :config-sample="configSample" :day="day" />
   </main>
 </template>
@@ -145,6 +145,7 @@ const report = reactive({ data: null, empty: false, sample: false, loaded: false
 const branchStats = reactive({ data: null, empty: false, sample: false, loaded: false });
 
 const dates = computed(() => availableDates(index.value));
+const replayAggregate = computed(() => (configSample.value ? 'mean' : config.value?.pressure?.replay?.aggregate ?? 'mean'));
 const byTab = computed(() => splitByTab(day.value?.signals));
 const outcomeByCode = computed(() => outcomeMap(outcomes.value));
 const viewSample = computed(() => {

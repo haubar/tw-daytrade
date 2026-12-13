@@ -26,10 +26,10 @@
             >
             <FlagList :flags="b.flags" />
           </div>
-          <p class="mt-1 text-sm">{{ describeBranch(b) }}</p>
+          <p class="mt-1 text-sm">{{ describeBranch(b, aggregate) }}</p>
           <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
             <div class="col-span-2 sm:col-span-1">
-              <dt class="text-xs text-mute">回吐率（隔天賣掉的比例）</dt>
+              <dt class="text-xs text-mute">{{ replayRateLabel(aggregate) }}</dt>
               <dd class="inline-flex items-center gap-2 font-mono">
                 {{ fmtRate(b.rate) }}
                 <span v-if="b.rate != null" class="inline-block h-1.5 w-20 rounded-sm bg-hairline" aria-hidden="true">
@@ -65,8 +65,9 @@ import { computed } from 'vue';
 import FlagList from './FlagList.vue';
 import GlossaryPanel from './GlossaryPanel.vue';
 import { fmtInt, fmtRate } from '../lib/format.js';
-import { describeBranch } from '../lib/outcome.js';
+import { describeBranch, replayRateLabel } from '../lib/outcome.js';
 
-const props = defineProps({ stats: Array, empty: Boolean });
+// aggregate：設定檔 pressure.replay.aggregate（'mean' 或 'median'），沒有時當成 mean
+const props = defineProps({ stats: Array, empty: Boolean, aggregate: { type: String, default: 'mean' } });
 const asOf = computed(() => props.stats?.[0]?.asOf ?? '—');
 </script>

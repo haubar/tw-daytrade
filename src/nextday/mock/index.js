@@ -160,8 +160,8 @@ function day1210() {
       { code: '8299', name: '群聯', reason: 'T 日不在可當沖名單' },
     ],
     replay: {
-      '9268': { rate: 0.5, median: null, samples: 3, missing: 0, flags: ['樣本不足'] },
-      '8440': { rate: 0.5, median: null, samples: 5, missing: 0, flags: ['樣本不足'] },
+      '9268': { rate: 0.5, mean: 0.12, median: 0.1, samples: 3, missing: 0, supplemented: 0, flags: ['樣本不足'] },
+      '8440': { rate: 0.5, mean: 0.2, median: 0.2, samples: 5, missing: 0, supplemented: 1, flags: ['樣本不足'] },
     },
     signals: [
       signal({

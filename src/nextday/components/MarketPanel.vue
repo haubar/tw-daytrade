@@ -41,13 +41,17 @@
     <p v-if="dataQuality?.missingSources?.length" class="mt-2 text-xs text-gold">
       缺少資料來源：{{ dataQuality.missingSources.join('、') }}
     </p>
-    <p v-for="n in dataQuality?.notes ?? []" :key="n" class="mt-1 text-xs text-mute">{{ n }}</p>
+    <details v-if="notes.length" class="mt-2 text-xs text-mute">
+      <summary class="cursor-pointer">資料備註（{{ notes.length }}）：部分數字沒抓到，相關因子會標「缺」</summary>
+      <p v-for="n in notes" :key="n" class="mt-1">{{ n }}</p>
+    </details>
   </section>
 </template>
 
 <script setup>
 import { computed } from 'vue';
 import FlagList from './FlagList.vue';
+import { summarizeNotes } from '../lib/outcome.js';
 import { MARKET_STATE, changeTone, fmtInt, fmtPct, fmtPrice, marketStateLabel } from '../lib/format.js';
 
 const props = defineProps({ market: Object, sectors: Array, dataQuality: Object });
@@ -61,6 +65,8 @@ const stateClass = computed(() => {
   if (tone === 'down') return 'bg-ebb/20 text-ebb';
   return 'bg-panel-raised text-paper';
 });
+
+const notes = computed(() => summarizeNotes(props.dataQuality?.notes));
 
 const sortedSectors = computed(() =>
   [...(props.sectors ?? [])].sort((a, b) => (b.avgChangePct ?? -Infinity) - (a.avgChangePct ?? -Infinity)),

@@ -100,7 +100,7 @@
             </div>
             <div>
               <dt class="text-xs text-mute">全部加總</dt>
-              <dd class="font-mono" :class="tone(r.sumNetPct)">{{ fmtPct(r.sumNetPct) }}</dd>
+              <dd class="font-mono" :class="tone(r.sumNetPct)">{{ r.entered ? fmtPct(r.sumNetPct) : '—' }}</dd>
             </div>
           </dl>
         </li>

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, outcomeBadge, outcomeMap,
-  perCapital, plainSkipReason, rowsFor,
+  perCapital, plainSkipReason, rowsFor, summarizeNotes,
 } from '../../src/nextday/lib/outcome.js';
 import { GLOSSARY } from '../../src/nextday/lib/glossary.js';
 import { MOCK_BRANCHSTATS, MOCK_OUTCOMES, MOCK_REPORT } from '../../src/nextday/mock/outcomes.js';
@@ -74,9 +74,18 @@ test('白話結論句', () => {
 });
 
 test('分點一句說明', () => {
-  assert.equal(describeBranch({ samples: 120, rate: 0.42 }), '過去 120 次大買之後，隔天平均賣掉約 42%。');
+  assert.equal(describeBranch({ samples: 120, rate: 0.42, flags: [] }), '過去 120 次大買之後，隔天通常賣掉約 42%（取中間值，不受極端值影響）。');
+  assert.equal(describeBranch({ samples: 12, rate: 0.5, flags: ['樣本不足'] }), '只有 12 次紀錄，還不夠判斷，暫時用預設值 50% 計算。');
   assert.equal(describeBranch({ samples: 0, rate: 0.5 }), '還沒有足夠的紀錄，無法估計。');
   assert.equal(describeBranch({ samples: 3, rate: null }), '有 3 次紀錄，但回吐率無法計算。');
+});
+
+test('資料備註依項目合併', () => {
+  const notes = ['3305 集中度：超過時限，未抓取', '6285 集中度：超過時限，未抓取', '範例資料：數字為虛構'];
+  assert.deepEqual(summarizeNotes(notes), ['範例資料：數字為虛構', '集中度：超過時限，未抓取（2 檔：3305、6285）']);
+  const many = Array.from({ length: 7 }, (_, i) => `${2300 + i} 集中度：逾時`);
+  assert.equal(summarizeNotes(many)[0], '集中度：逾時（7 檔：2300、2301、2302、2303、2304…）');
+  assert.deepEqual(summarizeNotes(undefined), []);
 });
 
 test('名詞解釋涵蓋報表與分點頁用到的名詞', () => {

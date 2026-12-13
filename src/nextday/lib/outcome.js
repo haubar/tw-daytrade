@@ -127,9 +127,36 @@ export function describeRow(row, groupId) {
   return `${parts.join('；')}。`;
 }
 
-/** 分點一句說明。 */
+/**
+ * 分點一句說明。rate 是中位數；紀錄不足（flags 含「樣本不足」）時 rate 是設定檔的預設值。
+ */
 export function describeBranch(b) {
   if (!b?.samples) return '還沒有足夠的紀錄，無法估計。';
   if (!isNum(b.rate)) return `有 ${b.samples} 次紀錄，但回吐率無法計算。`;
-  return `過去 ${b.samples} 次大買之後，隔天平均賣掉約 ${Math.round(b.rate * 100)}%。`;
+  const pct = Math.round(b.rate * 100);
+  if (b.flags?.includes('樣本不足')) return `只有 ${b.samples} 次紀錄，還不夠判斷，暫時用預設值 ${pct}% 計算。`;
+  return `過去 ${b.samples} 次大買之後，隔天通常賣掉約 ${pct}%（取中間值，不受極端值影響）。`;
+}
+
+/**
+ * 資料備註整理：把「代號 項目：原因」這類逐檔備註依「項目：原因」合併，
+ * 例如 5 筆「xxxx 集中度：超過時限，未抓取」→「集中度：超過時限，未抓取（5 檔：3305、6285…）」。
+ */
+export function summarizeNotes(notes) {
+  const groups = new Map();
+  const other = [];
+  for (const n of notes ?? []) {
+    const m = /^(\d{4,6}[A-Z]?)\s+(.+)$/.exec(String(n));
+    if (!m) {
+      other.push(String(n));
+      continue;
+    }
+    if (!groups.has(m[2])) groups.set(m[2], []);
+    groups.get(m[2]).push(m[1]);
+  }
+  const merged = [...groups.entries()].map(([what, codes]) => {
+    const shown = codes.slice(0, 5).join('、');
+    return `${what}（${codes.length} 檔：${shown}${codes.length > 5 ? '…' : ''}）`;
+  });
+  return [...other, ...merged];
 }

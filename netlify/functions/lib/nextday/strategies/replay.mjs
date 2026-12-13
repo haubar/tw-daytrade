@@ -12,9 +12,10 @@ import { median } from './util.mjs';
  * @param {Array<{date:string, rows:Array}>} days 依日期排序的 branchDaily（每天全部分點列）
  * @param {string} asOfDate 訊號日 T；樣本的 T+1 必須 ≤ asOfDate
  * @param {object} cfg config.pressure.replay
+ * @param {(branchId, code, date) => number|undefined} [supplement] zco0 補值查表（T+1 不在榜上時使用）
  * @returns {Map<string, {rate:number, median:number|null, samples:number, missing:number, flags:string[]}>} key = branchId
  */
-export function computeReplayRates(days, asOfDate, cfg) {
+export function computeReplayRates(days, asOfDate, cfg, supplement = null) {
   const sorted = [...days].filter((d) => d.date <= asOfDate).sort((a, b) => a.date.localeCompare(b.date));
   // 第 i 天的樣本需要第 i+1 天；只取最後 windowDays 個「T 日」
   const pairs = [];
@@ -23,7 +24,7 @@ export function computeReplayRates(days, asOfDate, cfg) {
 
   const byBranch = new Map();
   const ensure = (id) => {
-    if (!byBranch.has(id)) byBranch.set(id, { rates: [], missing: 0 });
+    if (!byBranch.has(id)) byBranch.set(id, { rates: [], missing: 0, supplemented: 0 });
     return byBranch.get(id);
   };
 
@@ -48,6 +49,13 @@ export function computeReplayRates(days, asOfDate, cfg) {
       let rate = null;
       if (n && r.netLots !== null && n.lots !== null && r.netLots > 0) rate = -n.lots / r.netLots;
       else if (n && r.netAmtK !== null && n.amt !== null && r.netAmtK > 0) rate = -n.amt / r.netAmtK;
+      else if (!n && r.netLots !== null && r.netLots > 0 && supplement) {
+        const v = supplement(r.branchId, r.code, t1.date);
+        if (v !== undefined && v !== null) {
+          rate = -v / r.netLots;
+          acc.supplemented++;
+        }
+      }
       if (rate === null) {
         acc.missing++;
         continue;
@@ -65,6 +73,7 @@ export function computeReplayRates(days, asOfDate, cfg) {
       median: m,
       samples: acc.rates.length,
       missing: acc.missing,
+      supplemented: acc.supplemented,
       flags: enough ? [] : ['樣本不足'],
     });
   }

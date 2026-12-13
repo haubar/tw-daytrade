@@ -8,6 +8,7 @@ export const STORE_NAME = 'nextday';
 export const keys = {
   index: 'index/dates.json',
   companies: 'ref/companies.json',
+  supplement: 'ref/zco0-supplement.json',
   status: (date) => `day/${date}/status.json`,
   part: (date, id) => `day/${date}/part/${id}.json`,
   raw: (date, name) => `day/${date}/raw/${name}`,

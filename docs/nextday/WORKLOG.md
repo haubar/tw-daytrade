@@ -55,4 +55,8 @@
 - 00:45｜f6｜範例資料依 ac 回覆調整：單一方向因子改為省略（做多無 shortSqueeze、放空無 marketBearish）；測試加上 NONE→none、做多＋偏空→none、NONE 的 entry 為 null｜nextday 50 項通過；npm test、build 通過｜e7a3533
 - 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜nextday 64 項、npm test／build 通過｜c63fd1a
 - 03:40｜ac｜克拉克同意回補 30 日 → 派給 f6：回補 10/30–12/11，再重建 11/03–12/11 歷史訊號｜—｜—
-- 03:45｜ac｜draft deploy `nextday-m2`：/nextday 200、type=config 正常、signals 尚未產生回 404、nextday-score 為排程函式（403）、首頁正常｜—｜（本次）
+- 03:45｜ac｜draft deploy `nextday-m2`：/nextday 200、type=config 正常、signals 尚未產生回 404、nextday-score 為排程函式（403）、首頁正常｜—｜3dcd3e0
+- 03:55｜ac｜克拉克選 A：回吐率缺值用 zco0 補值；PLAN §3.2、§6 同步｜—｜（本次）
+- 04:00｜ac｜實測 zco0 用 D／E 參數可指定區間（9/1–12/11 可查），一頁涵蓋一組（分點、個股）整段期間｜—｜—
+- 04:10｜ac｜gapfill.mjs、nextday-gapfill 排程（22:15，每次 ≤30 頁）、本機 nextday:gapfill；回吐率改用補值｜nextday 69 項、npm test／build 通過｜（本次）
+- 04:15｜ac｜通知 f6：回補完先不要重建訊號，等 gapfill 完成｜—｜—

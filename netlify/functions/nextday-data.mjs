@@ -7,12 +7,16 @@
 //   GET ...?date=2026-12-11&type=stocks&code=2344            → 單一個股（抽查用）
 //   GET ...?date=2026-12-11&type=signals                     → 當日訊號（M2，格式見 docs/nextday/SIGNAL_SCHEMA.md）
 //   GET ...?type=config                                       → 目前參數（config/nextday.json）
+//   GET ...?date=2026-12-10&type=outcomes                    → 訊號日的 T+1 結果（M3）
+//   GET ...?type=report                                       → 驗證報表（M3）
+//   GET ...?type=branchstats                                  → 觀察分點的回吐率（最新訊號日）
 
 import { keys, nextdayStore } from './lib/nextday/store.mjs';
 import { jsonResponse } from './lib/http.mjs';
 import nextdayConfig from '../../config/nextday.json' with { type: 'json' };
+import branchesConfig from '../../config/branches.json' with { type: 'json' };
 
-const TYPES = new Set(['status', 'market', 'stocks', 'branches', 'signals']);
+const TYPES = new Set(['status', 'market', 'stocks', 'branches', 'signals', 'outcomes']);
 
 export default async (req) => {
   const url = new URL(req.url);
@@ -21,6 +25,21 @@ export default async (req) => {
   const code = url.searchParams.get('code');
   if (type === 'config') return jsonResponse(nextdayConfig);
   const store = nextdayStore();
+  if (type === 'report') {
+    const report = await store.get(keys.report, { type: 'json' });
+    return report ? jsonResponse(report) : jsonResponse({ error: '尚無報表' }, 404);
+  }
+  if (type === 'branchstats') {
+    const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
+    const latest = Object.entries(index.dates).filter(([, v]) => v.signals).map(([d]) => d).sort().at(-1);
+    const day = latest ? await store.get(keys.signals(latest), { type: 'json' }) : null;
+    return jsonResponse(
+      branchesConfig.branches.map((b) => ({
+        branchId: b.b, brokerId: b.a, name: b.name, enabled: b.enabled !== false, asOf: latest ?? null,
+        ...(day?.replay?.[b.b] ?? { rate: null, median: null, samples: 0, missing: 0, supplemented: 0, flags: ['尚無資料'] }),
+      })),
+    );
+  }
 
   if (!date) {
     const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };

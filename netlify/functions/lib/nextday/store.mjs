@@ -9,6 +9,7 @@ export const keys = {
   index: 'index/dates.json',
   companies: 'ref/companies.json',
   supplement: 'ref/zco0-supplement.json',
+  report: 'ref/report.json',
   status: (date) => `day/${date}/status.json`,
   part: (date, id) => `day/${date}/part/${id}.json`,
   raw: (date, name) => `day/${date}/raw/${name}`,
@@ -16,6 +17,7 @@ export const keys = {
   branches: (date) => `day/${date}/branches.json`,
   market: (date) => `day/${date}/market.json`,
   signals: (date) => `day/${date}/signals.json`,
+  outcomes: (date) => `day/${date}/outcomes.json`,
 };
 
 /**

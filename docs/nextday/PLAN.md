@@ -209,7 +209,7 @@
 
 流程：
 
-0. 排程：`nextday-collect` 18:30／22:30 收集；`nextday-score` 18:45／22:45 計分；`nextday-gapfill` 22:15 回吐率補值（台灣時間）
+0. 排程：`nextday-collect` 18:30／22:30 收集；`nextday-score` 18:45／22:45 計分；`nextday-gapfill` 22:15 回吐率補值；`nextday-outcome` 18:50 結果回填與報表（台灣時間）
 1. 傍晚由排程函式直接執行（Netlify 免費方案，不用背景函式；排程函式上限 30 秒，2026-12-13 決定）
    - 每日收集：5 個分點 × 張數＋金額 = 10 頁，每頁約 0.1–0.2 秒，加上證交所、櫃買資料，30 秒內完成
    - 收集與計分分成兩個排程函式（例如 18:30 收集、18:45 計分），各自不超過 30 秒
@@ -243,10 +243,14 @@ netlify/functions/lib/nextday/
   sources/                 富邦、證交所、櫃買抓取與解析
   collect.mjs、store.mjs   每日收集流程、Blobs store（名稱 nextday）
   score.mjs                每日計分流程（nextday-score 排程呼叫）
+  gapfill.mjs              回吐率缺值補值（nextday-gapfill）
+  outcome.mjs              T+1 結果與報表（nextday-outcome）
   strategies/              S1、S2、M（純函式：(data, config) => signals）
   eval/                    結果回填與統計
 scripts/nextday-backfill.mjs  本機歷史回補（npm run nextday:backfill）
 scripts/nextday-score.mjs     本機重建歷史訊號（npm run nextday:score，標示 historical）
+scripts/nextday-gapfill.mjs   本機補回吐率缺值（npm run nextday:gapfill）
+scripts/nextday-outcome.mjs   本機計算歷史結果與報表（npm run nextday:outcome）
 nextday.html
 src/nextday/               新頁面
 test/nextday/              測試與 fixtures

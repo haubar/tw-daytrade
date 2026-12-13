@@ -1,0 +1,135 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, outcomeBadge, outcomeMap,
+  perCapital, plainSkipReason, rowsFor,
+} from '../../src/nextday/lib/outcome.js';
+import { GLOSSARY } from '../../src/nextday/lib/glossary.js';
+import { MOCK_BRANCHSTATS, MOCK_OUTCOMES, MOCK_REPORT } from '../../src/nextday/mock/outcomes.js';
+import { loadBranchStats, loadOutcomes, loadReport } from '../../src/nextday/lib/api.js';
+
+test('10 萬元換算與金額格式', () => {
+  assert.equal(perCapital(0.31), 310);
+  assert.equal(perCapital(-3.44), -3440);
+  assert.equal(perCapital(null), null);
+  assert.equal(fmtYuan(310), '+310 元');
+  assert.equal(fmtYuan(-3440), '−3,440 元');
+  assert.equal(fmtYuan(0), '0 元');
+  assert.equal(fmtYuan(null), '—');
+});
+
+test('結果徽章：賺、賠、停損、沒進場、沒有結果', () => {
+  assert.deepEqual(outcomeBadge({ entered: true, netPct: 1.55, stopped: false }), { tone: 'win', text: '隔天：進場，賺 1.55%' });
+  assert.deepEqual(outcomeBadge({ entered: true, netPct: -0.8, stopped: false }), { tone: 'loss', text: '隔天：進場，賠 0.80%' });
+  assert.deepEqual(outcomeBadge({ entered: true, netPct: -3.44, stopped: true }), { tone: 'stop', text: '隔天：停損，賠 3.44%' });
+  assert.deepEqual(outcomeBadge({ entered: false, skipReason: '開盤超過 +6%' }), { tone: 'skip', text: '隔天：沒進場（開盤漲太多（超過 6%））' });
+  assert.equal(outcomeBadge({ entered: true, netPct: null }).tone, 'skip');
+  assert.equal(outcomeBadge(null), null);
+  assert.equal(plainSkipReason('新原因'), '新原因');
+});
+
+test('outcomeMap 只取 outcomes，不含對照組', () => {
+  const m = outcomeMap(MOCK_OUTCOMES['2026-12-10']);
+  assert.ok(m.has('2618'));
+  assert.ok(!m.has('2603'));
+  assert.equal(outcomeMap(null).size, 0);
+});
+
+test('範圍：省略的範圍不出現，依全部／即時／歷史重建順序', () => {
+  assert.deepEqual(availableSegments(MOCK_REPORT).map((s) => s.id), ['all', 'historical']);
+  assert.deepEqual(availableSegments(null), []);
+});
+
+test('rowsFor：篩範圍並依固定順序', () => {
+  const rows = rowsFor(MOCK_REPORT, 'riskLevel', 'all');
+  assert.deepEqual(rows.map((r) => r.key), ['low', 'medium', 'high']);
+  assert.deepEqual(rowsFor(MOCK_REPORT, 'strategy', 'live'), []);
+  assert.deepEqual(rowsFor(MOCK_REPORT, 'control', 'all').map((r) => r.key), ['S1', 'CONTROL']);
+  const custom = { groups: { label: [{ key: 'Z' }, { key: '無優勢' }, { key: '偏多觀察' }] } };
+  assert.deepEqual(rowsFor(custom, 'label', 'all').map((r) => r.key), ['偏多觀察', '無優勢', 'Z']);
+});
+
+test('樣本不足只看 sample 欄位', () => {
+  assert.equal(isSampleShort({ sample: '不足', entered: 500 }), true);
+  assert.equal(isSampleShort({ sample: null, entered: 5 }), false);
+});
+
+test('分組名稱白話', () => {
+  assert.equal(groupKeyLabel('strategy', 'S1'), 'S1 做多');
+  assert.equal(groupKeyLabel('control', 'CONTROL'), '對照組');
+  assert.equal(groupKeyLabel('marketState', 'bearish'), '大盤偏空');
+  assert.equal(groupKeyLabel('riskLevel', 'high'), '風險高');
+  assert.equal(groupKeyLabel('label', '偏多觀察'), '偏多觀察');
+});
+
+test('白話結論句', () => {
+  const r = { key: 'S1', count: 62, entered: 41, wins: 19, stopped: 9, winRate: 46.34, avgNetPct: -0.12, maxLossPct: -3.44 };
+  assert.equal(
+    describeRow(r, 'strategy'),
+    'S1 做多：62 檔中，隔天進場 41 次，其中 19 次賺錢（46%），9 次停損出場；平均每次賠 0.12%（已扣手續費和稅），以 10 萬元換算約 −120 元；最慘一次賠 3.44%。',
+  );
+  assert.equal(describeRow({ key: 'NONE', count: 37, entered: 0 }, 'strategy'), '不操作（多空拉鋸／無優勢）：共 37 檔，隔天都沒有符合條件進場。');
+  assert.equal(describeRow({ key: 'S2', count: 0 }, 'strategy'), 'S2 放空：這段期間沒有資料。');
+  assert.match(describeRow({ key: 'low', count: 5, entered: 2, wins: 2, winRate: 100, avgNetPct: 0.62, maxLossPct: 0.1 }, 'riskLevel'), /平均每次賺 0.62%.*\+620 元。$/);
+});
+
+test('分點一句說明', () => {
+  assert.equal(describeBranch({ samples: 120, rate: 0.42 }), '過去 120 次大買之後，隔天平均賣掉約 42%。');
+  assert.equal(describeBranch({ samples: 0, rate: 0.5 }), '還沒有足夠的紀錄，無法估計。');
+  assert.equal(describeBranch({ samples: 3, rate: null }), '有 3 次紀錄，但回吐率無法計算。');
+});
+
+test('名詞解釋涵蓋報表與分點頁用到的名詞', () => {
+  const terms = new Set(GLOSSARY.map((g) => g.term));
+  for (const t of ['進場', '停損', '賺錢比例（勝率）', '平均每次賺賠（期望值）', '最慘一次', '對照組', '保守近似', '樣本不足', '即時／歷史重建', '隔日沖', '回吐率']) {
+    assert.ok(terms.has(t), t);
+  }
+});
+
+const OUTCOME_KEYS = [
+  'code', 'name', 'strategy', 'label', 'riskLevel', 'position', 'marketState', 'historical', 'side', 'prevClose', 'open', 'high',
+  'low', 'close', 'gapPct', 'toHighPct', 'toLowPct', 'o2cPct', 'entered', 'skipReason', 'stopped', 'exitPrice', 'grossPct',
+  'netPct', 'win', 'flags',
+].sort();
+const ROW_KEYS = ['key', 'segment', 'count', 'entered', 'wins', 'stopped', 'winRate', 'avgNetPct', 'maxLossPct', 'sumNetPct', 'sample'].sort();
+const BRANCH_KEYS = ['branchId', 'brokerId', 'name', 'enabled', 'asOf', 'rate', 'median', 'samples', 'missing', 'supplemented', 'flags'].sort();
+
+test('M3 範例資料符合 SIGNAL_SCHEMA', () => {
+  for (const d of Object.values(MOCK_OUTCOMES)) {
+    assert.deepEqual(Object.keys(d).sort(), ['approx', 'computedAt', 'control', 'costPct', 'date', 'outcomes', 'tradeDate']);
+    for (const o of [...d.outcomes, ...d.control]) {
+      assert.deepEqual(Object.keys(o).sort(), OUTCOME_KEYS, o.code);
+      if (!o.entered) {
+        assert.ok(o.skipReason);
+        assert.equal(o.netPct, null);
+      } else {
+        assert.equal(o.skipReason, null);
+        assert.equal(o.win, o.netPct > 0);
+      }
+    }
+    assert.ok(d.control.every((o) => o.strategy === 'CONTROL'));
+  }
+  for (const rows of Object.values(MOCK_REPORT.groups)) for (const r of rows) assert.deepEqual(Object.keys(r).sort(), ROW_KEYS);
+  for (const o of MOCK_REPORT.recent) assert.ok(o.date);
+  for (const b of MOCK_BRANCHSTATS) assert.deepEqual(Object.keys(b).sort(), BRANCH_KEYS);
+  const all = Object.values(MOCK_OUTCOMES).flatMap((d) => d.outcomes);
+  assert.ok(all.some((o) => o.stopped) && all.some((o) => o.win) && all.some((o) => !o.entered));
+  assert.ok(Object.values(MOCK_REPORT.groups).flat().some((r) => r.sample === null), '要有樣本足夠的列');
+});
+
+const fakeFetch = (status, body) => async () => ({ status, ok: status >= 200 && status < 300, json: async () => body });
+
+test('M3 讀取：404＝尚無資料；出錯改用範例；格式不符也改用範例', async () => {
+  assert.deepEqual(await loadReport(fakeFetch(404, {})), { data: null, empty: true, sample: false });
+  const bad = await loadReport(fakeFetch(500, null));
+  assert.equal(bad.sample, true);
+  assert.equal(bad.data, MOCK_REPORT);
+  assert.equal((await loadBranchStats(fakeFetch(200, { not: 'array' }))).sample, true);
+  const ok = await loadBranchStats(fakeFetch(200, MOCK_BRANCHSTATS));
+  assert.equal(ok.sample, false);
+  const none = await loadOutcomes('2026-12-09', fakeFetch(404, {}));
+  assert.equal(none.empty, true);
+  const offline = await loadOutcomes('2026-12-09', async () => { throw new Error('offline'); });
+  assert.equal(offline.sample, true);
+  assert.equal(offline.data, null, '沒有該日範例時回 null，不顯示結果');
+});

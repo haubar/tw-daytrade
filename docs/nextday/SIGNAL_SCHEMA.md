@@ -99,3 +99,19 @@ Blobs key：`day/{date}/signals.json`
 - 各分頁預設依 S1 `support − risk`、S2 `pressure − risk` 由高到低排序；`riskLevel=high` 一律排在最後並標紅。
 - `position` 綜合大盤狀態與風險，取較保守者。
 - `trendTags` 是 M4 的趨勢參考標籤，M2 先留空陣列。
+
+## M2 實作補充（2026-12-14）
+
+- SignalDay 另有：
+  - `historical`：本機重建的歷史訊號為 true（`npm run nextday:score`）。
+  - `filledAt`：22:45 補算的時間。
+  - `excluded[]`：`{ code, name, reason }`，被排除的候選（T+1 處置、不在當沖名單）。
+  - `replay`：`{ [branchId]: { rate, median, samples, missing, flags } }`。
+  - `market.reasons[]`：大盤狀態的判斷理由。
+  - `sectors[]`：多一個 `stocks`（該產業普通股檔數）；`count` 是該產業的候選檔數。
+- Signal：
+  - `entry` 在 `strategy=NONE` 時為 null；有值時另含 `skipIfOpenAbovePct`、`limitUpPrice`。
+  - 只適用單一方向的風險因子會省略：做多沒有 `shortSqueeze`，放空沒有 `marketBearish`。
+  - `position`：NONE → none；風險高 → none；做多且大盤偏空 → none；風險中、大盤中性或風險等級 null → half；其他 → full。
+- Factor 可能有 `note`（例如「張數以金額 ÷ 收盤價估算」「主力排行沒有歷史資料」）。
+- `index.dates[d].signals` 另有 `historical`。

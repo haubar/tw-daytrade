@@ -233,9 +233,11 @@ netlify/functions/         新增 nextday-*（現有檔案不動）
 netlify/functions/lib/nextday/
   sources/                 富邦、證交所、櫃買抓取與解析
   collect.mjs、store.mjs   每日收集流程、Blobs store（名稱 nextday）
+  score.mjs                每日計分流程（nextday-score 排程呼叫）
   strategies/              S1、S2、M（純函式：(data, config) => signals）
   eval/                    結果回填與統計
 scripts/nextday-backfill.mjs  本機歷史回補（npm run nextday:backfill）
+scripts/nextday-score.mjs     本機重建歷史訊號（npm run nextday:score，標示 historical）
 nextday.html
 src/nextday/               新頁面
 test/nextday/              測試與 fixtures

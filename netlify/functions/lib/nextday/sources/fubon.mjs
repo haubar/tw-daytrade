@@ -190,3 +190,34 @@ export async function fetchMainForceRank(market, date, { fetchImpl = fetch, time
   if (parsed.buy.length === 0) throw new Error('主力排行解析不到任何列');
   return parsed;
 }
+
+/** 個股主力進出（前 15 大買超／賣超分點），可指定區間。 */
+export function buildZcoUrl(code, fromIso, toIso) {
+  const f = (iso) => iso.split('-').map(Number).join('-');
+  return `${FUBON_HOST}/z/zc/zco/zco.djhtm?a=${encodeURIComponent(code)}&e=${f(fromIso)}&f=${f(toIso)}`;
+}
+
+/**
+ * 解析 zco 頁的「合計買超張數」「合計賣超張數」與最後更新日。
+ * @returns {{ lastDate: string|null, buyLots: number|null, sellLots: number|null }}
+ */
+export function parseZcoTotals(html) {
+  const text = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]*>/g, '|').replace(/\s+/g, '');
+  const d = text.match(/最後更新日：(\d{4})\/(\d{2})\/(\d{2})/);
+  const b = text.match(/合計買超張數\|+([\d,]+)/);
+  const s = text.match(/合計賣超張數\|+([\d,]+)/);
+  const n = (m) => (m ? Number(m[1].replace(/,/g, '')) : null);
+  return { lastDate: d ? `${d[1]}-${d[2]}-${d[3]}` : null, buyLots: n(b), sellLots: n(s) };
+}
+
+export async function fetchZcoTotals(code, fromIso, toIso, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  const res = await fetchImpl(buildZcoUrl(code, fromIso, toIso), {
+    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw new Error(`fubon zco HTTP ${res.status}`);
+  const r = parseZcoTotals(decodeBig5(new Uint8Array(await res.arrayBuffer())));
+  if (r.lastDate !== toIso) throw new Error(`zco ${code} 最後更新日 ${r.lastDate} 與要求 ${toIso} 不同`);
+  if (r.buyLots === null || r.sellLots === null) throw new Error(`zco ${code} 解析不到合計張數`);
+  return r;
+}

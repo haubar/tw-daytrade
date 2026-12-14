@@ -28,7 +28,7 @@
               <dd class="inline-flex items-center gap-2 font-mono text-base sm:text-lg">
                 {{ fmtRate(b.rate) }}
                 <span v-if="b.rate != null" class="inline-block h-1.5 w-20 rounded-sm bg-hairline" aria-hidden="true">
-                  <span class="block h-full rounded-sm bg-gold" :style="{ width: `${Math.round(Math.min(1, Math.max(0, b.rate)) * 100)}%` }"></span>
+                  <span class="block h-full rounded-sm bg-(--p-primary-color)" :style="{ width: `${Math.round(Math.min(1, Math.max(0, b.rate)) * 100)}%` }"></span>
                 </span>
               </dd>
             </div>

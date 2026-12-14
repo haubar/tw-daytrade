@@ -143,6 +143,6 @@ const COLUMNS = [
   { key: 'sum', header: '全部加總', ...NUM },
 ];
 // 參考列淡一點；樣本足夠的列加金色左框
-const rowClass = (r) => [isSecondaryRow(groupId.value, r.key) ? 'opacity-75' : '', isSampleShort(r) ? '' : 'border-l-2 border-gold'].join(' ');
+const rowClass = (r) => [isSecondaryRow(groupId.value, r.key) ? 'opacity-75' : '', isSampleShort(r) ? '' : 'border-l-2 border-(--p-primary-color)'].join(' ');
 const yuan = (pct) => (pct == null ? '' : `約 ${fmtYuan(perCapital(pct))}`);
 </script>

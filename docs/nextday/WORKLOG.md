@@ -148,3 +148,10 @@
   - src/nextday 原本就沒有「22:45 補算」的文案，第 3 點無需修改。
   - 範例資料的 4919 加上 updatedAt 和「更新」，並補測試。
   - 驗證：npm test 120 通過、build 通過（nextday.js gzip 111.76 kB）；範例資料卡片顯示「更新 20:45」，無 JS 錯誤。｜（本次）
+- 00:40｜ac｜push main 330feb2（21:00 完整清單排程，config .2 已上線）與 884ddb3（f6 a814640「更新」旗標 UI）；Netlify 正式部署 ready｜—｜330feb2、884ddb3
+- 00:50｜ac｜克拉克覺得風格差不多（原因：PrimeVue preset 沿用墨黑＋金色）；決定改成跟隨系統深淺色、Aura 原生配色；交給 f6，PLAN 同步｜—｜（本次）
+- 02:50｜f6｜跟隨系統深淺色，用 Aura 原生配色（克拉克決定）：
+  - 主題：theme.js 不再覆寫 surface 與金色；primary 用藍色，因為 Aura 預設的 emerald 是綠色，台股語意裡綠色代表跌。darkModeSelector 改成 'system'；nextday.html 拿掉 nd-dark。
+  - nextday.css：color-scheme 設成 light dark。Tailwind 色彩 token 依深淺色分別對應：頁面底色淺色用 surface.50、深色用 surface.950。gold 這個 class 在這頁代表警示色（淺色 amber-700、深色 amber-400）。surge、ebb、crest 在淺色模式用較深的紅、綠、青（#c81e1e、#047857、#0e7490）。原生 select 和 SimpleTable 跟著切換，表頭不換行。
+  - 顏色改法：部位改成全倉 success、半倉 warn、不做 secondary。富邦連結、候選類股、報表樣本足夠列的標線、分點回吐率長條改用 primary。
+  - 驗證：用正式資料截 390／1280px，深淺色各一組（list、card、report），無 JS 錯誤；npm test 120 通過、build 通過（nextday.js gzip 約 111.7 kB）。｜（本次）

@@ -68,7 +68,7 @@
         :href="signal.fubonUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-sm text-gold underline"
+        class="text-sm text-(--p-primary-color) underline"
         >富邦個股頁 ↗</a
       >
     </div>
@@ -139,8 +139,8 @@ const toneClass = (v) => TONE[changeTone(v)];
 
 const high = computed(() => isHighRisk(props.signal));
 const riskTone = computed(() => ({ high: 'danger', medium: 'warn' })[props.signal.riskLevel] ?? null);
-// 部位：全倉（info）、半倉（warn）、不做（secondary）
-const POSITION_SEVERITY = { full: 'info', half: 'warn', none: 'secondary' };
+// 部位：全倉（success）、半倉（warn）、不做（secondary）
+const POSITION_SEVERITY = { full: 'success', half: 'warn', none: 'secondary' };
 const shownFlags = computed(() => (props.signal.updatedAt ? (props.signal.flags ?? []).filter((f) => f !== '更新') : props.signal.flags));
 const topRisks = computed(() => topRiskFactors(props.signal.factors?.risk));
 </script>

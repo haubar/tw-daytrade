@@ -82,3 +82,10 @@
     opacity: var(--p-disabled-opacity);
   }
 }
+
+/* 從觀察分點頁跳過來時，短暫標出那張卡片 */
+.nd-flash {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 4px;
+  border-radius: var(--p-content-border-radius);
+}

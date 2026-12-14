@@ -1,5 +1,5 @@
 <template>
-  <article>
+  <article :id="cardId(signal.code)" class="scroll-mt-4" tabindex="-1">
   <Card
     class="border"
     :class="high ? 'border-surge bg-surge/5' : 'border-hairline'"
@@ -130,6 +130,7 @@ import {
   changeTone, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors,
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
+import { cardId } from '../lib/branches.js';
 
 const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String });
 const open = ref(false);

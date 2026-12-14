@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MISSING, changeTone, flagHint, flagTone, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
+  MISSING, changeTone, flagHint, flagTone, fmtTaipeiClock, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
   fmtTaipeiTime, marketStateLabel, positionLabel, riskLabel, topRiskFactors,
 } from '../../src/nextday/lib/format.js';
 
@@ -85,4 +85,13 @@ test('旗標白話說明', () => {
   assert.match(flagHint('試行門檻'), /放空門檻試行中.*保守看待/);
   assert.equal(flagTone('試行門檻'), 'risk');
   assert.equal(flagHint('不存在的旗標'), null);
+});
+
+test('「更新」旗標與 20:45 時間', () => {
+  assert.equal(flagTone('更新'), 'info');
+  assert.match(flagHint('更新'), /18:45 時資料不足，20:45 補齊資料後重算過，以最新內容為準/);
+  assert.match(flagHint('補算'), /18:45 之後才出現的候選股（20:45 或 22:45 加入）/);
+  assert.equal(fmtTaipeiClock('2026-12-11T12:45:00.000Z'), '20:45');
+  assert.equal(fmtTaipeiClock('2026-12-11T14:45:00Z'), '22:45');
+  assert.equal(fmtTaipeiClock(null), '—');
 });

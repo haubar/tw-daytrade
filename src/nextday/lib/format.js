@@ -91,7 +91,11 @@ export function fmtRange(r) {
 /** 這些 flags 代表資料品質問題，畫面上用警示色。 */
 export const DATA_FLAGS = new Set(['資料不足', '樣本不足', '補算']);
 
+/** 純資訊、不代表風險或資料問題的旗標。 */
+export const INFO_FLAGS = new Set(['更新']);
+
 export function flagTone(flag) {
+  if (INFO_FLAGS.has(flag)) return 'info';
   if (DATA_FLAGS.has(flag)) return 'data';
   return 'risk';
 }
@@ -101,7 +105,8 @@ export const FLAG_HINTS = {
   試行門檻: '放空門檻試行中，樣本還少，請保守看待（倒貨壓力 60–69 分，原本要 70 分以上）。',
   樣本不足: '紀錄還太少，數字可能只是運氣。',
   資料不足: '有部分資料沒抓到，分數可能偏低或偏高。',
-  補算: '這筆是事後補算的，不是當天即時產生。',
+  補算: '18:45 之後才出現的候選股（20:45 或 22:45 加入）。',
+  更新: '18:45 時資料不足，20:45 補齊資料後重算過，以最新內容為準。',
   注意股: '被交易所列為注意股，波動可能特別大。',
   暫停先賣後買: '這檔暫停先賣後買，當天不能用當沖放空。',
 };
@@ -120,6 +125,12 @@ export function topRiskFactors(factors, n = 2) {
 }
 
 /** ISO 時間 → 台北時間 "MM-DD HH:mm"。 */
+/** ISO 時間 → 台北時間「HH:mm」（卡片上的「更新 20:45」用）。 */
+export function fmtTaipeiClock(iso) {
+  const s = fmtTaipeiTime(iso);
+  return s === MISSING ? MISSING : s.slice(6);
+}
+
 export function fmtTaipeiTime(iso) {
   if (!iso) return MISSING;
   const d = new Date(iso);

@@ -4,7 +4,7 @@
       v-for="f in flags"
       :key="f"
       v-tooltip.top="flagHint(f) ?? undefined"
-      :severity="flagTone(f) === 'data' ? 'warn' : 'danger'"
+      :severity="SEVERITY[flagTone(f)]"
       :value="f"
       class="text-xs"
     />
@@ -17,4 +17,5 @@ import Tag from 'primevue/tag';
 import { flagHint, flagTone } from '../lib/format.js';
 
 defineProps({ flags: Array });
+const SEVERITY = { info: 'info', data: 'warn', risk: 'danger' };
 </script>

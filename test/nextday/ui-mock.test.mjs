@@ -12,6 +12,7 @@ const SIGNAL_KEYS = [
   'code', 'name', 'market', 'industry', 'hotSectors', 'strategy', 'label', 'pressure', 'support', 'risk', 'riskLevel',
   'position', 'close', 'changePct', 'volumeLots', 'factors', 'branches', 'entry', 'flags', 'trendTags', 'fubonUrl', 'backfilled',
 ];
+const OPTIONAL_SIGNAL_KEYS = ['updatedAt'];
 const FACTOR_KEYS = ['key', 'label', 'value', 'display', 'score', 'max', 'missing'];
 
 test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
@@ -23,7 +24,10 @@ test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
     for (const e of day.excluded) assert.deepEqual(Object.keys(e).sort(), ['code', 'name', 'reason']);
     for (const r of Object.values(day.replay)) assert.deepEqual(Object.keys(r).sort(), ['flags', 'mean', 'median', 'missing', 'rate', 'samples', 'supplemented']);
     for (const s of day.signals) {
-      assert.deepEqual(Object.keys(s).sort(), [...SIGNAL_KEYS].sort(), s.code);
+      assert.deepEqual(Object.keys(s).filter((k) => !OPTIONAL_SIGNAL_KEYS.includes(k)).sort(), [...SIGNAL_KEYS].sort(), s.code);
+      // updatedAt 與「更新」旗標一起出現；重算後不再帶「資料不足」
+      assert.equal('updatedAt' in s, s.flags.includes('更新'), s.code);
+      if (s.updatedAt) assert.ok(!s.flags.includes('資料不足'), s.code);
       assert.ok(['S1', 'S2', 'NONE'].includes(s.strategy));
       assert.ok(['偏多觀察', '倒貨風險高', '多空拉鋸', '無優勢'].includes(s.label));
       assert.ok(['low', 'medium', 'high'].includes(s.riskLevel));
@@ -105,4 +109,9 @@ test('範例：放空壓力 60–69 標「試行門檻」，70 以上不標', ()
   for (const s of Object.values(MOCK_DAYS).flatMap((d) => d.signals).filter((x) => x.strategy !== 'S2')) {
     assert.ok(!s.flags.includes('試行門檻'), s.code);
   }
+});
+
+test('範例至少有一檔 20:45 更新過的訊號', () => {
+  const updated = Object.values(MOCK_DAYS).flatMap((d) => d.signals).filter((s) => s.updatedAt);
+  assert.ok(updated.length >= 1);
 });

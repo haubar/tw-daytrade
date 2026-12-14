@@ -137,6 +137,7 @@ function signal(base) {
     trendTags: base.trendTags ?? [],
     fubonUrl: `https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_${base.code}.djhtm`,
     backfilled: base.backfilled ?? false,
+    ...(base.updatedAt ? { updatedAt: base.updatedAt } : {}),
   };
 }
 
@@ -296,7 +297,9 @@ function day1211() {
         s: { trust: 0, foreign: -150, bull: false },
         r: { dt: 0.52, amp: 7.6, run: 21.0, valueYi: 15.7, attention: true, shortRatio: 34 },
         branches: [br('凱基-台北', 2300, 230000, 0.85, 44), br('凱基-松山', 1400, 140000, 0.8, 36)],
-        flags: ['資料不足', '注意股', '暫停先賣後買'],
+        // 18:45 資料不足、20:45 補齊後重算（SIGNAL_SCHEMA「2026-12-15：20:45 更新」）
+        flags: ['注意股', '暫停先賣後買', '更新'],
+        updatedAt: '2026-12-11T12:45:00.000Z',
       }),
       // 放空試行門檻：壓力 60–69（labels.s2PressureMin～pressureHigh），builder 自動加「試行門檻」
       signal({

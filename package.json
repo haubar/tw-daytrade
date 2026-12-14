@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --mode nextday",
     "preview": "vite preview",
     "test:fetch": "node test/functions/_test-fetch-daily-quotes.mjs",
     "test:factors": "node test/functions/_test-factors.mjs",

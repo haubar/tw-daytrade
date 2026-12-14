@@ -103,3 +103,4 @@
 - 23:20｜ac｜文件跟進 M4：USER_GUIDE 4.6 標籤說明、報表趨勢分頁、名詞（趨勢參考標籤／轉弱／券資比）、維運（lite、trend-returns、config trend）；PROGRESS M4 段；README 加隔日沖模組指引｜—｜f7c26b6、（本次）
 - 23:10｜ac｜克拉克反映畫面太擠；確認改版：結論先行＋分數數字塊、手機與電腦都要顧。交給 f6 實作，PLAN §6 畫面同步｜—｜（本次）
 - 23:30｜ac｜M4 重建完成：標籤 32 筆（籌碼沉澱 24、籌碼集中 6、投信認養 1、轉弱 2）；精材 20 日 −43.64% 查證為連續跌停的真實資料。克拉克要求改用流行框架 → 選 PrimeVue、換完再一起上線；交給 f6，PLAN 同步｜—｜（本次）
+- 23:45｜ac｜PrimeVue 版（f6 5b6236d）畫面確認可；共用 chunk 讓首頁多載 4.6 kB → 改成兩次建置（vite build && vite build --mode nextday），兩頁不共用 chunk，首頁 main.js 135.6 kB（gzip 47.9）＝原本 main＋base 合計，不再受 nextday 依賴影響；請 f6 把 PrimeVue 改逐元件引入、壓 nextday bundle｜build 通過｜（本次）

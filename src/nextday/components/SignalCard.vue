@@ -89,7 +89,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 px-4 pb-4 sm:px-5">
       <OutcomeBadge v-if="outcome" :outcome="outcome" />
       <span v-else></span>
-      <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span class="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
         <a
           :href="buildStockViewUrl(signal.code)"
           target="_blank"

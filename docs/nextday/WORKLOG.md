@@ -94,3 +94,4 @@
 - 07:40｜ac｜labels.s2PressureMin=60（S1 分界仍 70）、S2 60–69 標「試行門檻」；報表加 position 分組與 S1_ACTIONABLE；config 2026-12-14.6；PLAN／SCHEMA 同步｜test:nextday 93 通過；背景重建歷史訊號與結果｜（本次）
 - 07:55｜ac｜M5 使用教學初稿 USER_GUIDE.md（使用者篇＋維運篇、名詞表）；截圖待 f6 UI 更新後補｜大盤狀態定義對照 market.mjs 校正｜（本次）
 - 22:00｜f6｜merge feature/nextday fa75adc；報表預設分頁改「建議要做的做多 vs 對照組」（S1_ACTIONABLE 在前、全部 S1 列為參考）；新增「依部位建議」分頁（全倉／半倉／不做）；「試行門檻」旗標加白話說明；參數頁顯示 labels 與試行區間；glossary 新增建議要做的做多／部位建議／試行門檻，停損改為「碰到當日低點（放空看高點）；報表只用 3% 計算」；範例資料補一檔試行門檻 S2｜npm test 97 通過、build 通過｜a0aa0b6、（本次）
+- 22:15｜ac｜歷史訊號與結果重建完成（.6）：S1_ACTIONABLE 68 筆 −0.22%、CONTROL −0.67%、S2 3 筆 0 進場；merge feature/nextday-ui（1209670）→ main 976d823，克拉克要求 push，已 push main 與 feature/nextday；正式部署 ready、config .6｜97 測試、build 通過｜1209670、976d823

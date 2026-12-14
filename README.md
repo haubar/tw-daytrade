@@ -163,6 +163,11 @@ https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=YYYYMMDD&type=ALLBUT09
 
 因此改用**三大法人買賣超日報**（外資＋投信＋自營商）取代：免費、有官方端點、可完全自動化、而且是全市場一次撈取（不需要「先篩選再逐檔查詢」的兩階段設計）。這不是真正的分點級資料，但是同樣屬於「有大額資金介入訊號」的免費籌碼面資料。
 
+> **2026-12 更新：獨立的隔日沖模組（`/nextday.html`）**
+> 後來另外做了一個獨立模組，以低頻、個人用途的方式讀取富邦網站的分點進出頁（伺服器端 Big5 解碼，不需要 JavaScript 渲染），並加上快取。它追蹤 5 個隔日沖分點，每天收盤後產生隔天當沖的觀察清單，再隔天回填實際結果做驗證，另外附趨勢參考標籤。這個模組不影響上面的現有掃描與畫面。
+> - 使用教學：[`docs/nextday/USER_GUIDE.md`](docs/nextday/USER_GUIDE.md)
+> - 規格與決策：[`docs/nextday/PLAN.md`](docs/nextday/PLAN.md)；資料格式：[`docs/nextday/SIGNAL_SCHEMA.md`](docs/nextday/SIGNAL_SCHEMA.md)
+
 ### 重要修正：T86 端點改用 JSON 版本（原本的 HTML 版本幾乎每天都抓失敗）
 
 部署後用 `data-source-stats.mjs` 統計工具實際算過去20個交易日的資料，發現法人買賣超**失敗率高達 100%**——20天全部失敗，其中17天的錯誤訊息是不正常的「失敗: null」。追查後確認根因：原本用的端點 `https://www.twse.com.tw/fund/T86?response=html`（少了 `/rwd/zh/` 路徑前綴）配 cheerio 解析 HTML 表格，實際上這不是 TWSE 目前正確服務的路徑，導致解析邏輯抓不到欄位、靜靜地回傳空結果，又沒有丟出明確例外，讓 `scan.mjs` 的錯誤分類邏輯把「解析出來是空的」誤判成「失敗: null」這種看起來像網路問題、實際上是格式問題的訊息。

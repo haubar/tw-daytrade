@@ -1,0 +1,66 @@
+/* 隔日沖頁面專用（只在 nextday.html 載入，不影響主站）。
+ * 顏色以 PrimeVue 主題（src/nextday/theme.js）為準：把 Tailwind 的色彩 token 指到 PrimeVue 的 token，
+ * 這樣排版用的 Tailwind class（bg-panel、text-mute…）跟 PrimeVue 元件會是同一組顏色。
+ * 漲跌色（surge／ebb）與 crest 是台股語意色，維持 theme.css 的值。 */
+:root {
+  --color-ink: var(--p-surface-950);
+  --color-panel: var(--p-content-background);
+  --color-panel-raised: var(--p-surface-800);
+  --color-hairline: var(--p-content-border-color);
+  --color-paper: var(--p-text-color);
+  --color-mute: var(--p-text-muted-color);
+  --color-gold: var(--p-primary-color);
+}
+
+/* 內文行距放寬，數字塊與表格比較好讀 */
+#app {
+  line-height: 1.6;
+}
+
+/* 輕量表格（SimpleTable.vue）：外觀照 PrimeVue Aura 的 DataTable，用 PrimeVue token。
+ * 放在 components 層，排版用的 Tailwind utilities 可以蓋過。 */
+@layer components {
+  .nd-table {
+    border-collapse: collapse;
+    color: var(--p-text-color);
+  }
+  .nd-table th {
+    padding: 0.625rem;
+    font-weight: 600;
+    background: var(--p-content-background);
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+  .nd-table td {
+    padding: 0.625rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+    vertical-align: middle;
+  }
+  /* 第一欄固定，左右滑時不會被捲走 */
+  .nd-table .nd-frozen {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--p-content-background);
+  }
+
+  /* 原生下拉選單（訊號日），樣式用 PrimeVue 表單欄位 token */
+  .nd-select {
+    color-scheme: dark;
+    padding: 0.5rem 0.75rem;
+    color: var(--p-form-field-color);
+    background: var(--p-form-field-background);
+    border: 1px solid var(--p-form-field-border-color);
+    border-radius: var(--p-form-field-border-radius);
+    transition: border-color var(--p-form-field-transition-duration);
+  }
+  .nd-select:hover:not(:disabled) {
+    border-color: var(--p-form-field-hover-border-color);
+  }
+  .nd-select:focus-visible {
+    outline: none;
+    border-color: var(--p-form-field-focus-border-color);
+  }
+  .nd-select:disabled {
+    opacity: var(--p-disabled-opacity);
+  }
+}

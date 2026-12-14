@@ -2,16 +2,16 @@
   <div>
     <p v-if="!signals?.length" class="rounded-md border border-hairline bg-panel p-4 text-sm text-mute">這個分頁今天沒有股票。</p>
     <template v-else-if="grouped">
-      <section v-for="g in groups" :key="g.industry" class="mb-4">
-        <h3 class="mb-1.5 text-sm text-mute">
+      <section v-for="g in groups" :key="g.industry" class="mb-6">
+        <h3 class="mb-2 text-sm text-mute">
           {{ g.industry }} <span class="font-mono text-xs">({{ g.signals.length }})</span>
         </h3>
-        <ul class="space-y-2">
+        <ul class="space-y-4">
           <li v-for="s in g.signals" :key="s.code"><SignalCard :signal="s" :outcome="outcomes?.get(s.code)" :trade-date="tradeDate" /></li>
         </ul>
       </section>
     </template>
-    <ul v-else class="space-y-2">
+    <ul v-else class="space-y-4">
       <li v-for="s in signals" :key="s.code"><SignalCard :signal="s" :outcome="outcomes?.get(s.code)" :trade-date="tradeDate" /></li>
     </ul>
   </div>

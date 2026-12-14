@@ -14,6 +14,7 @@ import * as tpex from './sources/tpex.mjs';
 import { fetchBranchDay, fetchMainForceRank } from './sources/fubon.mjs';
 import { NON_COMMON_INDUSTRY_CODES, industryName } from './industry.mjs';
 import { keys } from './store.mjs';
+import { toLite } from './strategies/trend.mjs';
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
@@ -319,6 +320,7 @@ export async function collectDay(date, { store, branches, config = {}, fetchImpl
   if (tradingDay !== false) {
     await Promise.all([
       store.setJSON(keys.stocks(date), stocks),
+      store.setJSON(keys.lite(date), toLite(stocks)),
       store.setJSON(keys.branches(date), branchRows),
       store.setJSON(keys.market(date), market),
     ]);

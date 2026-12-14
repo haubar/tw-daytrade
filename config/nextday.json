@@ -1,6 +1,6 @@
 {
   "_note": "隔日沖模組參數。所有門檻與權重都是起始假設、尚未回測（PLAN §0-7）。改動時 version 要加一。",
-  "version": "2026-12-14.6",
+  "version": "2026-12-15.1",
   "collect": {
     "timeoutMs": 15000,
     "timeoutByGroup": {
@@ -159,6 +159,16 @@
     "maxPagesPerRun": 30,
     "budgetMs": 22000,
     "pauseMs": 500
+  },
+  "trend": {
+    "_note": "M4 趨勢參考標籤（PLAN §3.6）：只顯示，不給進出場、不算命中率。",
+    "historyDays": 31,
+    "lookbackDays": 10,
+    "horizons": [5, 10, 20],
+    "s3": { "trustDays": 3, "trustPctOfVolume": 5, "maDays": 20, "maRisingLookback": 5, "exitTrustSellDays": 2, "exitMaDays": 10 },
+    "s4": { "conc5MinPct": 10, "conc20MinPct": 5, "rangeDays": 20, "rangeMaxPct": 15, "breakoutWithinDays": 3 },
+    "s5a": { "shortMarginRatioPct": 30, "highDays": 20, "exitRatioDropPts": 5, "exitVolumeMultiple": 2 },
+    "s5b": { "marginDays": 5, "marginDropPct": 8, "noNewLowDays": 10, "instTurnDays": 3 }
   },
   "outcome": {
     "feeRatePct": 0.1425,

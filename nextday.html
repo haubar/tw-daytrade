@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="nd-dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>隔日沖觀察清單</title>
+    <!-- CSS 層順序要最先宣告：PrimeVue 元件樣式在 primevue 層，Tailwind utilities 在它之後才能蓋過 -->
+    <style>
+      @layer theme, base, primevue, components, utilities;
+    </style>
   </head>
   <body>
     <div id="app"></div>

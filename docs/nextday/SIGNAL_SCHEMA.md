@@ -98,7 +98,7 @@ Blobs key：`day/{date}/signals.json`
 - 策略分頁：S1（做多）、S2（放空）、其他（多空拉鋸、無優勢，預設收合）。
 - 各分頁預設依 S1 `support − risk`、S2 `pressure − risk` 由高到低排序；`riskLevel=high` 一律排在最後並標紅。
 - `position` 綜合大盤狀態與風險，取較保守者。
-- `trendTags` 是 M4 的趨勢參考標籤，M2 先留空陣列。
+- `trendTags` 是 M4 的趨勢參考標籤（見下方 M4 段）；沒有標籤時為空陣列。
 
 ## M2 實作補充（2026-12-14）
 
@@ -191,3 +191,32 @@ Blobs key：`day/{date}/signals.json`
 { "branchId": "9268", "brokerId": "9200", "name": "凱基-台北", "enabled": true, "asOf": "2026-12-11",
   "rate": 0.42, "median": 0.42, "samples": 120, "missing": 8, "supplemented": 300, "flags": [] }
 ```
+
+## M4：趨勢參考標籤（2026-12-15）
+
+### TrendTag
+
+```json
+{ "id": "S3 | S4 | S5a | S5b", "name": "投信認養", "direction": "bullish | weakening", "horizon": "5–20 日",
+  "reasons": ["投信連買 3 日，合計占成交量 6.2%", "收盤在上揚的 20 日線上"], "flags": ["外資同買"] }
+```
+
+- `direction`：bullish 是偏多參考；weakening 是「轉弱」，代表過去 10 日內標過該偏多標籤，今天符合出場條件。
+- `flags` 可能有：「外資同買」、「20 日待補」（S4 的 20 日集中度尚未抓取）、「停券與回補日請自行確認」，以及轉弱時的「YYYY-MM-DD 曾標○○」。
+- 只顯示，不影響 strategy、position、進出場與命中率。
+- `dataQuality.historyDays.trend`：讀到幾天精簡行情（需要 ≥25 天才算得出 S3 的 20 日線上揚）。
+
+### 新的 Blobs
+
+- `day/{d}/lite.json`：`{ fields: [close, high, low, volume, trustNet, foreignNet, marginBal, shortBal, changePct], rows: { code: [...] } }`。
+- `day/{d}/part/zco20-{code}.json`：20 日集中度快取。
+- `ref/trend-returns.json`：`{ 訊號日: { code: { name, tags: [{id,name,direction}], r5, r10, r20 } } }`，收盤對收盤 %，還沒到期的是 null。
+
+### Report.trend
+
+```json
+[{ "key": "S3:bullish", "id": "S3", "name": "投信認養", "direction": "bullish", "count": 12,
+   "r5": { "n": 10, "avg": 1.2, "median": 0.8 }, "r10": { "n": 6, "avg": 2.1, "median": 1.5 }, "r20": { "n": 0, "avg": null, "median": null } }]
+```
+
+- 只列報酬，不算勝率（PLAN §4）。`n` 是已經到期、有報酬的筆數。

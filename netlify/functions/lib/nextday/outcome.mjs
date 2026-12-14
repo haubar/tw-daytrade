@@ -7,6 +7,8 @@
 
 import { keys } from './store.mjs';
 import { disposedOn } from './strategies/signals.mjs';
+import { forwardReturns, seriesByCode, toLite } from './strategies/trend.mjs';
+import { median } from './strategies/util.mjs';
 
 // 四捨五入（正負對稱；先修掉浮點誤差，例如 −3.4349999）
 const roundTo = (v, d) => (v === null || v === undefined || !Number.isFinite(v) ? null : (Math.sign(v) * Math.round(Number((Math.abs(v) * 10 ** d).toFixed(6)))) / 10 ** d);
@@ -92,8 +94,37 @@ export function summarize(key, segment, outcomes, minSample) {
   };
 }
 
+/**
+ * 趨勢參考標籤的後續報酬彙總（只列報酬，不算命中率）。
+ * @param {object} returns ref/trend-returns.json：{ date: { code: { tags: [{id,direction}], r5, r10, r20 } } }
+ */
+export function summarizeTrend(returns, horizons) {
+  const groups = new Map();
+  for (const [date, byCode] of Object.entries(returns || {})) {
+    for (const [code, r] of Object.entries(byCode)) {
+      for (const t of r.tags) {
+        const key = `${t.id}:${t.direction}`;
+        const g = groups.get(key) ?? { key, id: t.id, name: t.name, direction: t.direction, count: 0, items: [] };
+        g.count++;
+        g.items.push({ date, code, ...r });
+        groups.set(key, g);
+      }
+    }
+  }
+  return [...groups.values()]
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .map((g) => {
+      const row = { key: g.key, id: g.id, name: g.name, direction: g.direction, count: g.count };
+      for (const h of horizons) {
+        const xs = g.items.map((x) => x[`r${h}`]).filter((v) => v !== null && v !== undefined);
+        row[`r${h}`] = { n: xs.length, avg: xs.length ? r2(xs.reduce((a, b) => a + b, 0) / xs.length) : null, median: xs.length ? r2(median(xs)) : null };
+      }
+      return row;
+    });
+}
+
 /** 彙總多日結果成報表。 */
-export function buildReport(days, { configVersion, cfg, now = new Date() }) {
+export function buildReport(days, { configVersion, cfg, now = new Date(), trendReturns = null, horizons = [5, 10, 20] }) {
   const all = days.flatMap((d) => d.outcomes.map((o) => ({ ...o, date: d.date })));
   const control = days.flatMap((d) => d.control.map((o) => ({ ...o, date: d.date })));
   const segments = (list) => [
@@ -134,6 +165,7 @@ export function buildReport(days, { configVersion, cfg, now = new Date() }) {
       ],
     },
     recent: traded.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50),
+    trend: summarizeTrend(trendReturns, horizons),
   };
 }
 
@@ -175,7 +207,59 @@ export async function refreshReport({ store, config, now = new Date() }) {
   const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
   const dates = Object.entries(index.dates).filter(([, v]) => v.outcomes).map(([d]) => d).sort();
   const days = (await Promise.all(dates.map((d) => store.get(keys.outcomes(d), { type: 'json' })))).filter(Boolean);
-  const report = buildReport(days, { configVersion: config.version, cfg: config.outcome, now });
+  const trendReturns = await store.get(keys.trendReturns, { type: 'json' });
+  const report = buildReport(days, { configVersion: config.version, cfg: config.outcome, now, trendReturns, horizons: config.trend.horizons });
   await store.setJSON(keys.report, report);
   return report;
+}
+
+/**
+ * 更新趨勢標籤的後續報酬（收盤對收盤，未扣成本）。預設只處理最近 max(horizons)+1 個交易日的訊號日；
+ * 本機重建時傳 dates 指定全部。已有完整報酬的不重算。
+ */
+export async function updateTrendReturns({ store, config, upTo, dates = null }) {
+  const horizons = config.trend.horizons;
+  const maxH = Math.max(...horizons);
+  const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
+  const trading = Object.entries(index.dates).filter(([d, v]) => d <= upTo && v.tradingDay === true).map(([d]) => d).sort();
+  const targets = (dates ?? trading.slice(-(maxH + 1))).filter((d) => index.dates[d]?.signals);
+  const returns = (await store.get(keys.trendReturns, { type: 'json' })) || {};
+  const done = (d) => returns[d] && Object.values(returns[d]).every((r) => horizons.every((h) => r[`r${h}`] !== null));
+  // 指定日期（本機重建）一律重算，因為標籤可能已隨規則改變
+  const todo = dates ? targets : targets.filter((d) => !done(d));
+  if (!todo.length) return { updated: 0 };
+
+  const from = todo[0];
+  const liteDates = trading.filter((d) => d >= from);
+  const liteDays = await Promise.all(
+    liteDates.map(async (d) => {
+      let lite = await store.get(keys.lite(d), { type: 'json' });
+      if (!lite) {
+        const st = await store.get(keys.stocks(d), { type: 'json' });
+        if (st) {
+          lite = toLite(st);
+          await store.setJSON(keys.lite(d), lite);
+        }
+      }
+      return { date: d, lite };
+    }),
+  );
+  const series = seriesByCode(liteDays);
+  let updated = 0;
+  for (const d of todo) {
+    const day = await store.get(keys.signals(d), { type: 'json' });
+    const tagged = (day?.signals || []).filter((s) => s.trendTags?.length);
+    if (!tagged.length) continue;
+    returns[d] = {};
+    for (const s of tagged) {
+      returns[d][s.code] = {
+        name: s.name,
+        tags: s.trendTags.map((t) => ({ id: t.id, name: t.name, direction: t.direction })),
+        ...(forwardReturns(series.get(s.code) || [], d, horizons) ?? Object.fromEntries(horizons.map((h) => [`r${h}`, null]))),
+      };
+      updated++;
+    }
+  }
+  await store.setJSON(keys.trendReturns, returns);
+  return { updated, days: todo.length };
 }

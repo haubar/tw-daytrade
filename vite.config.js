@@ -6,15 +6,16 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig({
+// 兩個頁面分兩次建置（npm run build 會依序跑），彼此不共用 chunk：
+// 隔日沖頁的 PrimeVue 等依賴不會讓既有首頁載入的檔案變大（PLAN §6 隔離規則）。
+// - 預設：只建首頁，會清空 dist。
+// - --mode nextday：只建 /nextday.html，不清空 dist。
+export default defineConfig(({ mode }) => ({
   plugins: [vue(), tailwindcss()],
   build: {
+    emptyOutDir: mode !== 'nextday',
     rollupOptions: {
-      // 多頁：既有首頁 + 隔日沖獨立頁（/nextday）
-      input: {
-        main: resolve(root, 'index.html'),
-        nextday: resolve(root, 'nextday.html'),
-      },
+      input: mode === 'nextday' ? { nextday: resolve(root, 'nextday.html') } : { main: resolve(root, 'index.html') },
     },
   },
   server: {
@@ -24,4 +25,4 @@ export default defineConfig({
       '/.netlify/functions': 'http://localhost:8888',
     },
   },
-});
+}));

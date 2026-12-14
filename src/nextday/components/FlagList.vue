@@ -1,18 +1,19 @@
 <template>
-  <span v-if="flags?.length" class="inline-flex flex-wrap gap-1">
-    <span
+  <span v-if="flags?.length" class="inline-flex flex-wrap items-center gap-1.5">
+    <Tag
       v-for="f in flags"
       :key="f"
-      class="rounded-sm border px-1.5 py-px text-xs"
-      :class="flagTone(f) === 'data' ? 'border-gold/60 text-gold' : 'border-surge/60 text-surge'"
-      :title="flagHint(f) ?? undefined"
-      >{{ f }}</span
-    >
+      v-tooltip.top="flagHint(f) ?? undefined"
+      :severity="flagTone(f) === 'data' ? 'warn' : 'danger'"
+      :value="f"
+      class="text-xs"
+    />
     <span v-if="flags.includes('試行門檻')" class="basis-full text-xs text-gold">{{ flagHint('試行門檻') }}</span>
   </span>
 </template>
 
 <script setup>
+import Tag from 'primevue/tag';
 import { flagHint, flagTone } from '../lib/format.js';
 
 defineProps({ flags: Array });

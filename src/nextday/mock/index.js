@@ -80,6 +80,9 @@ function limitUp(close) {
   return Math.round(Math.floor(raw / tick + 1e-9) * tick * 100) / 100;
 }
 
+// 與 config/nextday.json 的 labels 一致（範例用）
+const MOCK_LABELS = { pressureHigh: 70, s2PressureMin: 60, supportHigh: 50 };
+
 function signal(base) {
   const factors = {
     pressure: pressureFactors(base.p).map((x) => (base.notes?.[x.key] ? { ...x, note: base.notes[x.key] } : x)),
@@ -114,7 +117,7 @@ function signal(base) {
       base.strategy === 'S1' || base.strategy === 'S2'
         ? { ...(base.strategy === 'S1' ? LONG_ENTRY : SHORT_ENTRY), limitUpPrice: limitUp(base.close) }
         : null,
-    flags: base.flags ?? [],
+    flags: [...(base.flags ?? []), ...(base.strategy === 'S2' && sum(factors.pressure) < MOCK_LABELS.pressureHigh ? ['試行門檻'] : [])],
     trendTags: [],
     fubonUrl: `https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_${base.code}.djhtm`,
     backfilled: base.backfilled ?? false,
@@ -275,6 +278,16 @@ function day1211() {
         branches: [br('凱基-台北', 2300, 230000, 0.85, 44), br('凱基-松山', 1400, 140000, 0.8, 36)],
         flags: ['資料不足', '注意股', '暫停先賣後買'],
       }),
+      // 放空試行門檻：壓力 60–69（labels.s2PressureMin～pressureHigh），builder 自動加「試行門檻」
+      signal({
+        code: '3036', name: '文曄', market: 'TWSE', industry: '電子通路',
+        strategy: 'S2', label: '倒貨風險高', position: 'half', close: 128.5, changePct: 6.8, volumeLots: 22800,
+        p: { ratio: 0.12, replay: 0.6, count: 2, close: 0.85, margin: 9 },
+        s: { trust: -80, foreign: -300, bull: false },
+        r: { dt: 0.38, amp: 6.2, run: 12.0, valueYi: 29.3, attention: false, shortRatio: 6.1 },
+        branches: [br('凱基-台北', 1500, 192000, 0.62, 41), br('美林', 1240, 159000, 0.58, 39)],
+        flags: ['資料不足'],
+      }),
     ],
   };
 }
@@ -301,7 +314,7 @@ export const MOCK_INDEX = {
   ),
 };
 
-export const MOCK_CONFIG = { version: '2026-12-14.1', _note: '範例資料' };
+export const MOCK_CONFIG = { version: '2026-12-14.6', _note: '範例資料', labels: MOCK_LABELS };
 
 /** 指定日期沒有假資料時，用最新一天。 */
 export function mockDay(date) {

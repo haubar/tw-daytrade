@@ -20,6 +20,7 @@ export default async () => {
     store: nextdayStore(),
     branches: branchesConfig.branches,
     config: { ...nextdayConfig.collect, version: nextdayConfig.version },
+    live: true,
   });
   console.log(`[nextday-collect] ${date} tradingDay=${status.tradingDay} complete=${status.complete} missing=${status.missing.join(',') || '-'}`);
   return new Response(null, { status: 204 });

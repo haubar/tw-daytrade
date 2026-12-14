@@ -1,6 +1,6 @@
 {
   "_note": "隔日沖模組參數。所有門檻與權重都是起始假設、尚未回測（PLAN §0-7）。改動時 version 要加一。",
-  "version": "2026-12-14.1",
+  "version": "2026-12-14.6",
   "collect": {
     "timeoutMs": 15000,
     "timeoutByGroup": {
@@ -23,5 +23,148 @@
     "bearishTaiexDropPct": -1.5,
     "bearishAdvancerRatioPct": 30,
     "maDays": 20
+  },
+  "pool": {
+    "branchNetAmtK": 30000,
+    "branchNetLots": 500,
+    "minVolumeLots": 3000,
+    "minChangePct": 6
+  },
+  "pressure": {
+    "branchNetRatio": {
+      "max": 30,
+      "fullAtPct": 20
+    },
+    "replay": {
+      "max": 25,
+      "windowDays": 60,
+      "minSamples": 10,
+      "defaultRate": 0.5,
+      "aggregate": "mean",
+      "sampleMinChangePct": 6,
+      "sampleNetLots": 500,
+      "sampleNetAmtK": 30000
+    },
+    "branchCount": {
+      "max": 20,
+      "scores": [
+        0,
+        8,
+        14,
+        20
+      ]
+    },
+    "closeStrength": {
+      "max": 15,
+      "limitUp": 15,
+      "strong": 8,
+      "strongAt": 0.8
+    },
+    "marginIncrease": {
+      "max": 10,
+      "fullAtPct": 10
+    }
+  },
+  "support": {
+    "trust": {
+      "max": 35,
+      "fullAtPct": 5
+    },
+    "foreign": {
+      "max": 25,
+      "fullAtPct": 5
+    },
+    "concentration5d": {
+      "max": 20
+    },
+    "mainForceRank": {
+      "max": 10
+    },
+    "marketBullish": {
+      "max": 10
+    }
+  },
+  "risk": {
+    "dayTradeRatio": {
+      "max": 25,
+      "fullAtPct": 50
+    },
+    "amplitude5d": {
+      "max": 20,
+      "zeroAtPct": 3,
+      "fullAtPct": 8
+    },
+    "runUp": {
+      "max": 15,
+      "fullAtPct": 20,
+      "fullAtLimitUpStreak": 2,
+      "days": 3
+    },
+    "lowValue": {
+      "max": 10,
+      "fullBelow": 100000000,
+      "zeroAt": 300000000
+    },
+    "attention": {
+      "max": 10
+    },
+    "shortSqueeze": {
+      "max": 10,
+      "fullAtPct": 30
+    },
+    "marketBearish": {
+      "max": 10
+    },
+    "levels": {
+      "medium": 40,
+      "high": 70
+    }
+  },
+  "labels": {
+    "pressureHigh": 70,
+    "s2PressureMin": 60,
+    "supportHigh": 50
+  },
+  "entry": {
+    "long": {
+      "openRangePct": [
+        -1,
+        3
+      ],
+      "trigger": "前 5 分鐘守住開盤價，再過該段高點",
+      "stopLoss": "跌破當日低點或虧 3%，先到者",
+      "exit": "當天收盤前"
+    },
+    "short": {
+      "openRangePct": [
+        2,
+        6
+      ],
+      "trigger": "前 5 分鐘不過高，並跌破開盤價",
+      "stopLoss": "過當日高點或虧 3%，先到者",
+      "exit": "收盤前一定回補"
+    },
+    "skipIfOpenAbovePct": 6
+  },
+  "score": {
+    "scheduleTaipei": [
+      "18:45",
+      "22:45"
+    ],
+    "budgetMs": 22000,
+    "zcoPauseMs": 500
+  },
+  "gapfill": {
+    "scheduleTaipei": "22:15",
+    "maxPagesPerRun": 30,
+    "budgetMs": 22000,
+    "pauseMs": 500
+  },
+  "outcome": {
+    "feeRatePct": 0.1425,
+    "dayTradeTaxPct": 0.15,
+    "stopLossPct": 3,
+    "scheduleTaipei": "18:50",
+    "minSampleForConclusion": 100
   }
 }

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { buildBranchUrl, decodeBig5, parseBranchPage } from '../../netlify/functions/lib/nextday/sources/fubon.mjs';
+import { buildBranchUrl, decodeBig5, parseBranchPage, parseMainForceRank, mergeBranchUnits } from '../../netlify/functions/lib/nextday/sources/fubon.mjs';
 
 const fx = (name) => decodeBig5(readFileSync(fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url))));
 
@@ -50,4 +50,22 @@ test('parseBranchPage：缺數字的列不補 0，記在 malformed', () => {
   const p = parseBranchPage(html);
   assert.deepEqual(p.buy, []);
   assert.deepEqual(p.malformed, [{ code: '2330', name: '台積電', side: 'buy' }]);
+});
+
+test('parseMainForceRank：上市一日排行（只有月/日）', () => {
+  const r = parseMainForceRank(fx('zgk_F_twse_1d_20261211.big5.html'));
+  assert.equal(r.monthDay, '12-11');
+  assert.equal(r.buy.length, 50);
+  assert.equal(r.sell.length, 50);
+  assert.deepEqual(r.buy[0], { rank: 1, code: '00632R', netLots: 42357 });
+  assert.ok(r.sell.every((x) => x.netLots < 0));
+});
+
+test('mergeBranchUnits：只出現在一頁的單位記 null', () => {
+  const rows = mergeBranchUnits(
+    { buy: [{ code: '1', name: 'A', buy: 10, sell: 2, net: 8 }], sell: [] },
+    { buy: [{ code: '2', name: 'B', buy: 500, sell: 0, net: 500 }], sell: [] },
+  );
+  assert.deepEqual(rows.find((r) => r.code === '1').netAmtK, null);
+  assert.deepEqual(rows.find((r) => r.code === '2').netLots, null);
 });

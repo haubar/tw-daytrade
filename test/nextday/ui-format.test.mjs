@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  MISSING, changeTone, flagHint, flagTone, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
+  fmtTaipeiTime, marketStateLabel, positionLabel, riskLabel, topRiskFactors,
+} from '../../src/nextday/lib/format.js';
+
+test('缺值一律顯示「—」，不當 0', () => {
+  for (const fn of [fmtScore, fmtPct, fmtRate, fmtInt, fmtPrice, fmtAmtK, fmtRange]) {
+    assert.equal(fn(null), MISSING);
+    assert.equal(fn(undefined), MISSING);
+  }
+  assert.equal(fmtScore(NaN), MISSING);
+});
+
+test('分數與百分比', () => {
+  assert.equal(fmtScore(62.5), '62.5');
+  assert.equal(fmtScore(0), '0.0');
+  assert.equal(fmtPct(0.79), '+0.79%');
+  assert.equal(fmtPct(-1.25), '-1.25%');
+  assert.equal(fmtPct(62.1, { digits: 1, sign: false }), '62.1%');
+  assert.equal(fmtRate(0.72), '72%');
+});
+
+test('整數、價格、金額（仟元）', () => {
+  assert.equal(fmtInt(242421), '242,421');
+  assert.equal(fmtInt(1615, { sign: true }), '+1,615');
+  assert.equal(fmtInt(-500, { sign: true }), '-500');
+  assert.equal(fmtPrice(70.9), '70.9');
+  assert.equal(fmtPrice(318.5), '318.5');
+  assert.equal(fmtAmtK(830000), '8.30 億');
+  assert.equal(fmtAmtK(30000), '3,000 萬');
+  assert.equal(fmtAmtK(-84000, { sign: true }), '−8,400 萬');
+  assert.equal(fmtAmtK(100000, { sign: true }), '+1.00 億');
+});
+
+test('漲跌色調（台股漲紅跌綠由元件對應）', () => {
+  assert.equal(changeTone(1), 'up');
+  assert.equal(changeTone(-1), 'down');
+  assert.equal(changeTone(0), 'flat');
+  assert.equal(changeTone(null), 'flat');
+});
+
+test('標籤', () => {
+  assert.equal(marketStateLabel('bearish'), '偏空');
+  assert.equal(marketStateLabel('x'), '未知');
+  assert.equal(riskLabel('high'), '高');
+  assert.equal(positionLabel('half'), '部位減半');
+  assert.equal(flagTone('樣本不足'), 'data');
+  assert.equal(flagTone('注意股'), 'risk');
+});
+
+test('因子得分與開盤區間', () => {
+  assert.equal(fmtFactorScore({ score: 27, max: 30, missing: false }), '27 / 30');
+  assert.equal(fmtFactorScore({ score: 12.5, max: 25, missing: false }), '12.5 / 25');
+  assert.equal(fmtFactorScore({ score: null, max: 20, missing: true }), '缺 / 20');
+  assert.equal(fmtFactorScore({ score: 0, max: 0, missing: false }), '不計');
+  assert.equal(fmtRange([-1, 3]), '−1% ～ +3%');
+  assert.equal(fmtRange([2, 6]), '+2% ～ +6%');
+  assert.equal(fmtRange([1]), MISSING);
+});
+
+test('主要風險因子：依得分占滿分比例，略過缺值與 0 分', () => {
+  const f = [
+    { label: '當沖率', score: 20, max: 25, missing: false },
+    { label: '振幅', score: 20, max: 20, missing: false },
+    { label: '注意股', score: 0, max: 10, missing: false },
+    { label: '缺', score: null, max: 10, missing: true },
+    { label: '金額', score: 5, max: 10, missing: false },
+  ];
+  assert.deepEqual(topRiskFactors(f), ['振幅', '當沖率']);
+  assert.deepEqual(topRiskFactors(undefined), []);
+});
+
+test('台北時間', () => {
+  assert.equal(fmtTaipeiTime('2026-12-10T14:45:00.000Z'), '12-10 22:45');
+  assert.equal(fmtTaipeiTime('2026-12-10T16:30:00.000Z'), '12-11 00:30');
+  assert.equal(fmtTaipeiTime(null), MISSING);
+  assert.equal(fmtTaipeiTime('bad'), MISSING);
+});
+
+test('旗標白話說明', () => {
+  assert.match(flagHint('試行門檻'), /放空門檻試行中.*保守看待/);
+  assert.equal(flagTone('試行門檻'), 'risk');
+  assert.equal(flagHint('不存在的旗標'), null);
+});

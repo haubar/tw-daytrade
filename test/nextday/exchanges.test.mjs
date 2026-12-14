@@ -90,3 +90,20 @@ test('TPEx：資料表為空視為無資料（休市）', () => {
   const empty = { stat: 'ok', date: '20261213', tables: [{ fields: [], data: [] }] };
   assert.throws(() => tpex.parseQuotes(empty, '2026-12-13'), { name: 'NoDataError' });
 });
+
+test('當沖統計：證交所與櫃買個股表（可當沖名單、暫停先賣後買）', () => {
+  const a = twse.parseDayTrade(fx('twse_TWTB4U_20261211.json'), D);
+  assert.deepEqual(a['2344'], { dayTradeShares: 33138000, suspendShortFirst: false });
+  assert.deepEqual(a['2330'], { dayTradeShares: 9228000, suspendShortFirst: true });
+  assert.equal(a['6213'], undefined); // 處置中，不在名單
+  const b = tpex.parseDayTrade(fx('tpex_intraday_stat_20261211.json'), D);
+  assert.deepEqual(b['3105'], { dayTradeShares: 4890000, suspendShortFirst: false });
+  assert.throws(() => tpex.parseDayTrade(fx('tpex_intraday_stat_20261211.json'), '2026-12-10'), { name: 'NoDataError' });
+});
+
+test('注意股：證交所與櫃買', () => {
+  const a = twse.parseNotice(fx('twse_notice_20261211.json'));
+  assert.ok(a.includes('2355'));
+  const b = tpex.parseAttention(fx('tpex_attention_20261211.json'));
+  assert.ok(b.includes('1591'));
+});

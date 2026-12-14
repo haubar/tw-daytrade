@@ -1,0 +1,193 @@
+# 訊號資料格式（M2）
+
+清單頁與計分程式共用的 JSON 結構。改格式要同時更新本文件、PLAN §6、WORKLOG。
+
+## 讀取端點
+
+`GET /.netlify/functions/nextday-data?date=YYYY-MM-DD&type=signals` → `SignalDay`
+（`type=market|stocks|branches|status` 已在 M1 提供。M2 會加上 `signals`。）
+
+Blobs key：`day/{date}/signals.json`
+
+- 日期索引 `GET nextday-data`（不帶 date）→ `{ dates: { "YYYY-MM-DD": { tradingDay, complete, missing, stocks, branchRows, updatedAt, signals } } }`
+  - `signals`：`null` 表示還沒有訊號；有訊號時是 `{ computedAt, count, s1, s2, backfilled }`。
+  - 選到沒有訊號的日期時，`type=signals` 回 404，畫面顯示「此日尚無訊號」（不要改用假資料）。
+- 參數：`GET nextday-data?type=config` → `config/nextday.json` 全文。
+
+## SignalDay
+
+```json
+{
+  "date": "2026-12-10",
+  "tradeDate": "2026-12-11",
+  "configVersion": "2026-12-14.1",
+  "computedAt": "2026-12-10T10:45:00.000Z",
+  "market": {
+    "state": "bearish | neutral | bullish",
+    "flags": ["資料不足"],
+    "taiexClose": 38930.1,
+    "taiexChangePct": 0.79,
+    "taiexMa20": 39424.29,
+    "taiexVsMa20Pct": -1.25,
+    "advancerRatio": 62.1,
+    "advancers": 640,
+    "decliners": 390,
+    "limitUp": 12,
+    "limitDown": 3
+  },
+  "sectors": [
+    { "industry": "半導體", "count": 3, "avgChangePct": 2.1 }
+  ],
+  "signals": [Signal],
+  "dataQuality": { "missingSources": [], "notes": [] }
+}
+```
+
+## Signal
+
+```json
+{
+  "code": "1802",
+  "name": "台玻",
+  "market": "TWSE | TPEx",
+  "industry": "玻璃陶瓷",
+  "hotSectors": ["航運"],
+  "strategy": "S1 | S2 | NONE",
+  "label": "偏多觀察 | 倒貨風險高 | 多空拉鋸 | 無優勢",
+  "pressure": 62.5,
+  "support": 55.0,
+  "risk": 45.0,
+  "riskLevel": "low | medium | high",
+  "position": "full | half | none",
+  "close": 70.9,
+  "changePct": 9.86,
+  "volumeLots": 242421,
+  "factors": {
+    "pressure": [Factor],
+    "support": [Factor],
+    "risk": [Factor]
+  },
+  "branches": [
+    { "branchName": "凱基-台北", "netLots": 12000, "netAmtK": 830000, "replayRate": 0.72, "replaySamples": 41, "flags": [] }
+  ],
+  "entry": {
+    "side": "long | short",
+    "openRangePct": [-1, 3],
+    "trigger": "前 5 分鐘守住開盤價，再過該段高點",
+    "stopLoss": "跌破當日低點或虧 3%，先到者",
+    "exit": "當天收盤前"
+  },
+  "flags": ["資料不足", "樣本不足", "補算", "注意股", "暫停先賣後買", "試行門檻"],
+  "trendTags": [],
+  "fubonUrl": "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_1802.djhtm",
+  "backfilled": false
+}
+```
+
+## Factor
+
+```json
+{ "key": "branchNetRatio", "label": "觀察分點淨買 ÷ 成交量", "value": 0.18, "display": "18.0%", "score": 27, "max": 30, "missing": false }
+```
+
+- `missing: true` 時 `score` 為 null，且不計入總分（以有資料的滿分換算）。
+- `pressure`／`support`／`risk` 為 0–100，四捨五入到小數 1 位。
+
+## 排序與顯示建議
+
+- 策略分頁：S1（做多）、S2（放空）、其他（多空拉鋸、無優勢，預設收合）。
+- 各分頁預設依 S1 `support − risk`、S2 `pressure − risk` 由高到低排序；`riskLevel=high` 一律排在最後並標紅。
+- `position` 綜合大盤狀態與風險，取較保守者。
+- `trendTags` 是 M4 的趨勢參考標籤，M2 先留空陣列。
+
+## M2 實作補充（2026-12-14）
+
+- SignalDay 另有：
+  - `historical`：本機重建的歷史訊號為 true（`npm run nextday:score`）。
+  - `filledAt`：22:45 補算的時間。
+  - `excluded[]`：`{ code, name, reason }`，被排除的候選（T+1 處置、不在當沖名單）。
+  - `replay`：`{ [branchId]: { rate, mean, median, samples, missing, supplemented, flags } }`。`rate` 依 config `pressure.replay.aggregate`（預設 mean）取平均或中位數；樣本不足時為 defaultRate。
+  - `market.reasons[]`：大盤狀態的判斷理由。
+  - `sectors[]`：多一個 `stocks`（該產業普通股檔數）；`count` 是該產業的候選檔數。
+- Signal：
+  - `entry` 在 `strategy=NONE` 時為 null；有值時另含 `skipIfOpenAbovePct`、`limitUpPrice`。
+  - 只適用單一方向的風險因子會省略：做多沒有 `shortSqueeze`，放空沒有 `marketBearish`。
+  - `position`：NONE → none；風險高 → none；做多且大盤偏空 → none；風險中、大盤中性或風險等級 null → half；其他 → full。
+- Factor 可能有 `note`（例如「張數以金額 ÷ 收盤價估算」「主力排行沒有歷史資料」）。
+- `index.dates[d].signals` 另有 `historical`。
+
+## M3：結果與報表（2026-12-14）
+
+### 讀取端點
+
+- `GET nextday-data?date=T&type=outcomes` → `OutcomeDay`（T 為訊號日；T+1 收盤後才有）
+- `GET nextday-data?type=report` → `Report`（全部訊號日彙總）
+- `GET nextday-data?type=branchstats` → `BranchStat[]`（最新一個訊號日的回吐率，加上分點設定）
+- 索引 `dates[T].outcomes`：`null` 或 `{ computedAt, count, entered }`
+
+### OutcomeDay
+
+```json
+{
+  "date": "2026-12-10", "tradeDate": "2026-12-11", "computedAt": "...", "costPct": 0.435, "approx": true,
+  "outcomes": [Outcome],
+  "control": [Outcome]
+}
+```
+
+### Outcome
+
+```json
+{
+  "code": "6285", "name": "啟碁", "strategy": "S1 | S2 | NONE | CONTROL", "label": "偏多觀察",
+  "riskLevel": "low", "position": "half", "marketState": "neutral", "historical": true,
+  "side": "long | short",
+  "prevClose": 100, "open": 101, "high": 104, "low": 99.5, "close": 103,
+  "gapPct": 1.0, "toHighPct": 2.97, "toLowPct": -1.49, "o2cPct": 1.98,
+  "entered": true, "skipReason": null,
+  "stopped": false, "exitPrice": 103, "grossPct": 1.98, "netPct": 1.55, "win": true,
+  "flags": ["近似"]
+}
+```
+
+- `toHighPct`、`toLowPct`、`o2cPct` 都以開盤價為基準。
+- `entered=false` 時 `skipReason` 是「開盤不在進場區間」「開盤超過 +6%」「T+1 無行情」「非 S1／S2」之一，報酬欄位為 null。
+- 放空的 `grossPct` 以（進場 − 出場）÷ 進場計算。
+- NONE 的訊號也會記錄 T+1 價格，只是不算進場（用來看「多空拉鋸／無優勢」後來怎麼走）。
+
+### Report
+
+```json
+{
+  "generatedAt": "...", "configVersion": "...", "costPct": 0.435, "days": 28, "from": "2026-11-03", "to": "2026-12-10",
+  "groups": {
+    "strategy":    [GroupRow],
+    "marketState": [GroupRow],
+    "riskLevel":   [GroupRow],
+    "position":    [GroupRow],
+    "label":       [GroupRow],
+    "control":     [GroupRow]
+  },
+  "recent": [Outcome & { "date": "..." }]
+}
+```
+
+### GroupRow
+
+```json
+{ "key": "S1", "segment": "all | live | historical", "count": 40, "entered": 25, "wins": 13,
+  "winRate": 52.0, "avgNetPct": 0.31, "maxLossPct": -3.44, "sumNetPct": 7.75, "sample": "不足" }
+```
+
+- 統計只算 `entered=true` 的結果。`winRate`、`avgNetPct`（期望值）以 % 表示。
+- `position`：S1／S2 依部位建議（full／half／none）分組。
+- `control` 有三種 key：`CONTROL`（對照組）、`S1`（全部 S1）、`S1_ACTIONABLE`（只算部位 ≠ none，也就是系統建議要做的 S1）。2026-12-14 決定：比較成效時以 `S1_ACTIONABLE` 對 `CONTROL` 為主。
+- Signal `flags` 的「試行門檻」：S2 的壓力在 `labels.s2PressureMin`～`pressureHigh` 之間（目前 60–69）。
+- `sample`：進場數 < 100 時為「不足」（PLAN §4：單一策略至少 100 筆），否則為 null。
+
+### BranchStat
+
+```json
+{ "branchId": "9268", "brokerId": "9200", "name": "凱基-台北", "enabled": true, "asOf": "2026-12-11",
+  "rate": 0.42, "median": 0.42, "samples": 120, "missing": 8, "supplemented": 300, "flags": [] }
+```

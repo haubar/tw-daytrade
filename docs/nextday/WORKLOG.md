@@ -1,0 +1,96 @@
+# 隔日沖模組工作記錄
+
+依時間記錄每一步：做了什麼、誰做的、結果、commit。PROGRESS.md 記里程碑狀態，這裡記過程。
+執行者代號：`ac` = 主對話（claude-ac，策略與資料）、`f6` = 協作對話（tw-daytrade-f6，頁面與回補）。
+
+格式：`- 時間｜執行者｜內容｜結果｜commit`
+
+## 2026-12-13
+
+- 23:35｜ac｜讀 PLAN，檢查 repo（main、乾淨、npm test／build 通過）｜—｜—
+- 23:40｜ac｜M0：本機抓富邦 zgb0／ZGB／ZGK_F、日期參數 e/f、5 個分點代號（對照 zbrokerjs.djjs）｜全部可用，可回補到 2025 年｜—
+- 23:45｜ac｜M0：測夜盤（期交所 OpenAPI 可用）、費半（FinMind 可用，Yahoo 429、Stooq 有 JS 驗證）｜克拉克決定兩者都不用｜—
+- 23:50｜ac｜M0：富邦解析器、探測端點、佔位頁 /nextday、fixtures、測試｜npm test／build 通過｜a17e081
+- 23:55｜ac｜PLAN：取消夜盤與費半；記錄「每步先確認、同步改計畫書」規則｜—｜9af60a1、0584bab
+
+## 2026-12-14
+
+- 00:05｜ac｜PLAN：Netlify 免費方案 → 排程函式＋本機回補｜克拉克確認｜741758c
+- 00:10｜ac｜升級全域 netlify-cli 15.10.0 → 27.29.0（舊版在 Node 26 當掉）｜克拉克同意｜—
+- 00:15｜ac｜M0：draft deploy `nextday-m0`，雲端呼叫探測端點｜5 個分點、歷史日期、/nextday 都通過｜9883752、2dfe456
+- 00:20｜ac｜PLAN：大盤濾網改用 T 日收盤資料（方案 B）；新增大盤區塊、依類股分組｜克拉克選 B｜cdead1e
+- 00:25｜ac｜M1：實測證交所／櫃買可指定日期端點（行情、法人、資券、處置、公司清單、FMTQIK）｜全部可用｜—
+- 00:40｜ac｜M1：解析器、collect、store、排程 nextday-collect、nextday-data、回補腳本；刪除探測端點｜21 項測試通過、build 通過｜dcab896
+- 00:45｜ac｜M1：dry-run 12/10、12/11 完整，各約 8 秒；休市日 0.1 秒結束｜—｜—
+- 00:50｜ac｜M1：draft deploy `nextday-m1`，函式打包正常｜—｜—
+- 01:10｜ac｜M1：回補 12/07–12/11 到正式 `nextday` store｜5 天完整，每天本機約 80 秒｜—
+- 01:15｜ac｜M1：抽查 12 筆（分點 8、資券 4）對照富邦 zco／zcn｜12/12 一致｜0ce722d
+- 01:20｜ac｜merge feature/nextday → main（本機，待克拉克 push）｜main 上 npm test／build 通過｜114e191
+- 01:25｜ac｜聯繫協作對話 f6，請它讀計畫；f6 回報 10 項 M2 風險｜—｜—
+- 01:35｜ac｜查證：S1 候選池每天 2–10 檔；ZGK_F 無日期參數；證交所／櫃買當沖統計可查歷史（含可當沖名單、暫停先賣後買註記）｜—｜—
+- 01:45｜ac｜PLAN v0.3：只做當沖、新增當沖風險 R、處置看 T+1、M2 各項決定｜克拉克確認｜b0f4cec
+- 01:50｜ac｜新增 WORKLOG.md、SIGNAL_SCHEMA.md｜—｜d6e2e8f
+- 01:55｜ac｜分工環境：f6 在主目錄 `feature/nextday-ui`；ac 在 worktree `../tw-daytrade-strategy` 的 `feature/nextday`｜—｜—
+- 02:00｜ac｜PLAN：新增 M5 系統使用文件（教學）、工作記錄規則｜克拉克要求｜8ce7d18
+- 02:05｜ac｜派任務 A（/nextday 清單頁）給 f6｜f6 畫面規劃經克拉克確認後開工｜—
+- 02:10｜ac｜M2 收集：新增上市／上櫃當沖統計（可當沖名單、暫停先賣後買）、注意股、主力買賣超一日排行（只在當天收）｜26 項測試通過｜6b14811
+- 02:20｜ac｜效能：寫入改平行；櫃買行情 part 只存 4 碼股票（原含上萬筆權證，讀回需 34 秒）；本次抓的 part 不再讀回｜本機回補一天 76 秒 → 19 秒｜6b14811
+- 02:25｜ac｜重抓 12/11 寫入正式 store（含新來源）｜完整｜—
+- 02:30｜ac｜回覆 f6：索引加 `signals` 欄位、nextday-data 加 `type=config`／`type=signals`；索引改為合併寫入｜—｜6b14811
+- 02:40｜ac｜M2 參數寫入 config（版本 2026-12-14.2）｜—｜7ddaf22
+- 02:50｜ac｜M2 策略純函式：大盤、回吐率、壓力、承接、風險、候選池、標籤、部位、排序｜—｜7ddaf22
+- 03:00｜ac｜score.mjs、nextday-score 排程（18:45／22:45）、本機 nextday:score｜—｜7ddaf22
+- 03:05｜ac｜dry-run 正式 store 5 天：12/08、12/10 各 2 檔 S1；12/11 偏空無做多｜—｜—
+- 03:10｜ac｜修正：回吐率只用普通股；只有金額時估算張數；主力排行缺值不觸發資料不足｜—｜7ddaf22
+- 03:15｜ac｜回覆 f6 三點格式問題；SIGNAL_SCHEMA 補 M2 實作欄位｜—｜7ddaf22
+- 03:25｜ac｜策略測試 14 項（共 40 項通過），npm test／build 通過｜—｜7ddaf22
+
+> 以下 f6 的時間是它自己記錄的時間，與 ac 的時間不同步。
+
+- 00:38｜f6｜任務 A：`feature/nextday-ui` fast-forward 到 8ce7d18；讀 PLAN v0.3、SIGNAL_SCHEMA；清單頁版面與元件規劃｜克拉克確認｜—
+- 00:40｜f6｜傳給 ac 兩個 schema 問題：沒有 signals 的日期怎麼顯示、參數頁沒有讀取 config 的端點｜ac 同意 404＝此日尚無訊號；加 `type=config`｜—
+- 00:55｜f6｜`feature/nextday-ui` fast-forward 到 6b14811（ac 的收集改版）｜—｜—
+- 00:44｜f6｜任務 A：/nextday 清單頁（大盤區塊、S1／S2／其他分頁、因子明細與分點回吐率、依類股分組、日期選擇、唯讀參數頁、端點失敗改用範例資料）；排序／分組／格式化／日期純函式放 src/nextday/lib；範例資料照 SIGNAL_SCHEMA｜ui-* 測試加入後 nextday 共 50 項通過；npm test、npm run build 通過；本機 1200px 與 390px 截圖檢查無 JS 錯誤｜56258dc
+- 00:44｜f6｜任務 B（60 日回補）：克拉克指示先不跑｜未執行｜—
+- 00:45｜f6｜範例資料依 ac 回覆調整：單一方向因子改為省略（做多無 shortSqueeze、放空無 marketBearish）；測試加上 NONE→none、做多＋偏空→none、NONE 的 entry 為 null｜nextday 50 項通過；npm test、build 通過｜e7a3533
+- 03:35｜ac｜merge feature/nextday-ui → feature/nextday（WORKLOG 衝突手動合併）｜nextday 64 項、npm test／build 通過｜c63fd1a
+- 03:40｜ac｜克拉克同意回補 30 日 → 派給 f6：回補 10/30–12/11，再重建 11/03–12/11 歷史訊號｜—｜—
+- 03:45｜ac｜draft deploy `nextday-m2`：/nextday 200、type=config 正常、signals 尚未產生回 404、nextday-score 為排程函式（403）、首頁正常｜—｜3dcd3e0
+- 03:55｜ac｜克拉克選 A：回吐率缺值用 zco0 補值；PLAN §3.2、§6 同步｜—｜11274bb
+- 04:00｜ac｜實測 zco0 用 D／E 參數可指定區間（9/1–12/11 可查），一頁涵蓋一組（分點、個股）整段期間｜—｜—
+- 04:10｜ac｜gapfill.mjs、nextday-gapfill 排程（22:15，每次 ≤30 頁）、本機 nextday:gapfill；回吐率改用補值｜nextday 69 項、npm test／build 通過｜11274bb
+- 04:15｜ac｜通知 f6：回補完先不要重建訊號，等 gapfill 完成｜—｜—
+- 00:51｜f6｜fast-forward 到 c63fd1a；清單頁接上 M2 新欄位：excluded（放「其他」分頁下，列排除原因）、factor.note（因子下方小字）、historical 標籤、filledAt 補算時間、market.reasons、sectors.stocks（類股強弱改為產業平均、有候選股的標亮）、entry.skipIfOpenAbovePct／limitUpPrice；範例資料與測試同步｜克拉克確認畫面；nextday 65 項通過；npm test、build 通過｜6b4f064
+- 04:20｜ac｜merge feature/nextday-ui（6b4f064）→ feature/nextday｜nextday 70 項、npm test／build 通過｜05b9034
+- 04:30｜ac｜回吐率歷史補值 `nextday:gapfill --to 2026-12-11`：645 頁、補 1,220 筆、1 頁逾時（重跑補上）｜—｜—
+- 04:40｜ac｜重建歷史訊號 11/03–11/12 完成，之後網路逾時中斷；腳本加每日重試，11/13 起背景續跑｜S2 至今 0 筆｜e3fe41c
+- 04:45｜ac｜M3 計畫（保守近似、成本 0.435%、對照組、分組報表）克拉克確認；PLAN §4、SIGNAL_SCHEMA M3 節、config 2026-12-14.4｜—｜f7be8f0
+- 04:50｜ac｜派任務 C（報表頁、單日結果、分點管理頁）給 f6｜—｜—
+- 05:05｜ac｜outcome.mjs、nextday-outcome 排程（18:50）、本機 nextday:outcome、nextday-data 加 outcomes／report／branchstats｜測試抓到成本被捨入成 0.43%，已修正；nextday 80 項、npm test／build 通過｜e3fe41c
+- 01:07｜f6｜任務 B：`npm run nextday:backfill -- --from 2026-10-30 --to 2026-12-11` 寫入正式 `nextday` store（克拉克確認）｜31 個交易日全部完整、0 休市、0 不完整；普通股 1,979–1,986 檔、分點列 678–738 列；每天 14–45 秒，總耗時 17 分 28 秒；依 ac 調整，未跑 nextday:score｜aa8c06f
+- 01:27｜f6｜任務 C：merge feature/nextday（f7be8f0，非 fast-forward，WORKLOG 衝突保留 ac 版本並補回 aa8c06f 那一行）；讀 PLAN §4、SIGNAL_SCHEMA M3｜—｜42b1707
+- 01:27｜f6｜任務 C 畫面規劃：報表、分點兩個新分頁，清單卡片加 T+1 結果｜克拉克確認，並要求非老手也能看懂（白話結論句、10 萬元換算、名詞解釋）｜—
+- 01:31｜f6｜任務 C：頁面改為上方四個分頁（每日清單／驗證報表／觀察分點／參數）；驗證報表（分組×範圍、白話結論句、10 萬元換算、樣本不足標示、保守近似警示、最近結果）；清單卡片加隔天結果徽章與明細；觀察分點頁；名詞解釋；M3 範例資料；真實訊號配上結果讀取失敗時不改用範例｜nextday 82 項通過；1200px／390px 截圖無 JS 錯誤（手機改格子排版避免橫向捲動）｜（本次）
+- 05:20｜ac｜merge f6 任務 C（4288dce：報表頁、單日結果、觀察分點頁）｜無衝突｜—
+- 05:25｜ac｜歷史訊號重建完成（11/03–12/11）；nextday:outcome 第一版報表：S1 進場 83、勝率 37.4%、期望值 −0.38%；對照組 293、33.8%、−0.67%｜—｜—
+- 05:30｜ac｜分析：5 個分點回吐率中位數皆 0 → 壓力最高 65、S2 為 0 筆；試算只用大漲大買樣本：凱基-台北 0.53、土城永寧 0.41、美林 0.28、摩根 0.24｜—｜—
+- 05:35｜ac｜克拉克決定：回吐率只用大漲大買樣本＋平均、門檻 10；觀察分點先不動。PLAN §3.2、config 2026-12-14.5｜—｜8f2a39e
+- 05:45｜ac｜replay 改用 isReplaySample＋平均；gapfill 同條件；collect 在分點列寫入 changePct；一次性腳本補舊資料（31 天）｜nextday 92 項、npm test／build 通過｜8f2a39e
+- 05:50｜ac｜背景：gapfill → 重建訊號 → 重算結果與報表｜進行中｜—
+- 01:40｜f6｜正式資料畫面檢查（本機唯讀：用 netlify CLI token 執行真正的 nextday-data handler 餵給頁面，只讀不寫）：每日清單、驗證報表、對照組、觀察分點、參數，1200px／390px｜8 種端點請求全部 200，12/11 outcomes 404 正確；無 JS 錯誤、無「範例資料」｜—
+- 01:40｜f6｜依正式資料修畫面：分點說明改為「通常（中間值）」、樣本不足時說明是預設值；大盤區塊資料備註依項目合併並收合；最近結果預設 10 筆；沒進場的組「全部加總」顯示「—」｜nextday 93 項通過；npm test、build 通過｜（本次）
+- 01:41｜f6｜draft deploy `nextday-ui-check`（0af1cfa，克拉克同意，非 --prod）：7 種 nextday-data 請求 200（12/11 outcomes 404 正確），各約 0.5–1.5 秒；/nextday、首頁 200；頁面讀正式資料無 JS 錯誤、無範例資料｜通過｜—
+- 01:43｜f6｜merge feature/nextday（307eb46：回吐率改大漲樣本＋平均、歷史重建取消時限）；分點說明與欄位名稱依 config pressure.replay.aggregate 顯示「平均」或「中間值」（預設平均）；範例資料與格式測試補 replay.mean、supplemented｜nextday 93 項通過；npm test、build 通過｜（本次）
+- 06:00｜ac｜f6 用正式資料檢查畫面通過（本機唯讀＋draft `nextday-ui-check`）｜—｜—
+- 06:05｜ac｜修正：歷史重建不套用 22 秒時限（集中度原本常因超時缺值）；停掉背景重建、重跑｜—｜307eb46
+- 06:10｜ac｜抽查 12/03 S1 異常多：12/03 大盤 +1.92%、上漲 89%，12/04 −2.57%；S1 進場 17 檔全停損、對照組 30 檔 22 檔停損 → 資料正確，屬大盤反轉｜—｜—
+- 06:15｜ac｜merge f6 b5ecd3a（回吐率文字依 aggregate）；SIGNAL_SCHEMA replay 補欄位｜無衝突｜e24f4ff、3e9ff7b
+- 06:20｜ac｜背景重建訊號＋結果＋報表進行中；克拉克休息，回報進度｜—｜e4529a9
+- 06:45｜ac｜新回吐率定義重建完成。回吐率：凱基-台北 0.53（118 筆）、土城永寧 0.39（23）、美林 0.28（161）、摩根 0.24（175）、凱基-松山樣本不足（3）。壓力中位 38.5、P90 54.9、最大 71.2，≥70 只有 2 筆（承接也高 → 多空拉鋸），S2 仍 0 筆｜—｜—
+- 06:45｜ac｜新報表：S1 進場 87、勝率 32.2%、平均 −0.59%；對照組 293、33.8%、−0.67%；風險高 11 筆全虧（−3.07%）；大盤偏多 +0.02%、中性 −0.80%、偏空 −1.29%｜樣本不足｜—
+- 06:50｜ac｜通知 f6 用正式資料再截圖確認｜—｜（本次）
+- 02:00｜f6｜新回吐率定義重建後的正式資料檢查：本機唯讀（4e5177c 程式，1200px／390px）＋讀取既有 draft `nextday-ui-check` 端點（未重新部署）｜本機 8 種請求 200、12/11 outcomes 404 正確、無 JS 錯誤、無範例資料；分點頁顯示「平均」；12/10 資料備註已無集中度逾時。draft 的 type=config 仍是部署時打包的 2026-12-14.4（無 aggregate），屬預期｜—
+- 07:30｜ac｜克拉克回來決定 4 項：S1 規則不改、報表分開算「建議要做」；S2 門檻降 60 試行；不加大漲日濾網；改完即 merge。決定前先用現有資料分析（S1 部位≠不做 68 筆 −0.22%、不做 19 筆 −1.91%；放空 ≥60 回測 5 筆 +1.61%；大漲 ≥2% 且上漲比 ≥70% 隔天 S1 28 筆 +1.22%）｜—｜—
+- 07:40｜ac｜labels.s2PressureMin=60（S1 分界仍 70）、S2 60–69 標「試行門檻」；報表加 position 分組與 S1_ACTIONABLE；config 2026-12-14.6；PLAN／SCHEMA 同步｜test:nextday 93 通過；背景重建歷史訊號與結果｜（本次）
+- 07:55｜ac｜M5 使用教學初稿 USER_GUIDE.md（使用者篇＋維運篇、名詞表）；截圖待 f6 UI 更新後補｜大盤狀態定義對照 market.mjs 校正｜（本次）
+- 22:00｜f6｜merge feature/nextday fa75adc；報表預設分頁改「建議要做的做多 vs 對照組」（S1_ACTIONABLE 在前、全部 S1 列為參考）；新增「依部位建議」分頁（全倉／半倉／不做）；「試行門檻」旗標加白話說明；參數頁顯示 labels 與試行區間；glossary 新增建議要做的做多／部位建議／試行門檻，停損改為「碰到當日低點（放空看高點）；報表只用 3% 計算」；範例資料補一檔試行門檻 S2｜npm test 97 通過、build 通過｜a0aa0b6、（本次）

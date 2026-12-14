@@ -13,6 +13,8 @@ export const twseUrls = {
   margin: (iso) => `${BASE}/marginTrading/MI_MARGN?date=${compactDate(iso)}&selectType=ALL&response=json`,
   punish: (fromIso, toIso) => `${BASE}/announcement/punish?startDate=${compactDate(fromIso)}&endDate=${compactDate(toIso)}&response=json`,
   fmtqik: (iso) => `${BASE}/afterTrading/FMTQIK?date=${compactDate(iso)}&response=json`,
+  dayTrade: (iso) => `${BASE}/dayTrading/TWTB4U?date=${compactDate(iso)}&selectType=All&response=json`,
+  notice: (iso) => `${BASE}/announcement/notice?startDate=${compactDate(iso)}&endDate=${compactDate(iso)}&response=json`,
   companies: () => 'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',
 };
 
@@ -191,6 +193,38 @@ export function parsePunish(json) {
       return { code: String(r[iCode]).trim(), from: a, to: b };
     })
     .filter((x) => x.code && x.from && x.to);
+}
+
+/**
+ * 當日沖銷交易標的及成交量值（TWTB4U）。名單上的股票即當日可當沖；
+ * 「暫停現股賣出後現款買進當沖註記」為 Y 表示不能先賣後買。
+ * @returns {Object<string,{dayTradeShares:number|null, suspendShortFirst:boolean}>}
+ */
+export function parseDayTrade(json, iso) {
+  assertOk(json, 'TWTB4U', iso);
+  const table = findTable(json, (title, fields) => fields[0] === '證券代號' && fields.includes('當日沖銷交易成交股數'));
+  if (!table) throw new Error('TWTB4U 找不到個股當沖表');
+  return parseDayTradeTable(table);
+}
+
+export function parseDayTradeTable(table) {
+  const f = table.fields;
+  const iFlag = f.findIndex((x) => /暫停現股賣出後現款買進/.test(x));
+  const iShares = f.indexOf('當日沖銷交易成交股數');
+  if (iFlag < 0 || iShares < 0) throw new Error(`當沖表欄位變動：${f.join(',')}`);
+  const out = {};
+  for (const r of table.data) {
+    out[String(r[0]).trim()] = { dayTradeShares: num(r[iShares]), suspendShortFirst: String(r[iFlag] ?? '').trim().toUpperCase() === 'Y' };
+  }
+  return out;
+}
+
+/** 公布注意有價證券（單日）→ 代號陣列。 */
+export function parseNotice(json) {
+  if (String(json?.stat).toUpperCase() !== 'OK') throw new NoDataError(`notice 無資料：${json?.stat ?? '空回應'}`);
+  const i = (json.fields || []).indexOf('證券代號');
+  if (i < 0) throw new Error('notice 缺「證券代號」欄位');
+  return [...new Set((json.data || []).map((r) => String(r[i]).trim()))];
 }
 
 /** 上市公司基本資料（普通股清單、產業別）。 */

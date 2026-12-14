@@ -1,0 +1,696 @@
+<!DOCTYPE>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=big5">
+<script language="JavaScript"><!--
+document.writeln('<script language="JavaScript" src="/z/js/jquery.djjs"></script>\n');
+// --></script>
+<script language="JavaScript" src="/z/js/jsFunction.djjs"></script>
+<script language="JavaScript" src="/z/js/isSpecialKind.djjs"></script>
+<script language="JavaScript" src="/z/js/mdj.js"></script>
+<script type="text/javascript" src="/z/js/Applet2Canvas.djjs"></script>
+<script type="text/javascript" src="/z/js/DJWebGraph.djjs"></script>
+<script type="text/javascript" src="/z/js/xml2jsonJS.djjs"></script>
+<script type="text/javascript" src="/z/js/json2xmlJS.djjs"></script>
+<script type="text/javascript" src="/z/js/json2.djjs"></script>
+<script type="text/javascript" src="/z/js/GenUpDownJS.djjs"></script>
+<link rel=stylesheet href="/z/js/mdj.css" type="text/css">
+<title>主力買賣超排行</title>
+</head>
+<script language="JavaScript"><!--
+CheckMenu(8, '');
+function chkSetUpMenu(){ 
+	if (typeof(SetUpMenu) == 'function'){
+		SetUpMenu(8,'');
+}
+	else
+		setTimeout(function(){chkSetUpMenu();},5000);
+}
+// --></script>
+<body leftmargin="0" topmargin="0" marginwidth="0" marginheight="0">
+<div id="SysJustIFRAMEDIV">
+<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td colspan="3" valign="top" align="left">
+<script language="javascript" src="/z/js/disableselectionjs.djjs"></script>
+<script language="javascript" src="/z/js/SU.js"></script>
+<script language="javascript"><!--
+ chkSetUpMenu();
+//--></script>
+</td></tr>
+<tr><td valign="top" align="left">
+<script language="javascript" src="/z/js/SL.js"></script>
+<script language="javascript"><!--
+ SetLeftMenu(8,'')
+//--></script>
+</td><td valign="top" width="99%">
+<script language="javascript"><!--
+if(typeof(ContentCenterBegin) == 'function'){ 	ContentCenterBegin();
+ } 
+//--></script>
+<form name=otcchk onSubmit="return false;">
+<table border="0" cellspacing="1" cellpadding="1">
+<tr><td class="t0" valign="top">
+<table class="t01" border="0" cellspacing="1" cellpadding="1">
+<tr><td class="t10" colspan="10">
+<select onChange="return MarketChange('F');" name="M">
+<option value="001">上市主力買賣超一日排行</option>
+<option value="005">上市主力買賣超五日排行</option>
+<option value="010">上市主力買賣超十日排行</option>
+<option value="030">上市主力買賣超三十日排行</option>
+<option value="101">上櫃主力買賣超一日排行</option>
+<option value="105">上櫃主力買賣超五日排行</option>
+<option value="110">上櫃主力買賣超十日排行</option>
+<option value="130">上櫃主力買賣超三十日排行</option>
+</select>&nbsp;
+<script language="JavaScript"><!--
+function MarketChange(Iname)
+{
+self.location = '/z/zg/zgk.djhtm?A=' + Iname + '&B=' + parseInt(document.otcchk.M.value.substring(0,1)) + '&C=' + parseInt(document.otcchk.M.value.substring(1,3));
+return false;
+}
+// --></script>
+<script language="JavaScript"><!--
+for(i=0;i<document.otcchk.M.length;i++) {
+if(document.otcchk.M.options[i].value == '001') {
+document.otcchk.M.selectedIndex = i;
+}
+}
+// --></script>
+<div class="t11">日期：12/11</td></tr>
+<tr><td class="t2" colspan="5">買超</td><td class="t2" colspan="5">賣超</td></td></tr>
+<TR><td class="t2">名次</TD><td class="t2">股票名稱</TD><td class="t2">超張數</td><td class="t2">收盤價</TD><td class="t2">漲跌</TD>
+<td class="t2">名次</TD><td class="t2">股票名稱</TD><td class="t2">超張數</td><td class="t2">收盤價</TD><td class="t2">漲跌</TD>
+</TR>
+<TR>
+<td class="t3n0">1</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00632R')">00632R元大台灣50反1</a></TD>
+<td class="t3n1">42,357</TD>
+<td class="t3n1">11.99</TD>
+<td class="t3r1">0.72</td>
+<td class="t3n0">1</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00406A')">00406A主動中信台灣收益</a></TD>
+<td class="t3n1">-782,267</TD>
+<td class="t3n1">6.05</TD>
+<td class="t3g1">-0.51</td>
+</tR>
+<TR>
+<td class="t3n0">2</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00673R')">00673R期元大S＆P原油反1</a></TD>
+<td class="t3n1">20,907</TD>
+<td class="t3n1">11.67</TD>
+<td class="t3r1">0.32</td>
+<td class="t3n0">2</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00685L')">00685L群益臺灣加權正2</a></TD>
+<td class="t3n1">-300,500</TD>
+<td class="t3n1">6.98</TD>
+<td class="t3g1">-1.03</td>
+</tR>
+<TR>
+<td class="t3n0">3</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00712')">00712復華富時不動產</a></TD>
+<td class="t3n1">15,149</TD>
+<td class="t3n1">6.65</TD>
+<td class="t3r1">0.05</td>
+<td class="t3n0">3</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00919')">00919群益台灣精選高息</a></TD>
+<td class="t3n1">-225,866</TD>
+<td class="t3n1">26.49</TD>
+<td class="t3g1">-0.82</td>
+</tR>
+<TR>
+<td class="t3n0">4</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00664R')">00664R國泰臺灣加權反1</a></TD>
+<td class="t3n1">8,408</TD>
+<td class="t3n1">1.93</TD>
+<td class="t3r1">0.12</td>
+<td class="t3n0">4</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00631L')">00631L元大台灣50正2</a></TD>
+<td class="t3n1">-223,334</TD>
+<td class="t3n1">21.6</TD>
+<td class="t3g1">-2.97</td>
+</tR>
+<TR>
+<td class="t3n0">5</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00680L')">00680L元大美債20正2</a></TD>
+<td class="t3n1">6,431</TD>
+<td class="t3n1">6.44</TD>
+<td class="t3r1">0.12</td>
+<td class="t3n0">5</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('0050')">0050元大台灣50</a></TD>
+<td class="t3n1">-220,928</TD>
+<td class="t3n1">86.15</TD>
+<td class="t3g1">-4.95</td>
+</tR>
+<TR>
+<td class="t3n0">6</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00988A')">00988A主動統一全球創新</a></TD>
+<td class="t3n1">6,378</TD>
+<td class="t3n1">12.02</TD>
+<td class="t3g1">-0.64</td>
+<td class="t3n0">6</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('009816')">009816凱基台灣TOP50</a></TD>
+<td class="t3n1">-159,707</TD>
+<td class="t3n1">12.71</TD>
+<td class="t3g1">-0.71</td>
+</tR>
+<TR>
+<td class="t3n0">7</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2886')">2886兆豐金</a></TD>
+<td class="t3n1">3,298</TD>
+<td class="t3n1">46.75</TD>
+<td class="t3r1">0.3</td>
+<td class="t3n0">7</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00981A')">00981A主動統一台股增長</a></TD>
+<td class="t3n1">-100,953</TD>
+<td class="t3n1">19.65</TD>
+<td class="t3g1">-1.93</td>
+</tR>
+<TR>
+<td class="t3n0">8</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2883')">2883凱基金</a></TD>
+<td class="t3n1">3,210</TD>
+<td class="t3n1">28.2</TD>
+<td class="t3g1">-0.7</td>
+<td class="t3n0">8</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00878')">00878國泰永續高股息</a></TD>
+<td class="t3n1">-70,697</TD>
+<td class="t3n1">27.5</TD>
+<td class="t3g1">-0.95</td>
+</tR>
+<TR>
+<td class="t3n0">9</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2890')">2890永豐金</a></TD>
+<td class="t3n1">2,509</TD>
+<td class="t3n1">36.15</TD>
+<td class="t3g1">-0.35</td>
+<td class="t3n0">9</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00918')">00918大華優利高填息30</a></TD>
+<td class="t3n1">-57,441</TD>
+<td class="t3n1">28.6</TD>
+<td class="t3g1">-0.88</td>
+</tR>
+<TR>
+<td class="t3n0">10</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00676R')">00676R富邦臺灣加權反1</a></TD>
+<td class="t3n1">2,447</TD>
+<td class="t3n1">6.59</TD>
+<td class="t3r1">0.38</td>
+<td class="t3n0">10</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('0056')">0056元大高股息</a></TD>
+<td class="t3n1">-53,909</TD>
+<td class="t3n1">45</TD>
+<td class="t3g1">-1.84</td>
+</tR>
+<TR>
+<td class="t3n0">11</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00882')">00882中信中國高股息</a></TD>
+<td class="t3n1">2,426</TD>
+<td class="t3n1">15.25</TD>
+<td class="t3n1">0</td><td class="t3n0">11</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00403A')">00403A主動統一升級50</a></TD>
+<td class="t3n1">-51,794</TD>
+<td class="t3n1">7.37</TD>
+<td class="t3g1">-0.59</td>
+</tR>
+<TR>
+<td class="t3n0">12</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00990A')">00990A主動元大AI新經濟</a></TD>
+<td class="t3n1">2,416</TD>
+<td class="t3n1">11.97</TD>
+<td class="t3g1">-0.5</td>
+<td class="t3n0">12</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00929')">00929復華台灣科技優息</a></TD>
+<td class="t3n1">-33,864</TD>
+<td class="t3n1">22.13</TD>
+<td class="t3g1">-1.06</td>
+</tR>
+<TR>
+<td class="t3n0">13</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00686R')">00686R群益臺灣加權反1</a></TD>
+<td class="t3n1">2,239</TD>
+<td class="t3n1">1.18</TD>
+<td class="t3r1">0.06</td>
+<td class="t3n0">13</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00991A')">00991A主動復華未來50</a></TD>
+<td class="t3n1">-21,825</TD>
+<td class="t3n1">11.09</TD>
+<td class="t3g1">-1.14</td>
+</tR>
+<TR>
+<td class="t3n0">14</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2892')">2892第一金</a></TD>
+<td class="t3n1">1,996</TD>
+<td class="t3n1">35.7</TD>
+<td class="t3g1">-0.55</td>
+<td class="t3n0">14</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1802')">1802台玻</a></TD>
+<td class="t3n1">-20,118</TD>
+<td class="t3n1">59.9</TD>
+<td class="t3g1">-4.7</td>
+</tR>
+<TR>
+<td class="t3n0">15</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00688L')">00688L國泰20年美債正2</a></TD>
+<td class="t3n1">1,838</TD>
+<td class="t3n1">6.42</TD>
+<td class="t3r1">0.1</td>
+<td class="t3n0">15</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00992A')">00992A主動群益科技創新</a></TD>
+<td class="t3n1">-19,470</TD>
+<td class="t3n1">11.44</TD>
+<td class="t3g1">-1.14</td>
+</tR>
+<TR>
+<td class="t3n0">16</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00753L')">00753L中信中國50正2</a></TD>
+<td class="t3n1">1,825</TD>
+<td class="t3n1">6.95</TD>
+<td class="t3g1">-0.1</td>
+<td class="t3n0">16</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00405A')">00405A主動富邦台灣龍耀</a></TD>
+<td class="t3n1">-18,271</TD>
+<td class="t3n1">5.92</TD>
+<td class="t3g1">-0.53</td>
+</tR>
+<TR>
+<td class="t3n0">17</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2884')">2884玉山金</a></TD>
+<td class="t3n1">1,670</TD>
+<td class="t3n1">39.1</TD>
+<td class="t3g1">-0.6</td>
+<td class="t3n0">17</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('3481')">3481群創</a></TD>
+<td class="t3n1">-15,787</TD>
+<td class="t3n1">30.95</TD>
+<td class="t3g1">-2.8</td>
+</tR>
+<TR>
+<td class="t3n0">18</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00637L')">00637L元大滬深300正2</a></TD>
+<td class="t3n1">1,651</TD>
+<td class="t3n1">16.08</TD>
+<td class="t3g1">-0.09</td>
+<td class="t3n0">18</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00407A')">00407A主動凱基台灣</a></TD>
+<td class="t3n1">-15,475</TD>
+<td class="t3n1">6.65</TD>
+<td class="t3g1">-0.62</td>
+</tR>
+<TR>
+<td class="t3n0">19</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1210')">1210大成</a></TD>
+<td class="t3n1">1,524</TD>
+<td class="t3n1">52.7</TD>
+<td class="t3r1">0.2</td>
+<td class="t3n0">19</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2834')">2834臺企銀</a></TD>
+<td class="t3n1">-13,654</TD>
+<td class="t3n1">15.85</TD>
+<td class="t3g1">-0.4</td>
+</tR>
+<TR>
+<td class="t3n0">20</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2353')">2353宏碁</a></TD>
+<td class="t3n1">1,502</TD>
+<td class="t3n1">27.45</TD>
+<td class="t3g1">-0.8</td>
+<td class="t3n0">20</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('009828')">009828中信台日韓PCB</a></TD>
+<td class="t3n1">-13,612</TD>
+<td class="t3n1">6.26</TD>
+<td class="t3g1">-0.63</td>
+</tR>
+<TR>
+<td class="t3n0">21</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2412')">2412中華電</a></TD>
+<td class="t3n1">1,472</TD>
+<td class="t3n1">168.5</TD>
+<td class="t3g1">-0.5</td>
+<td class="t3n0">21</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2891')">2891中信金</a></TD>
+<td class="t3n1">-13,005</TD>
+<td class="t3n1">57</TD>
+<td class="t3g1">-3.3</td>
+</tR>
+<TR>
+<td class="t3n0">22</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('009829')">009829大華韓國KOSPI50</a></TD>
+<td class="t3n1">1,413</TD>
+<td class="t3n1">8.14</TD>
+<td class="t3g1">-0.57</td>
+<td class="t3n0">22</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1101')">1101台泥</a></TD>
+<td class="t3n1">-11,607</TD>
+<td class="t3n1">23.5</TD>
+<td class="t3g1">-0.9</td>
+</tR>
+<TR>
+<td class="t3n0">23</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1216')">1216統一</a></TD>
+<td class="t3n1">1,286</TD>
+<td class="t3n1">78.4</TD>
+<td class="t3g1">-0.3</td>
+<td class="t3n0">23</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('6770')">6770力積電</a></TD>
+<td class="t3n1">-11,247</TD>
+<td class="t3n1">47.25</TD>
+<td class="t3g1">-3.65</td>
+</tR>
+<TR>
+<td class="t3n0">24</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1229')">1229聯華</a></TD>
+<td class="t3n1">1,039</TD>
+<td class="t3n1">41.05</TD>
+<td class="t3g1">-1.2</td>
+<td class="t3n0">24</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00982A')">00982A主動群益台灣強棒</a></TD>
+<td class="t3n1">-10,695</TD>
+<td class="t3n1">14.93</TD>
+<td class="t3g1">-1.35</td>
+</tR>
+<TR>
+<td class="t3n0">25</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2542')">2542興富發</a></TD>
+<td class="t3n1">990</TD>
+<td class="t3n1">38.9</TD>
+<td class="t3g1">-0.4</td>
+<td class="t3n0">25</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1303')">1303南亞</a></TD>
+<td class="t3n1">-10,692</TD>
+<td class="t3n1">222.5</TD>
+<td class="t3g1">-24.5</td>
+</tR>
+<TR>
+<td class="t3n0">26</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2633')">2633台灣高鐵</a></TD>
+<td class="t3n1">987</TD>
+<td class="t3n1">25.4</TD>
+<td class="t3g1">-0.05</td>
+<td class="t3n0">26</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00881')">00881國泰台灣科技龍頭</a></TD>
+<td class="t3n1">-10,647</TD>
+<td class="t3n1">37.53</TD>
+<td class="t3g1">-2.57</td>
+</tR>
+<TR>
+<td class="t3n0">27</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('6614')">6614資拓宏宇</a></TD>
+<td class="t3n1">966</TD>
+<td class="t3n1">55.9</TD>
+<td class="t3r1">5</td>
+<td class="t3n0">27</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00891')">00891中信關鍵半導體</a></TD>
+<td class="t3n1">-10,331</TD>
+<td class="t3n1">25.95</TD>
+<td class="t3g1">-1.89</td>
+</tR>
+<TR>
+<td class="t3n0">28</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('5876')">5876上海商銀</a></TD>
+<td class="t3n1">897</TD>
+<td class="t3n1">51</TD>
+<td class="t3g1">-0.9</td>
+<td class="t3n0">28</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00415A')">00415A主動群益核心50</a></TD>
+<td class="t3n1">-10,093</TD>
+<td class="t3n1">6.44</TD>
+<td class="t3g1">-0.62</td>
+</tR>
+<TR>
+<td class="t3n0">29</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2880')">2880華南金</a></TD>
+<td class="t3n1">880</TD>
+<td class="t3n1">40.55</TD>
+<td class="t3g1">-0.9</td>
+<td class="t3n0">29</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00400A')">00400A主動國泰動能高息</a></TD>
+<td class="t3n1">-9,178</TD>
+<td class="t3n1">10.28</TD>
+<td class="t3g1">-0.93</td>
+</tR>
+<TR>
+<td class="t3n0">30</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('3702')">3702大聯大</a></TD>
+<td class="t3n1">832</TD>
+<td class="t3n1">79.8</TD>
+<td class="t3g1">-1.4</td>
+<td class="t3n0">30</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00927')">00927群益半導體收益</a></TD>
+<td class="t3n1">-8,902</TD>
+<td class="t3n1">26.88</TD>
+<td class="t3g1">-1.84</td>
+</tR>
+<TR>
+<td class="t3n0">31</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('8422')">8422可寧衛*</a></TD>
+<td class="t3n1">822</TD>
+<td class="t3n1">22.85</TD>
+<td class="t3g1">-0.45</td>
+<td class="t3n0">31</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2327')">2327國巨*</a></TD>
+<td class="t3n1">-8,696</TD>
+<td class="t3n1">331</TD>
+<td class="t3g1">-36.5</td>
+</tR>
+<TR>
+<td class="t3n0">32</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00665L')">00665L富邦恒生國企正2</a></TD>
+<td class="t3n1">803</TD>
+<td class="t3n1">7.6</TD>
+<td class="t3g1">-0.05</td>
+<td class="t3n0">32</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00418A')">00418A主動復華台灣新星</a></TD>
+<td class="t3n1">-8,398</TD>
+<td class="t3n1">7.74</TD>
+<td class="t3g1">-0.76</td>
+</tR>
+<TR>
+<td class="t3n0">33</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2382')">2382廣達</a></TD>
+<td class="t3n1">792</TD>
+<td class="t3n1">261.5</TD>
+<td class="t3g1">-6.5</td>
+<td class="t3n0">33</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('0052')">0052富邦科技</a></TD>
+<td class="t3n1">-8,141</TD>
+<td class="t3n1">49.72</TD>
+<td class="t3g1">-3.08</td>
+</tR>
+<TR>
+<td class="t3n0">34</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('3045')">3045台灣大</a></TD>
+<td class="t3n1">775</TD>
+<td class="t3n1">128</TD>
+<td class="t3r1">1.5</td>
+<td class="t3n0">34</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1605')">1605華新</a></TD>
+<td class="t3n1">-7,601</TD>
+<td class="t3n1">27.8</TD>
+<td class="t3g1">-1.3</td>
+</tR>
+<TR>
+<td class="t3n0">35</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2344')">2344華邦電</a></TD>
+<td class="t3n1">772</TD>
+<td class="t3n1">101</TD>
+<td class="t3g1">-8</td>
+<td class="t3n0">35</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1301')">1301台塑</a></TD>
+<td class="t3n1">-7,369</TD>
+<td class="t3n1">56</TD>
+<td class="t3g1">-3.7</td>
+</tR>
+<TR>
+<td class="t3n0">36</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('6743')">6743安普新</a></TD>
+<td class="t3n1">772</TD>
+<td class="t3n1">35.3</TD>
+<td class="t3r1">3.05</td>
+<td class="t3n0">36</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2303')">2303聯電</a></TD>
+<td class="t3n1">-6,973</TD>
+<td class="t3n1">83.4</TD>
+<td class="t3g1">-4.7</td>
+</tR>
+<TR>
+<td class="t3n0">37</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00708L')">00708L期元大S＆P黃金正2</a></TD>
+<td class="t3n1">742</TD>
+<td class="t3n1">53.7</TD>
+<td class="t3g1">-4.5</td>
+<td class="t3n0">37</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2324')">2324仁寶</a></TD>
+<td class="t3n1">-6,844</TD>
+<td class="t3n1">24.2</TD>
+<td class="t3g1">-0.95</td>
+</tR>
+<TR>
+<td class="t3n0">38</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('6116')">6116彩晶</a></TD>
+<td class="t3n1">640</TD>
+<td class="t3n1">11.2</TD>
+<td class="t3g1">-0.5</td>
+<td class="t3n0">38</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00401A')">00401A主動摩根台灣鑫收</a></TD>
+<td class="t3n1">-6,259</TD>
+<td class="t3n1">10.68</TD>
+<td class="t3g1">-0.55</td>
+</tR>
+<TR>
+<td class="t3n0">39</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00984D')">00984D主動聯博全球非投</a></TD>
+<td class="t3n1">627</TD>
+<td class="t3n1">9.51</TD>
+<td class="t3g1">-0.05</td>
+<td class="t3n0">39</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2887')">2887台新新光金</a></TD>
+<td class="t3n1">-5,680</TD>
+<td class="t3n1">30.85</TD>
+<td class="t3g1">-1.25</td>
+</tR>
+<TR>
+<td class="t3n0">40</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00885')">00885富邦越南</a></TD>
+<td class="t3n1">582</TD>
+<td class="t3n1">17.01</TD>
+<td class="t3g1">-0.07</td>
+<td class="t3n0">40</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2330')">2330台積電</a></TD>
+<td class="t3n1">-5,107</TD>
+<td class="t3n1">2010</TD>
+<td class="t3g1">-100</td>
+</tR>
+<TR>
+<td class="t3n0">41</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('8926')">8926台汽電</a></TD>
+<td class="t3n1">566</TD>
+<td class="t3n1">48</TD>
+<td class="t3g1">-0.8</td>
+<td class="t3n0">41</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('006208')">006208富邦台50</a></TD>
+<td class="t3n1">-5,063</TD>
+<td class="t3n1">193.7</TD>
+<td class="t3g1">-11.95</td>
+</tR>
+<TR>
+<td class="t3n0">42</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1795')">1795美時</a></TD>
+<td class="t3n1">548</TD>
+<td class="t3n1">129.5</TD>
+<td class="t3r1">6</td>
+<td class="t3n0">42</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('4916')">4916事欣科</a></TD>
+<td class="t3n1">-5,042</TD>
+<td class="t3n1">105</TD>
+<td class="t3g1">-11</td>
+</tR>
+<TR>
+<td class="t3n0">43</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00409A')">00409A主動復華全球50</a></TD>
+<td class="t3n1">528</TD>
+<td class="t3n1">6.62</TD>
+<td class="t3g1">-0.3</td>
+<td class="t3n0">43</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00404A')">00404A主動聯博動能50</a></TD>
+<td class="t3n1">-4,885</TD>
+<td class="t3n1">7.35</TD>
+<td class="t3g1">-0.48</td>
+</tR>
+<TR>
+<td class="t3n0">44</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00997A')">00997A主動群益美國增長</a></TD>
+<td class="t3n1">514</TD>
+<td class="t3n1">8.51</TD>
+<td class="t3g1">-0.37</td>
+<td class="t3n0">44</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('1326')">1326台化</a></TD>
+<td class="t3n1">-4,754</TD>
+<td class="t3n1">57.5</TD>
+<td class="t3g1">-5.1</td>
+</tR>
+<TR>
+<td class="t3n0">45</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2385')">2385群光</a></TD>
+<td class="t3n1">494</TD>
+<td class="t3n1">94.5</TD>
+<td class="t3g1">-0.5</td>
+<td class="t3n0">45</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00922')">00922國泰台灣領袖50</a></TD>
+<td class="t3n1">-4,643</TD>
+<td class="t3n1">31.25</TD>
+<td class="t3g1">-2</td>
+</tR>
+<TR>
+<td class="t3n0">46</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2105')">2105正新</a></TD>
+<td class="t3n1">475</TD>
+<td class="t3n1">28.85</TD>
+<td class="t3g1">-0.45</td>
+<td class="t3n0">46</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2002')">2002中鋼</a></TD>
+<td class="t3n1">-4,546</TD>
+<td class="t3n1">17.1</TD>
+<td class="t3g1">-0.6</td>
+</tR>
+<TR>
+<td class="t3n0">47</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00865B')">00865B國泰US短期公債</a></TD>
+<td class="t3n1">473</TD>
+<td class="t3n1">51.25</TD>
+<td class="t3r1">0.05</td>
+<td class="t3n0">47</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('009826')">009826貝萊德世界股票</a></TD>
+<td class="t3n1">-4,462</TD>
+<td class="t3n1">9.57</TD>
+<td class="t3g1">-0.2</td>
+</tR>
+<TR>
+<td class="t3n0">48</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00953B')">00953B群益優選非投等債</a></TD>
+<td class="t3n1">466</TD>
+<td class="t3n1">9.56</TD>
+<td class="t3g1">-0.02</td>
+<td class="t3n0">48</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('6505')">6505台塑化</a></TD>
+<td class="t3n1">-4,413</TD>
+<td class="t3n1">77.5</TD>
+<td class="t3g1">-6.2</td>
+</tR>
+<TR>
+<td class="t3n0">49</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('8112')">8112至上</a></TD>
+<td class="t3n1">462</TD>
+<td class="t3n1">74.9</TD>
+<td class="t3g1">-1.9</td>
+<td class="t3n0">49</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('2409')">2409友達</a></TD>
+<td class="t3n1">-4,383</TD>
+<td class="t3n1">22.65</TD>
+<td class="t3g1">-1.4</td>
+</tR>
+<TR>
+<td class="t3n0">50</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('3036')">3036文曄</a></TD>
+<td class="t3n1">458</TD>
+<td class="t3n1">164</TD>
+<td class="t3g1">-3.5</td>
+<td class="t3n0">50</TD>
+<td class="t3t1"><a href="javascript:Link2Stk('00935')">00935野村臺灣新科技50</a></TD>
+<td class="t3n1">-4,302</TD>
+<td class="t3n1">41.61</TD>
+<td class="t3g1">-3.58</td>
+</table>
+</td></tr></table></form>
+<script language="javascript"><!--
+if(typeof(ContentCenterEnd) == 'function'){ 	ContentCenterEnd();
+ } 
+//--></script>
+</td><td valign="top" align="right">
+<script language="javascript" src="/z/js/SR.js"></script>
+</td></tr>
+<tr><td colspan="3" valign="top">
+<script language="javascript" src="/z/js/SD.js"></script>
+</td></tr></table>
+</div>
+</body>
+</html>

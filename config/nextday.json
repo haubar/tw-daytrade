@@ -1,6 +1,6 @@
 {
   "_note": "隔日沖模組參數。所有門檻與權重都是起始假設、尚未回測（PLAN §0-7）。改動時 version 要加一。",
-  "version": "2026-12-16.1",
+  "version": "2026-12-16.2",
   "collect": {
     "timeoutMs": 15000,
     "timeoutByGroup": {
@@ -170,6 +170,14 @@
     "s4": { "conc5MinPct": 10, "conc20MinPct": 5, "rangeDays": 20, "rangeMaxPct": 15, "breakoutWithinDays": 3 },
     "s5a": { "shortMarginRatioPct": 30, "highDays": 20, "exitRatioDropPts": 5, "exitVolumeMultiple": 2 },
     "s5b": { "marginDays": 5, "marginDropPct": 8, "noNewLowDays": 10, "instTurnDays": 3 }
+  },
+  "holdings": {
+    "_note": "分點庫存：每個分點當天大買／大賣各前 topPerSide 檔，往回累計 windowDays 個交易日的逐日淨買賣（富邦 zco0）。",
+    "windowDays": 5,
+    "topPerSide": 10,
+    "budgetMs": 20000,
+    "pauseMs": 500,
+    "timeoutMs": 8000
   },
   "outcome": {
     "feeRatePct": 0.1425,

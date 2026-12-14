@@ -255,6 +255,7 @@
 
 - 不改：`index.html`、`src/App.vue`、`src/views/`、`src/components/`、現有端點與排程、現有 Blobs store。
 - 可改：`vite.config.js`（只加 input）、`package.json`（只加測試指令）、`docs/`。
+- 2026-12-15 調整：為了 PrimeVue，`package.json` 加入 primevue、@primeuix/themes（克拉克同意）。建置改成兩次（`vite build && vite build --mode nextday`），兩頁不共用 chunk，首頁載入的檔案不受隔日沖依賴影響。
 - 現有 lib（交易日曆、法人資料、可當沖判斷）只 import，不修改；需要改就先問。
 - 在 `feature/nextday` 分支開發。
 

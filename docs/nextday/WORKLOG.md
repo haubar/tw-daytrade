@@ -140,3 +140,4 @@
     - other：11/26，因為 11/30 沒有排除清單，11/26 有其他 17 檔和排除 1 檔。
     - report、trend、branches、params。
     - 唯一非 200 的請求是 12/14 outcomes 404（尚未到期）；無 JS 錯誤、無範例資料。｜（本次）
+- 00:05｜ac｜merge f6 c22fec0／f29c5c0（輕量表格、原生 select、7 張教學圖）；nextday gzip 111 kB、首頁不變｜test 117、build 通過｜（本次）

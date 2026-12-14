@@ -247,3 +247,28 @@ test('scoreDay：不讀訊號日之後的資料', async () => {
   assert.ok(dayKeys.length > 0);
   assert.ok(dayKeys.every((d) => d <= '2026-12-08'), dayKeys.join(','));
 });
+
+test('scoreDay fill：只重算「資料不足」的訊號並標「更新」，資料齊全的不動', async () => {
+  const cfg = { ...config, score: { ...config.score, zcoPauseMs: 0 } };
+  const D = '2026-12-11';
+  const store = await seededStore();
+  // 18:45：富邦集中度抓不到 → 承接力缺一項 → 資料不足
+  const failing = async () => { throw new Error('timeout'); };
+  await scoreDay(D, { store, config: cfg, fetchImpl: failing, now: new Date('2026-12-11T10:45:00Z') });
+  const first = await store.get(keys.signals(D), { type: 'json' });
+  assert.ok(first.signals[0].flags.includes('資料不足'));
+  // 20:45：抓得到了 → 重算
+  const r = await scoreDay(D, { store, config: cfg, fetchImpl: zcoFetch, mode: 'fill', now: new Date('2026-12-11T12:45:00Z') });
+  assert.deepEqual([r.updated, r.added], [1, 0]);
+  const after = await store.get(keys.signals(D), { type: 'json' });
+  const s = after.signals[0];
+  assert.ok(s.flags.includes('更新'));
+  assert.ok(!s.flags.includes('資料不足'));
+  assert.equal(s.updatedAt, '2026-12-11T12:45:00.000Z');
+  assert.equal(s.factors.support.find((f) => f.key === 'concentration5d').score, 20);
+  assert.equal(after.computedAt, first.computedAt);
+  // 22:45：已齊全 → 不再動
+  const again = await scoreDay(D, { store, config: cfg, fetchImpl: zcoFetch, mode: 'fill', now: new Date('2026-12-11T14:45:00Z') });
+  assert.deepEqual([again.updated, again.added], [0, 0]);
+  assert.deepEqual((await store.get(keys.signals(D), { type: 'json' })).signals, after.signals);
+});

@@ -4,7 +4,9 @@
 //
 // 寫入規則（PLAN §4）：
 // - mode 'initial'（18:45）：當天還沒有 signals.json 才寫；已存在就不動。
-// - mode 'fill'（22:45）：沒有 signals.json 就整份計算（標示補算）；已存在則只加入「新出現的候選股」並標示補算，原有訊號不改。
+// - mode 'fill'（20:45、22:45）：沒有 signals.json 就整份計算（標示補算）；已存在則
+//   ① 加入新出現的候選股（標示「補算」）；② 重算先前標「資料不足」的訊號（標示「更新」）；
+//   資料齊全的原有訊號不改（2026-12-15 克拉克決定：只補算不完整的）。
 // - mode 'historical'（本機重建歷史）：一律重算覆寫，day 層級標 historical: true。
 // - 只讀 T 日（含）以前的資料，不會用到未來資料。
 
@@ -162,7 +164,10 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
   const sectorName = new Map(DEFAULT_SECTORS.map((s) => [s.id, s.name]));
 
   const existingCodes = new Set((existing?.signals || []).map((s) => s.code));
-  const targets = mode === 'fill' && existing ? pool.filter((p) => !existingCodes.has(p.stock.code)) : pool;
+  // 不完整：訊號本身標「資料不足」，或當時大盤資料不足（影響所有訊號）
+  const marketIncomplete = (existing?.market?.flags || []).includes('資料不足');
+  const incomplete = new Set((existing?.signals || []).filter((s) => marketIncomplete || s.flags.includes('資料不足')).map((s) => s.code));
+  const targets = mode === 'fill' && existing ? pool.filter((p) => !existingCodes.has(p.stock.code) || incomplete.has(p.stock.code)) : pool;
 
   const signals = [];
   for (const [i, p] of targets.entries()) {
@@ -188,7 +193,10 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
       config,
     );
     sig.trendTags = await tagsFor(p.stock.code, conc.pct);
-    if (mode === 'fill') {
+    if (mode === 'fill' && incomplete.has(p.stock.code)) {
+      sig.updatedAt = now.toISOString();
+      sig.flags = [...new Set([...sig.flags, '更新'])];
+    } else if (mode === 'fill') {
       sig.backfilled = true;
       sig.flags = [...new Set([...sig.flags, '補算'])];
     }
@@ -196,7 +204,8 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
   }
 
   // 補算時原有訊號不改，只更新趨勢參考標籤（補上 20 日集中度）
-  const kept = mode === 'fill' && existing ? existing.signals : [];
+  const recomputed = new Set(signals.map((s) => s.code));
+  const kept = mode === 'fill' && existing ? existing.signals.filter((s) => !recomputed.has(s.code)) : [];
   for (const s of kept) {
     const cached = await store.get(keys.part(date, `zco5-${s.code}`), { type: 'json' });
     s.trendTags = await tagsFor(s.code, cached?.pct ?? null);
@@ -231,5 +240,5 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
     },
   };
   await store.setJSON(keys.index, idx);
-  return { date, count: all.length, added: signals.length, s1: idx.dates[date].signals.s1, s2: idx.dates[date].signals.s2, ms: Date.now() - startedAt };
+  return { date, count: all.length, added: signals.filter((s) => s.backfilled).length, updated: signals.filter((s) => s.updatedAt).length, s1: idx.dates[date].signals.s1, s2: idx.dates[date].signals.s2, ms: Date.now() - startedAt };
 }

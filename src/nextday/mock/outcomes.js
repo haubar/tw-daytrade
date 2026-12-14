@@ -83,6 +83,11 @@ const row = (key, segment, count, entered, wins, stopped, avgNetPct, maxLossPct,
   sample,
 });
 
+const trendRow = (id, name, direction, count, [n5, a5, m5], [n10, a10, m10], [n20, a20, m20]) => ({
+  key: `${id}:${direction}`, id, name, direction, count,
+  r5: { n: n5, avg: a5, median: m5 }, r10: { n: n10, avg: a10, median: m10 }, r20: { n: n20, avg: a20, median: m20 },
+});
+
 // 目前只有歷史重建的資料（沒有 live 列），用來測「沒有資料的範圍省略」。
 export const MOCK_REPORT = {
   generatedAt: '2026-12-11T10:55:00.000Z',
@@ -141,6 +146,13 @@ export const MOCK_REPORT = {
       row('none', 'historical', 24, 10, 4, 3, -0.95, -3.44, '不足'),
     ],
   },
+  // M4：5／10／20 日後報酬（收盤對收盤、未扣成本）；n=0 表示尚未到期
+  trend: [
+    trendRow('S3', '投信認養', 'bullish', 12, [10, 1.2, 0.8], [6, 2.1, 1.5], [0, null, null]),
+    trendRow('S3', '投信認養', 'weakening', 4, [3, -0.9, -1.1], [1, -2.4, -2.4], [0, null, null]),
+    trendRow('S4', '籌碼集中', 'bullish', 7, [5, 0.4, 0.2], [0, null, null], [0, null, null]),
+    trendRow('S5a', '軋空', 'bullish', 2, [0, null, null], [0, null, null], [0, null, null]),
+  ],
   recent: outcomes1210().outcomes.map((o) => ({ ...o, date: '2026-12-10' })),
 };
 

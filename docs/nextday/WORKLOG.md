@@ -100,3 +100,9 @@
 - 22:45｜f6｜快轉到 b99e8ba。報表摘要句原本已寫「平均每次賠／賺／打平」（並非負號遺失）；補上「最慘一次」非負時的寫法（也賺／打平，原本整句省略），加正、負、0 測試。卡片部位用詞改成全倉／半倉／不做。重拍 card、list、report（report 內容沒變，產出的檔案完全相同）｜npm test 98 通過、build 通過｜（本次）
 - 22:50｜ac｜第一次正式排程（12/14）：collect 22:30 完整（20 來源全 ok，1,984 檔、分點 733 筆，status runs=2：14:30:55 一批、14:31:26 櫃買一批，待看 Netlify log 確認是否同次執行）；score 22:45 產出 12/15 清單 2 檔（S1 2、S2 0），config .6｜正常｜—
 - 23:10｜ac｜M4 開工（克拉克確認：S4 20 日在 22:45 才抓、出場條件當轉弱、重建歷史並加報表）。新增 strategies/trend.mjs（S3／S4／S5a／S5b 偏多與轉弱）、lite.json 精簡行情、zco20 快取、ref/trend-returns.json 與報表 trend；config 2026-12-15.1；PLAN §3.6／SCHEMA M4 同步｜test:nextday 109 通過、build 通過；背景重建 11/03–12/11｜（本次）
+- 23:20｜f6｜M4 UI（快轉到 b2922b4）：
+  - 卡片顯示 trendTags 小標籤（虛線、淡色，偏多寫「短中期／短期偏多參考：名稱」、轉弱寫「轉弱：名稱」），滑鼠移上去看原因、附註、期間；展開後列出白話條件、原因、附註，並寫明「只供參考，不是當沖訊號」。
+  - 報表新增「趨勢參考」分頁（report.trend）：偏多、轉弱分開列，顯示 5／10／20 日的平均與中位數（n），n=0 寫「尚未到期」，並註明收盤對收盤、未扣成本、不算勝率。
+  - glossary 新增 6 個詞；參數頁把 config.trend 寫成白話條件。
+  - 範例資料加 trendTags、report.trend、MOCK_CONFIG.trend；新增 test/nextday/ui-trend.test.mjs。
+  - 驗證：npm test 117 通過、build 通過，範例資料畫面檢查無 JS 錯誤。｜（本次）

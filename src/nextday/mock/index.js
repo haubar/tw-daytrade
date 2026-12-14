@@ -80,7 +80,23 @@ function limitUp(close) {
   return Math.round(Math.floor(raw / tick + 1e-9) * tick * 100) / 100;
 }
 
+// M4 趨勢參考標籤（SIGNAL_SCHEMA「M4」段）
+const TREND_NAMES = { S3: '投信認養', S4: '籌碼集中', S5a: '軋空', S5b: '籌碼沉澱' };
+const TREND_HORIZON = { S3: '5–20 日', S4: '5–20 日', S5a: '3–10 日', S5b: '3–10 日' };
+const trendTag = (id, direction, reasons, flags = []) => ({ id, name: TREND_NAMES[id], direction, horizon: TREND_HORIZON[id], reasons, flags });
+
 // 與 config/nextday.json 的 labels 一致（範例用）
+// 與 config/nextday.json 的 trend 一致（範例用）
+const MOCK_TREND = {
+  historyDays: 31,
+  lookbackDays: 10,
+  horizons: [5, 10, 20],
+  s3: { trustDays: 3, trustPctOfVolume: 5, maDays: 20, maRisingLookback: 5, exitTrustSellDays: 2, exitMaDays: 10 },
+  s4: { conc5MinPct: 10, conc20MinPct: 5, rangeDays: 20, rangeMaxPct: 15, breakoutWithinDays: 3 },
+  s5a: { shortMarginRatioPct: 30, highDays: 20, exitRatioDropPts: 5, exitVolumeMultiple: 2 },
+  s5b: { marginDays: 5, marginDropPct: 8, noNewLowDays: 10, instTurnDays: 3 },
+};
+
 const MOCK_LABELS = { pressureHigh: 70, s2PressureMin: 60, supportHigh: 50 };
 
 function signal(base) {
@@ -118,7 +134,7 @@ function signal(base) {
         ? { ...(base.strategy === 'S1' ? LONG_ENTRY : SHORT_ENTRY), limitUpPrice: limitUp(base.close) }
         : null,
     flags: [...(base.flags ?? []), ...(base.strategy === 'S2' && sum(factors.pressure) < MOCK_LABELS.pressureHigh ? ['試行門檻'] : [])],
-    trendTags: [],
+    trendTags: base.trendTags ?? [],
     fubonUrl: `https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_${base.code}.djhtm`,
     backfilled: base.backfilled ?? false,
   };
@@ -169,6 +185,7 @@ function day1210() {
     signals: [
       signal({
         code: '1802', name: '台玻', market: 'TWSE', industry: '玻璃陶瓷', hotSectors: ['玻纖布'],
+        trendTags: [trendTag('S3', 'bullish', ['投信連買 3 日，合計占成交量 6.2%', '收盤在上揚的 20 日線上'], ['外資同買'])],
         strategy: 'S1', label: '偏多觀察', position: 'half', close: 70.9, changePct: 9.86, volumeLots: 242421,
         p: { ratio: 0.05, replay: 0.5, count: 2, close: 1, margin: 3.2 },
         s: { trust: 3200, foreign: 8100, bull: false },
@@ -178,6 +195,7 @@ function day1210() {
       }),
       signal({
         code: '2618', name: '長榮航', market: 'TWSE', industry: '航運', hotSectors: ['航空'],
+        trendTags: [trendTag('S4', 'bullish', ['5 日集中度 12.4%', '20 日高低差 11.8%（盤整）'], ['20 日待補'])],
         strategy: 'S1', label: '偏多觀察', position: 'half', close: 38.65, changePct: 6.18, volumeLots: 88412,
         p: { ratio: 0.038, replay: 0.5, count: 1, close: 0.86, margin: -0.4 },
         s: { trust: 1500, foreign: 6200, bull: false },
@@ -262,6 +280,7 @@ function day1211() {
     signals: [
       signal({
         code: '2609', name: '陽明', market: 'TWSE', industry: '航運',
+        trendTags: [trendTag('S3', 'weakening', ['投信連 2 日賣超'], ['2026-12-08 曾標投信認養'])],
         strategy: 'S1', label: '偏多觀察', position: 'none', close: 72.1, changePct: 6.8, volumeLots: 120300,
         p: { ratio: 0.04, replay: 0.45, count: 1, close: 0.81, margin: 1.0 },
         s: { trust: 2100, foreign: 3300, bull: false },
@@ -271,6 +290,7 @@ function day1211() {
       }),
       signal({
         code: '4919', name: '新唐', market: 'TWSE', industry: '半導體',
+        trendTags: [trendTag('S5a', 'bullish', ['券資比 34%，融券比前一日增加', '最高價創 20 日新高'], ['停券與回補日請自行確認'])],
         strategy: 'S2', label: '倒貨風險高', position: 'none', close: 102.5, changePct: 9.95, volumeLots: 15400,
         p: { ratio: 0.24, replay: 0.83, count: 2, close: 1, margin: 12.5 },
         s: { trust: 0, foreign: -150, bull: false },
@@ -314,7 +334,7 @@ export const MOCK_INDEX = {
   ),
 };
 
-export const MOCK_CONFIG = { version: '2026-12-14.6', _note: '範例資料', labels: MOCK_LABELS };
+export const MOCK_CONFIG = { version: '2026-12-15.1', _note: '範例資料', labels: MOCK_LABELS, trend: MOCK_TREND };
 
 /** 指定日期沒有假資料時，用最新一天。 */
 export function mockDay(date) {

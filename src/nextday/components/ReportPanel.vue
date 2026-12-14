@@ -17,7 +17,7 @@
         :terms="['進場', '停損', '賺錢比例（勝率）', '平均每次賺賠（期望值）', '最慘一次', '成本 0.435%', '建議要做的做多', '對照組', '部位建議', '保守近似', '樣本不足', '即時／歷史重建']"
       />
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div v-if="groupId !== 'trend'" class="flex flex-wrap items-center gap-2">
         <span class="text-sm text-mute">資料來源</span>
         <button
           v-for="s in SEGMENTS"
@@ -58,7 +58,8 @@
         如果「風險高」的成績明顯比「風險低」差，代表風險分數有用。
       </p>
 
-      <p v-if="!rows.length" class="text-sm text-mute">這個分組在「{{ segLabel }}」範圍內沒有資料。</p>
+      <TrendReport v-if="groupId === 'trend'" :report="report" />
+      <p v-else-if="!rows.length" class="text-sm text-mute">這個分組在「{{ segLabel }}」範圍內沒有資料。</p>
       <ul v-else class="space-y-3">
         <li
           v-for="r in rows"
@@ -114,7 +115,7 @@
           </dl>
         </li>
       </ul>
-      <p class="text-xs text-mute">金額是以每次投入 10 萬元換算的參考值，未計券商手續費折扣。</p>
+      <p v-if="groupId !== 'trend'" class="text-xs text-mute">金額是以每次投入 10 萬元換算的參考值，未計券商手續費折扣。</p>
 
       <RecentOutcomes :items="report.recent" />
     </template>
@@ -125,6 +126,7 @@
 import { computed, ref, watch } from 'vue';
 import GlossaryPanel from './GlossaryPanel.vue';
 import RecentOutcomes from './RecentOutcomes.vue';
+import TrendReport from './TrendReport.vue';
 import { changeTone, fmtInt, fmtPct, fmtTaipeiTime } from '../lib/format.js';
 import {
   GROUP_TABS, SEGMENTS, availableSegments, describeRow, fmtYuan, groupKeyLabel, isSampleShort, isSecondaryRow, perCapital,

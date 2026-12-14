@@ -37,6 +37,7 @@
       </div>
 
       <div v-if="outcome" class="mt-1.5"><OutcomeBadge :outcome="outcome" /></div>
+      <div v-if="signal.trendTags?.length" class="mt-1.5"><TrendTags :trend-tags="signal.trendTags" /></div>
 
       <div v-if="topRisks.length || signal.flags?.length" class="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
         <span v-if="topRisks.length" class="text-mute">主要風險：{{ topRisks.join('、') }}</span>
@@ -89,6 +90,7 @@
       <FactorTable title="承接力" :total="signal.support" :factors="signal.factors?.support" />
       <FactorTable title="當沖風險" :total="signal.risk" :factors="signal.factors?.risk" />
       <BranchTable :branches="signal.branches" />
+      <TrendTags :trend-tags="signal.trendTags" detail />
     </div>
   </article>
 </template>
@@ -100,6 +102,7 @@ import FactorTable from './FactorTable.vue';
 import BranchTable from './BranchTable.vue';
 import OutcomeBadge from './OutcomeBadge.vue';
 import OutcomeDetail from './OutcomeDetail.vue';
+import TrendTags from './TrendTags.vue';
 import {
   changeTone, fmtInt, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors,
 } from '../lib/format.js';

@@ -2,7 +2,7 @@
   <Card role="region" aria-label="大盤" :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
     <template #content>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <Tag :value="marketStateLabel(market?.state)" :severity="stateSeverity" class="text-sm font-bold" />
+      <Tag :value="marketStateLabel(market?.state)" :icon="stateTag.icon" class="gap-1.5 text-sm font-bold" :class="stateTag.class" />
       <span class="font-mono">
         加權 {{ fmtPrice(market?.taiexClose) }}
         <span :class="toneClass(market?.taiexChangePct)">{{ fmtPct(market?.taiexChangePct) }}</span>
@@ -33,7 +33,7 @@
         >
           {{ s.industry }}
           <span class="font-mono" :class="toneClass(s.avgChangePct)">{{ fmtPct(s.avgChangePct, { digits: 1 }) }}</span>
-          <span v-if="s.count > 0" class="font-mono text-xs text-(--p-primary-color)">候選 {{ s.count }}</span>
+          <span v-if="s.count > 0" class="font-mono text-xs text-(--nd-accent)">候選 {{ s.count }}</span>
         </li>
       </ul>
       <Button
@@ -72,13 +72,13 @@ const props = defineProps({ market: Object, sectors: Array, dataQuality: Object 
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
 const toneClass = (v) => TONE[changeTone(v)];
 
-// 台股慣例：偏多紅、偏空綠
-const stateSeverity = computed(() => {
-  const tone = MARKET_STATE[props.market?.state]?.tone;
-  if (tone === 'up') return 'danger';
-  if (tone === 'down') return 'success';
-  return 'secondary';
-});
+// 台股慣例：偏多紅（↗）、偏空綠（↘）、中性灰（↔）
+const STATE_TAG = {
+  up: { icon: 'pi pi-arrow-up-right', class: 'bg-surge/15 text-surge' },
+  down: { icon: 'pi pi-arrow-down-right', class: 'bg-ebb/15 text-ebb' },
+  flat: { icon: 'pi pi-arrows-h', class: 'bg-panel-raised text-mute' },
+};
+const stateTag = computed(() => STATE_TAG[MARKET_STATE[props.market?.state]?.tone] ?? STATE_TAG.flat);
 
 const notes = computed(() => summarizeNotes(props.dataQuality?.notes));
 

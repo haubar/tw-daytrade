@@ -138,3 +138,34 @@ export function fmtTaipeiTime(iso) {
   const t = new Date(d.getTime() + 8 * 3600 * 1000).toISOString();
   return `${t.slice(5, 10)} ${t.slice(11, 16)}`;
 }
+
+/**
+ * 分數塊的好壞：'good'（藍）、'warn'（黃）、'danger'（紅）；門檻不足時回 null（不上色）。
+ * 門檻沿用設定檔，不寫死：
+ * - 承接力：≥ labels.supportHigh 為好，否則 warn（設定檔只有一個承接門檻，所以沒有 danger）。
+ * - 倒貨壓力：< labels.s2PressureMin 為好，< labels.pressureHigh 為 warn，以上為 danger。
+ * - 當沖風險：直接用訊號的 riskLevel（後端依 config.risk.levels 算出）。
+ */
+export function scoreTone(kind, value, { labels, riskLevel } = {}) {
+  if (kind === 'risk') return { low: 'good', medium: 'warn', high: 'danger' }[riskLevel] ?? null;
+  if (!isNum(value) || !labels) return null;
+  if (kind === 'support') return isNum(labels.supportHigh) ? (value >= labels.supportHigh ? 'good' : 'warn') : null;
+  if (kind === 'pressure') {
+    const high = labels.pressureHigh;
+    const mid = labels.s2PressureMin ?? high;
+    if (!isNum(high) || !isNum(mid)) return null;
+    if (value >= high) return 'danger';
+    return value >= mid ? 'warn' : 'good';
+  }
+  return null;
+}
+
+/** 策略圖示（primeicons）：S1 向上、S2 向下，其他沒有。 */
+export const STRATEGY_ICON = { S1: 'pi pi-arrow-up', S2: 'pi pi-arrow-down' };
+
+/** 部位 Tag：全倉 info＋勾、半倉 warn＋實心圓、不做 secondary＋禁止。全倉不用綠色，避免被看成「跌」。 */
+export const POSITION_TAG = {
+  full: { severity: 'info', icon: 'pi pi-check' },
+  half: { severity: 'warn', icon: 'pi pi-circle-fill' },
+  none: { severity: 'secondary', icon: 'pi pi-ban' },
+};

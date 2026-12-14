@@ -16,6 +16,8 @@
   --color-surge: #c81e1e;
   --color-ebb: #047857;
   --color-crest: #0e7490;
+  /* 小字用的強調藍：淺色 primary.500 在白底只有約 3.7:1，改用 700 */
+  --nd-accent: var(--p-primary-700);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,6 +28,7 @@
     --color-surge: #f05252;
     --color-ebb: #22b783;
     --color-crest: #2fb6c9;
+    --nd-accent: var(--p-primary-400);
   }
 }
 

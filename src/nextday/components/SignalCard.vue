@@ -50,7 +50,9 @@
       <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-mute sm:text-sm">
         <span class="font-mono">量 {{ fmtInt(signal.volumeLots) }} 張</span>
         <span v-if="topRisks.length">主要風險：{{ topRisks.join('、') }}</span>
-        <FlagList :flags="signal.flags" />
+        <FlagList :flags="shownFlags" />
+        <!-- 有 updatedAt 時，「更新」旗標改成帶時間的「更新 20:45」 -->
+        <Tag v-if="signal.updatedAt" v-tooltip.top="flagHint('更新')" severity="info" :value="`更新 ${fmtTaipeiClock(signal.updatedAt)}`" class="text-xs" />
         <Tag v-if="signal.backfilled" severity="warn" value="補算" class="text-xs" />
       </div>
 
@@ -125,7 +127,7 @@ import OutcomeDetail from './OutcomeDetail.vue';
 import ScoreBlock from './ScoreBlock.vue';
 import TrendTags from './TrendTags.vue';
 import {
-  changeTone, fmtInt, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors,
+  changeTone, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors,
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
 
@@ -139,5 +141,6 @@ const high = computed(() => isHighRisk(props.signal));
 const riskTone = computed(() => ({ high: 'danger', medium: 'warn' })[props.signal.riskLevel] ?? null);
 // 部位：全倉（info）、半倉（warn）、不做（secondary）
 const POSITION_SEVERITY = { full: 'info', half: 'warn', none: 'secondary' };
+const shownFlags = computed(() => (props.signal.updatedAt ? (props.signal.flags ?? []).filter((f) => f !== '更新') : props.signal.flags));
 const topRisks = computed(() => topRiskFactors(props.signal.factors?.risk));
 </script>

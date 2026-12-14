@@ -1,0 +1,84 @@
+// 觀察分點頁：每日大買／大賣、標出在清單裡的個股。
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { branchDayCards, cardId, compareNet, netLabel, netSign, signalIndex } from '../../src/nextday/lib/branches.js';
+import { loadBranchDay } from '../../src/nextday/lib/api.js';
+import { mockBranchDay } from '../../src/nextday/mock/branches.js';
+import { MOCK_DAYS } from '../../src/nextday/mock/index.js';
+import { MOCK_BRANCHSTATS } from '../../src/nextday/mock/outcomes.js';
+
+const r = (branchId, code, netLots, netAmtK, extra = {}) => ({ branchId, branchName: `分點${branchId}`, code, name: `股${code}`, netLots, netAmtK, changePct: 1, ...extra });
+
+test('淨買賣顯示：金額優先，只有張數時寫張數，不帶正負號', () => {
+  assert.equal(netLabel({ netAmtK: 56238, netLots: null }), '5,624 萬');
+  assert.equal(netLabel({ netAmtK: 106860 }), '1.07 億');
+  assert.equal(netLabel({ netAmtK: -906646 }), '9.07 億');
+  assert.equal(netLabel({ netAmtK: null, netLots: -2210 }), '2,210 張');
+  assert.equal(netLabel({ netAmtK: null, netLots: null }), null);
+  assert.equal(netSign({ netAmtK: -5, netLots: 9 }), -1);
+  assert.equal(netSign({ netAmtK: null, netLots: 9 }), 1);
+  assert.equal(netSign({ netAmtK: 0 }), 0);
+});
+
+test('排序：有金額的依金額絕對值在前，只有張數的依張數在後', () => {
+  const rows = [r('a', '1', 99999, null), r('a', '2', null, 100), r('a', '3', null, -500), r('a', '4', 10, null)];
+  assert.deepEqual([...rows].sort(compareNet).map((x) => x.code), ['3', '2', '1', '4']);
+});
+
+test('每個分點各取大買、大賣前 N 名，順序照 branchstats', () => {
+  const rows = [
+    ...Array.from({ length: 12 }, (_, i) => r('B', `b${i}`, null, (i + 1) * 100)),
+    r('B', 's1', null, -300), r('B', 's2', -50, null), r('B', 'z', null, 0),
+    r('A', 'x', 10, null),
+  ];
+  const stats = [{ branchId: 'A', name: '甲', rate: 0.5, samples: 9, flags: [] }, { branchId: 'B', name: '乙', rate: 0.3, samples: 4, flags: ['樣本不足'] }];
+  const cards = branchDayCards(rows, stats, 10);
+  assert.deepEqual(cards.map((c) => c.name), ['甲', '乙']);
+  const b = cards[1];
+  assert.equal(b.buys.length, 10);
+  assert.equal(b.buys[0].code, 'b11');
+  assert.deepEqual(b.sells.map((x) => x.code), ['s1', 's2']);
+  assert.ok(![...b.buys, ...b.sells].some((x) => x.code === 'z'), '淨額 0 不列');
+  assert.equal(b.rate, 0.3);
+  assert.deepEqual(b.flags, ['樣本不足']);
+  // stats 沒列到的分點排在後面，名稱用 rows 的
+  assert.deepEqual(branchDayCards([r('C', 'q', 1, null)], stats).map((c) => [c.name, c.rate]), [['分點C', null]]);
+  assert.deepEqual(branchDayCards(null, stats), []);
+});
+
+test('清單索引：代號 → 分頁與 Tag 文字；卡片 id', () => {
+  const idx = signalIndex([{ code: '1', strategy: 'S1' }, { code: '2', strategy: 'S2' }, { code: '3', strategy: 'NONE' }]);
+  assert.deepEqual(idx.get('1'), { strategy: 'S1', tab: 'S1', label: 'S1 做多' });
+  assert.equal(idx.get('2').label, 'S2 放空');
+  assert.equal(idx.get('3').label, '其他');
+  assert.equal(idx.get('9'), undefined);
+  assert.equal(cardId('2344'), 'nd-card-2344');
+});
+
+test('範例 branchDaily：欄位齊全、大買大賣都有、有些股票在當天清單裡', () => {
+  const rows = mockBranchDay('2026-12-10');
+  const KEYS = ['branchId', 'branchName', 'brokerId', 'changePct', 'code', 'date', 'name', 'netAmtK', 'netLots', 'side'];
+  for (const x of rows) {
+    assert.deepEqual(Object.keys(x).sort(), KEYS);
+    assert.equal(x.side, netSign(x) >= 0 ? 'buy' : 'sell');
+  }
+  const cards = branchDayCards(rows, MOCK_BRANCHSTATS);
+  assert.ok(cards.some((c) => c.buys.length) && cards.some((c) => c.sells.length));
+  assert.ok(rows.some((x) => x.netAmtK === null && x.netLots !== null), '至少一列只有張數');
+  const idx = signalIndex(MOCK_DAYS['2026-12-10'].signals);
+  assert.ok(rows.some((x) => idx.has(x.code)));
+  assert.deepEqual(mockBranchDay('1999-01-01'), []);
+});
+
+test('讀取 branches：404 是沒有資料，出錯才改用範例', async () => {
+  const fake = (status, body) => async () => ({ status, ok: status < 400, json: async () => body });
+  assert.deepEqual(await loadBranchDay('2026-12-10', fake(404, null)), { data: null, empty: true, sample: false });
+  const ok = await loadBranchDay('2026-12-10', fake(200, [r('A', '1', 1, null)]));
+  assert.equal(ok.sample, false);
+  assert.equal(ok.data.length, 1);
+  const bad = await loadBranchDay('2026-12-10', fake(500, null));
+  assert.equal(bad.sample, true);
+  assert.ok(bad.data.length > 0);
+  const wrong = await loadBranchDay('2026-12-10', fake(200, { rows: [] }));
+  assert.equal(wrong.sample, true);
+});

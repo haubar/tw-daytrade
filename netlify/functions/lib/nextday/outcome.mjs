@@ -72,6 +72,7 @@ export function selectControl({ stocks, branches, tradeDate }, poolCfg) {
       !hit.has(s.code) &&
       s.volume !== null && s.volume / 1000 >= poolCfg.minVolumeLots &&
       s.changePct !== null && s.changePct >= poolCfg.minChangePct &&
+      !(poolCfg.maxClose && s.close !== null && s.close >= poolCfg.maxClose) &&
       s.dayTradeEligible === true &&
       disposedOn(s, tradeDate) === false,
   );

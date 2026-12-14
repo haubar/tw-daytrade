@@ -32,6 +32,11 @@ export function selectPool({ stocks, branches, tradeDate }, cfg) {
     const volLots = stock.volume === null ? null : stock.volume / 1000;
     if (volLots === null || volLots < cfg.minVolumeLots) continue;
     if (stock.changePct === null || stock.changePct < cfg.minChangePct) continue;
+    // 千金股：克拉克不做股價這麼高的（2026-12-16）
+    if (cfg.maxClose && stock.close !== null && stock.close >= cfg.maxClose) {
+      excluded.push({ code, name: stock.name, reason: `股價 ${stock.close} 元，≥ ${cfg.maxClose} 元（千金股）` });
+      continue;
+    }
     const disposed = disposedOn(stock, tradeDate);
     if (disposed) {
       excluded.push({ code, name: stock.name, reason: `T+1（${tradeDate}）在處置期間` });

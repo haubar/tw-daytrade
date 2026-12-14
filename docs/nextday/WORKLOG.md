@@ -155,3 +155,14 @@
   - nextday.css：color-scheme 設成 light dark。Tailwind 色彩 token 依深淺色分別對應：頁面底色淺色用 surface.50、深色用 surface.950。gold 這個 class 在這頁代表警示色（淺色 amber-700、深色 amber-400）。surge、ebb、crest 在淺色模式用較深的紅、綠、青（#c81e1e、#047857、#0e7490）。原生 select 和 SimpleTable 跟著切換，表頭不換行。
   - 顏色改法：部位改成全倉 success、半倉 warn、不做 secondary。富邦連結、候選類股、報表樣本足夠列的標線、分點回吐率長條改用 primary。
   - 驗證：用正式資料截 390／1280px，深淺色各一組（list、card、report），無 JS 錯誤；npm test 120 通過、build 通過（nextday.js gzip 約 111.7 kB）。｜（本次）
+- 01:05｜ac｜克拉克要直接上線確認：merge f6 b62eff9（跟隨系統深淺色、Aura 原生、primary 藍）→ push main 7f36239，部署 ready｜test 120、build 通過｜7f36239
+- 01:10｜ac｜克拉克指出清單看不出跟分點的關係；決定兩項都做、先做觀察分點頁（每分點當天大買大賣前 10）再做卡片分點行；交給 f6，PLAN §6 同步｜—｜（本次）
+- 01:15｜ac｜克拉克反映文字全白難讀：排入顏色與圖示（PrimeIcons），全倉改藍；交給 f6，PLAN 同步｜—｜（本次）
+- 01:25｜ac｜克拉克要排除千金股：pool.maxClose=1000（T 日收盤 ≥1000 排除並列入排除清單，對照組同樣排除）；config 2026-12-16.1；PLAN §3.1、USER_GUIDE 同步；需重建歷史訊號與報表｜test:nextday 120 通過｜（本次）
+- 03:30｜f6｜觀察分點頁改版（克拉克要求看得出清單和分點的關係；照 ac 調整的順序，先做這頁）：
+  - 訊號日選單由每日清單和觀察分點共用，日期清單和預設日相同。
+  - 讀 nextday-data?type=branches&date=，每個分點一張 Card：標題是分點名、回吐率、樣本數（來自 branchstats）；內分「大買」「大賣」兩欄，各列前 10 名。有金額的依金額排，只有張數的排在後面。每列顯示代號、名稱、淨額、當天漲跌（紅漲綠跌）。手機上兩欄改成上下排。
+  - 當天也在清單裡的股票加 Tag（S1 做多／S2 放空／其他），點了切回每日清單的對應分頁、捲到那張卡片並短暫框出。卡片加了 id。
+  - 原本的回吐率統計移到頁面下方。
+  - 新增 lib/branches.js、mock/branches.js、loadBranchDay、test/nextday/ui-branches.test.mjs。
+  - 驗證：用正式資料（12/08）截 390／1280px、深淺色；點 2395 的 Tag 會跳到卡片，卡片頂端位置 16px、取得焦點。npm test 126 通過、build 通過（nextday.js gzip 113.96 kB）。｜（本次）

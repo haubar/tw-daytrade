@@ -4,6 +4,7 @@
 
 import { MOCK_CONFIG, MOCK_INDEX, mockDay } from '../mock/index.js';
 import { MOCK_BRANCHSTATS, MOCK_OUTCOMES, MOCK_REPORT } from '../mock/outcomes.js';
+import { mockBranchDay } from '../mock/branches.js';
 
 const BASE = '/.netlify/functions/nextday-data';
 
@@ -81,4 +82,13 @@ export function loadReport(fetchImpl = fetch) {
 
 export function loadBranchStats(fetchImpl = fetch) {
   return loadOrSample('type=branchstats', (d) => Array.isArray(d), () => MOCK_BRANCHSTATS, fetchImpl);
+}
+
+/** 某天的觀察分點進出（branchDaily rows）。404＝這天沒有資料。 */
+export function loadBranchDay(date, fetchImpl = fetch) {
+  return loadOrSample(`date=${encodeURIComponent(date)}&type=branches`, (d) => Array.isArray(d), () => mockBranchDay(date), fetchImpl);
+}
+
+export function sampleBranchDay(date) {
+  return mockBranchDay(date);
 }

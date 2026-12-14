@@ -131,3 +131,12 @@
   - 原因 2（主因）：DataTable 會固定打包 paginator、inputnumber、virtualscroller、篩選等。用 esbuild 比對，DataTable＋Column 約占 gzip 64 kB。
   - 結果：nextday.js 從 gzip 172.50 降到 164.76 kB。若把 DataTable 換成用 PrimeVue token 樣式的輕量表格，估計約 101 kB；等 ac 決定。｜（本次）
 - 23:55｜ac｜等畫面期間：① 量測 31 日 lite 讀取 3.2 秒（本機）、10 日 signals 1.0 秒，計分仍在預算內；② 12/14 收集 runs=2：上市來源 14:30:55、上櫃 14:31:26，推測第一次執行接近 30 秒上限（上櫃被時限跳過）後 Netlify 再叫一次，只補抓未完成來源，資料完整；建議 collect.budgetMs 22000→18000，待克拉克確認；③ 先 merge f6 fd0bca1（衝突僅 WORKLOG）｜test 117 通過、build 通過（首頁 gzip 47.9 kB 不變；nextday 自帶 Vue 後 194 kB）｜（本次）
+- 01:50｜f6｜選項 C（ac 決定）：
+  - 改動：新增 SimpleTable.vue，取代 6 個 DataTable，樣式用 PrimeVue token，寫在 nextday.css 的 components 層。手機上可以左右滑，因子表在手機上維持兩行。訊號日改用原生 <select>，樣式用表單 token。preset 拿掉 datatable、select 的 token。390／1280px 截圖和 DataTable 版外觀幾乎相同。｜c22fec0
+  - 大小：merge feature/nextday（4b7e28c 改成兩次建置）後，nextday.js 是 gzip 111.43 kB（ac 量的前一版是 194 kB）。npm test 117 通過、build 通過。
+  - 教學圖：用正式資料重拍 7 張到 docs/nextday/img/（寬 1000px）。
+    - list：11/30，裁到 1800px 高。
+    - card：12/08 2395 研華，S1、投信認養，隔天進場賺 0.31%。
+    - other：11/26，因為 11/30 沒有排除清單，11/26 有其他 17 檔和排除 1 檔。
+    - report、trend、branches、params。
+    - 唯一非 200 的請求是 12/14 outcomes 404（尚未到期）；無 JS 錯誤、無範例資料。｜（本次）

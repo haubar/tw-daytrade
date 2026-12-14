@@ -20,19 +20,21 @@
       資料來源暫時無法使用，這一頁顯示的是虛構的範例資料。
     </Message>
 
-    <!-- 每日清單 -->
-    <section v-if="view === 'LIST'">
-      <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <!-- 訊號日：每日清單與觀察分點共用 -->
+    <div v-if="view === 'LIST' || view === 'BRANCHES'" class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <label for="nd-date" class="text-sm text-mute">訊號日</label>
         <!-- 原生下拉：手機上會用系統選單，樣式用 PrimeVue 表單 token（nextday.css 的 .nd-select） -->
         <select id="nd-date" v-model="date" class="nd-select min-w-64 font-mono text-sm" :disabled="!dates.length">
           <option v-for="o in dateOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
-        <span v-if="day" class="text-xs text-mute">
+        <span v-if="view === 'LIST' && day" class="text-xs text-mute">
           收盤後產生 → 要在 {{ day.tradeDate }} 操作 · 參數 {{ day.configVersion }}
           <span v-if="day.filledAt"> · 補算 {{ fmtTaipeiTime(day.filledAt) }}</span>
         </span>
-      </div>
+    </div>
+
+    <!-- 每日清單 -->
+    <section v-if="view === 'LIST'">
 
       <p v-if="loading" class="mt-6 text-mute">讀取中…</p>
       <p v-else-if="!dates.length" class="mt-6 text-mute">還沒有收集到任何交易日。</p>
@@ -82,19 +84,32 @@
     </section>
 
     <ReportPanel v-else-if="view === 'REPORT'" class="mt-5" :report="report.data" :empty="report.empty" />
-    <BranchStatsPanel v-else-if="view === 'BRANCHES'" class="mt-5" :stats="branchStats.data" :empty="branchStats.empty" :aggregate="replayAggregate" />
+    <section v-else-if="view === 'BRANCHES'" class="mt-5 space-y-8">
+      <BranchDayPanel
+        :rows="branchDay.data"
+        :stats="branchStats.data"
+        :signals="day?.signals"
+        :empty="branchDay.empty"
+        @jump="jumpToSignal"
+      />
+      <div>
+        <h2 class="mb-3 font-display text-lg">回吐率統計</h2>
+        <BranchStatsPanel :stats="branchStats.data" :empty="branchStats.empty" :aggregate="replayAggregate" />
+      </div>
+    </section>
     <ParamsPanel v-else class="mt-5" :config="config" :config-sample="configSample" :day="day" />
   </main>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import MarketPanel from './components/MarketPanel.vue';
 import SignalList from './components/SignalList.vue';
 import ParamsPanel from './components/ParamsPanel.vue';
 import ExcludedList from './components/ExcludedList.vue';
 import ReportPanel from './components/ReportPanel.vue';
 import BranchStatsPanel from './components/BranchStatsPanel.vue';
+import BranchDayPanel from './components/BranchDayPanel.vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Checkbox from 'primevue/checkbox';
@@ -106,11 +121,12 @@ import Tabs from 'primevue/tabs';
 import Tag from 'primevue/tag';
 import { fmtTaipeiTime } from './lib/format.js';
 import {
-  loadBranchStats, loadConfig, loadIndex, loadOutcomes, loadReport, loadSignals, sampleOutcomes,
+  loadBranchDay, loadBranchStats, loadConfig, loadIndex, loadOutcomes, loadReport, loadSignals, sampleBranchDay, sampleOutcomes,
 } from './lib/api.js';
 import { mockDay } from './mock/index.js';
 import { availableDates, dateOptionLabel, defaultDate } from './lib/dates.js';
-import { TABS, splitByTab } from './lib/sort.js';
+import { TABS, splitByTab, tabOf } from './lib/sort.js';
+import { cardId } from './lib/branches.js';
 import { outcomeMap } from './lib/outcome.js';
 
 const VIEWS = [
@@ -138,6 +154,7 @@ const grouped = ref(false);
 const showOther = ref(false);
 const report = reactive({ data: null, empty: false, sample: false, loaded: false });
 const branchStats = reactive({ data: null, empty: false, sample: false, loaded: false });
+const branchDay = reactive({ data: null, empty: false, sample: false, date: null });
 
 const dates = computed(() => availableDates(index.value));
 const replayAggregate = computed(() => (configSample.value ? 'mean' : config.value?.pressure?.replay?.aggregate ?? 'mean'));
@@ -147,7 +164,7 @@ const tabOptions = computed(() => TABS.map((t) => ({ value: t.id, label: `${t.la
 const outcomeByCode = computed(() => outcomeMap(outcomes.value));
 const viewSample = computed(() => {
   if (view.value === 'REPORT') return report.sample;
-  if (view.value === 'BRANCHES') return branchStats.sample;
+  if (view.value === 'BRANCHES') return branchStats.sample || branchDay.sample;
   if (view.value === 'PARAMS') return configSample.value;
   return indexSample.value || signalsSample.value;
 });
@@ -200,6 +217,38 @@ onMounted(async () => {
   date.value = defaultDate(ir.index);
   if (!date.value) loading.value = false;
 });
+
+// 觀察分點頁：某天各分點的大買、大賣（切到這頁或換日期時才讀）
+async function loadBranchDayFor(d) {
+  if (!d || branchDay.date === d) return;
+  Object.assign(branchDay, { data: null, empty: false, sample: false, date: d });
+  // 索引是範例資料時，分點資料也用範例，避免混用真實與虛構資料
+  const r = indexSample.value ? { data: sampleBranchDay(d), empty: false, sample: true } : await loadBranchDay(d);
+  if (branchDay.date !== d) return; // 讀取期間又換了日期
+  Object.assign(branchDay, { data: r.data, empty: r.empty, sample: r.sample });
+  if (r.error) errors.value.push(`分點進出：${r.error}`);
+}
+
+watch([view, date], ([v, d]) => {
+  if (v === 'BRANCHES') loadBranchDayFor(d);
+});
+
+/** 觀察分點頁點了股票的 Tag：切回每日清單的對應分頁，捲到那張卡片。 */
+async function jumpToSignal(code) {
+  const s = day.value?.signals?.find((x) => x.code === code);
+  if (!s) return;
+  tab.value = tabOf(s);
+  if (tab.value === 'OTHER') showOther.value = true;
+  view.value = 'LIST';
+  await nextTick();
+  await nextTick();
+  const el = document.getElementById(cardId(code));
+  if (!el) return;
+  el.scrollIntoView({ block: 'start' });
+  el.focus({ preventScroll: true });
+  el.classList.add('nd-flash');
+  setTimeout(() => el.classList.remove('nd-flash'), 2000);
+}
 
 watch(date, (d) => {
   showOther.value = false;

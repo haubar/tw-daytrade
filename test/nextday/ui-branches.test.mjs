@@ -1,7 +1,7 @@
 // 觀察分點頁：每日大買／大賣、標出在清單裡的個股。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { branchDayCards, cardId, compareNet, netLabel, netSign, signalIndex } from '../../src/nextday/lib/branches.js';
+import { branchDayCards, branchSummary, cardId, compareNet, netLabel, netSign, signalIndex } from '../../src/nextday/lib/branches.js';
 import { loadBranchDay } from '../../src/nextday/lib/api.js';
 import { mockBranchDay } from '../../src/nextday/mock/branches.js';
 import { MOCK_DAYS } from '../../src/nextday/mock/index.js';
@@ -81,4 +81,19 @@ test('讀取 branches：404 是沒有資料，出錯才改用範例', async () =
   assert.ok(bad.data.length > 0);
   const wrong = await loadBranchDay('2026-12-10', fake(200, { rows: [] }));
   assert.equal(wrong.sample, true);
+});
+
+test('卡片的分點一行：依淨買金額排、最多 3 個、超過寫「等 N 家」', () => {
+  const b = (branchName, netLots, netAmtK) => ({ branchName, netLots, netAmtK, replayRate: null, replaySamples: 0, flags: [] });
+  const s1 = { strategy: 'S1', branches: [b('美林', null, 21760), b('凱基-台北', null, 56238), b('摩根大通', null, 106860), b('元大', 151, null), b('賣方', null, -9000)] };
+  const sum = branchSummary(s1);
+  assert.equal(sum.text, '分點：摩根大通 買 1.07 億 · 凱基-台北 買 5,624 萬 · 美林 買 2,176 萬 等 1 家');
+  assert.equal(sum.more, 1, '賣超的分點不列在做多訊號');
+  // 只有張數時寫張數
+  assert.equal(branchSummary({ strategy: 'S1', branches: [b('元大', 151, null)] }).text, '分點：元大 買 151 張');
+  // 放空訊號列出賣超的分點
+  const s2 = branchSummary({ strategy: 'S2', branches: [b('凱基-台北', null, 62065), b('美林', -800, null)] });
+  assert.equal(s2.text, '分點：凱基-台北 買 6,207 萬 · 美林 賣 800 張');
+  assert.deepEqual(branchSummary({ strategy: 'NONE', branches: [] }), { items: [], more: 0, text: '' });
+  assert.deepEqual(branchSummary({ strategy: 'S1', branches: [b('x', null, null)] }).items, []);
 });

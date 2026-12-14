@@ -3,7 +3,7 @@
 // M3 結果回填（排程函式）。台灣 18:50：今天是 T+1，計算「前一個訊號日 T」的結果，並重算報表。
 // 歷史日期請用本機腳本 `npm run nextday:outcome`。
 
-import { outcomeDay, refreshReport } from './lib/nextday/outcome.mjs';
+import { outcomeDay, refreshReport, updateTrendReturns } from './lib/nextday/outcome.mjs';
 import { keys, nextdayStore } from './lib/nextday/store.mjs';
 import { tradingDatesUpTo } from './lib/nextday/score.mjs';
 import { formatTaiwanIsoDate } from './lib/trading-day.mjs';
@@ -22,7 +22,8 @@ export default async () => {
     .slice(-5);
   const results = [];
   for (const d of pending) results.push(await outcomeDay(d, { store, config: nextdayConfig }));
+  const trend = await updateTrendReturns({ store, config: nextdayConfig, upTo: today });
   const report = await refreshReport({ store, config: nextdayConfig });
-  console.log(`[nextday-outcome] ${today} ${JSON.stringify(results)} reportDays=${report.days}`);
+  console.log(`[nextday-outcome] ${today} ${JSON.stringify(results)} trend=${JSON.stringify(trend)} reportDays=${report.days}`);
   return new Response(null, { status: 204 });
 };

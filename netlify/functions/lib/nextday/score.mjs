@@ -14,6 +14,7 @@ import { computeReplayRates } from './strategies/replay.mjs';
 import { loadSupplement, supplementLookup } from './gapfill.mjs';
 import { marketState } from './strategies/market.mjs';
 import { buildSignal, selectPool, sortSignals } from './strategies/signals.mjs';
+import { seriesByCode, toLite, trendTags } from './strategies/trend.mjs';
 import { buildCodeToSectors, DEFAULT_SECTORS } from '../sector-classification.mjs';
 import { formatTaiwanIsoDate, getNextTradingDay } from '../trading-day.mjs';
 
@@ -52,22 +53,52 @@ export function sectorSummary(stocks, signals) {
 }
 
 /**
- * 5 日集中度：(前 15 大買超 − 前 15 大賣超) ÷ 5 日成交量。結果快取在 part/zco5-{code}.json。
+ * N 日集中度：(前 15 大買超 − 前 15 大賣超) ÷ N 日成交量。結果快取在 part/zco{N}-{code}.json。
  */
-async function concentration5d({ store, date, code, dates5, volLots5, fetchImpl, cfg, deadline }) {
-  const cacheKey = keys.part(date, `zco5-${code}`);
+async function concentrationN({ store, date, code, n, datesN, volLotsN, fetchImpl, cfg, deadline }) {
+  const cacheKey = keys.part(date, `zco${n}-${code}`);
   const cached = await store.get(cacheKey, { type: 'json' });
   if (cached) return cached;
-  if (dates5.length < 5 || volLots5 === null || !volLots5) return { pct: null, error: '5 日成交量資料不足' };
+  if (datesN.length < n || volLotsN === null || !volLotsN) return { pct: null, error: `${n} 日成交量資料不足` };
   if (deadline && Date.now() > deadline) return { pct: null, error: '超過時限，未抓取' };
   try {
-    const t = await fetchZcoTotals(code, dates5[0], date, { fetchImpl, timeoutMs: cfg.timeoutMs ?? 8000 });
-    const value = { pct: round2(((t.buyLots - t.sellLots) / volLots5) * 100), buyLots: t.buyLots, sellLots: t.sellLots, volLots5 };
+    const t = await fetchZcoTotals(code, datesN[0], date, { fetchImpl, timeoutMs: cfg.timeoutMs ?? 8000 });
+    const value = { pct: round2(((t.buyLots - t.sellLots) / volLotsN) * 100), buyLots: t.buyLots, sellLots: t.sellLots, [`volLots${n}`]: volLotsN };
     await store.setJSON(cacheKey, value);
     return value;
   } catch (err) {
     return { pct: null, error: String(err?.message || err) };
   }
+}
+
+/** 精簡行情：缺 lite 時由 stocks 轉換並補寫（舊資料自動補齊）。 */
+async function loadLite(store, dates, date, stocks) {
+  return Promise.all(
+    dates.map(async (d) => {
+      if (d === date) return { date: d, lite: toLite(stocks) };
+      let lite = await store.get(keys.lite(d), { type: 'json' });
+      if (!lite) {
+        const st = await store.get(keys.stocks(d), { type: 'json' });
+        if (st) {
+          lite = toLite(st);
+          await store.setJSON(keys.lite(d), lite);
+        }
+      }
+      return { date: d, lite };
+    }),
+  );
+}
+
+/** 過去訊號中標過 S4 偏多的日期：Map(code → [date])。 */
+async function pastS4(store, dates) {
+  const map = new Map();
+  const days = await Promise.all(dates.map((d) => store.get(keys.signals(d), { type: 'json' })));
+  for (const day of days.filter(Boolean)) {
+    for (const s of day.signals) {
+      if ((s.trendTags || []).some((t) => t.id === 'S4' && t.direction === 'bullish')) map.set(s.code, [...(map.get(s.code) || []), day.date]);
+    }
+  }
+  return map;
 }
 
 export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial', now = new Date() }) {
@@ -100,6 +131,28 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
   );
   const historyByCode = new Map();
   for (const day of stockHistory) for (const s of day) historyByCode.set(s.code, [...(historyByCode.get(s.code) || []), s]);
+  const notes = [];
+  const tc = config.trend;
+  const liteDates = tradeDates.slice(-tc.historyDays);
+  const [liteDays, s4Past] = await Promise.all([
+    loadLite(store, liteDates, date, stocks),
+    pastS4(store, tradeDates.filter((d) => d < date).slice(-tc.lookbackDays)),
+  ]);
+  const seriesMap = seriesByCode(liteDays);
+  const recent20 = tradeDates.slice(-20);
+  // 趨勢標籤：S4 的 20 日集中度只在 5 日已達門檻時抓；18:45 不抓（標「20 日待補」），22:45 補算與歷史重建才抓
+  const tagsFor = async (code, conc5) => {
+    const series = seriesMap.get(code) || [];
+    let conc20 = null;
+    if (mode !== 'initial' && conc5 !== null && conc5 > tc.s4.conc5MinPct) {
+      const w = series.slice(-20);
+      const vol20 = w.length === 20 && w.every((d) => d.volume !== null) ? w.reduce((a, d) => a + d.volume / 1000, 0) : null;
+      const r = await concentrationN({ store, date, code, n: 20, datesN: recent20, volLotsN: vol20, fetchImpl, cfg: config.score ?? {}, deadline });
+      if (r.error) notes.push(`${code} 20 日集中度：${r.error}`);
+      conc20 = r.pct;
+    }
+    return trendTags({ series, conc5, conc20, pastS4Dates: s4Past.get(code) || [] }, tc);
+  };
 
   const replayRates = computeReplayRates(branchHistory, date, config.pressure.replay, supplementLookup(await loadSupplement(store)));
   const m = marketState(market, config.marketFilter);
@@ -112,13 +165,12 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
   const targets = mode === 'fill' && existing ? pool.filter((p) => !existingCodes.has(p.stock.code)) : pool;
 
   const signals = [];
-  const notes = [];
   for (const [i, p] of targets.entries()) {
     const hist = historyByCode.get(p.stock.code) || [p.stock];
     const vol5 = hist.length >= 5 && hist.every((h) => h.volume !== null) ? hist.reduce((s, h) => s + h.volume / 1000, 0) : null;
     if (i > 0) await sleep(config.score?.zcoPauseMs ?? 500);
-    const conc = await concentration5d({
-      store, date, code: p.stock.code, dates5: recent5, volLots5: vol5, fetchImpl, cfg: config.score ?? {}, deadline,
+    const conc = await concentrationN({
+      store, date, code: p.stock.code, n: 5, datesN: recent5, volLotsN: vol5, fetchImpl, cfg: config.score ?? {}, deadline,
     });
     if (conc.error) notes.push(`${p.stock.code} 集中度：${conc.error}`);
     const sig = buildSignal(
@@ -135,6 +187,7 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
       },
       config,
     );
+    sig.trendTags = await tagsFor(p.stock.code, conc.pct);
     if (mode === 'fill') {
       sig.backfilled = true;
       sig.flags = [...new Set([...sig.flags, '補算'])];
@@ -142,7 +195,13 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
     signals.push(sig);
   }
 
-  const all = sortSignals([...(mode === 'fill' && existing ? existing.signals : []), ...signals]);
+  // 補算時原有訊號不改，只更新趨勢參考標籤（補上 20 日集中度）
+  const kept = mode === 'fill' && existing ? existing.signals : [];
+  for (const s of kept) {
+    const cached = await store.get(keys.part(date, `zco5-${s.code}`), { type: 'json' });
+    s.trendTags = await tagsFor(s.code, cached?.pct ?? null);
+  }
+  const all = sortSignals([...kept, ...signals]);
   const day = {
     date,
     tradeDate,
@@ -155,7 +214,7 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
     signals: all,
     excluded,
     replay: Object.fromEntries([...replayRates].map(([id, r]) => [id, r])),
-    dataQuality: { missingSources: status.missing || [], notes, historyDays: { branches: branchHistory.length, stocks: stockHistory.length } },
+    dataQuality: { missingSources: status.missing || [], notes, historyDays: { branches: branchHistory.length, stocks: stockHistory.length, trend: liteDays.filter((d) => d.lite).length } },
   };
   await store.setJSON(keys.signals(date), day);
 

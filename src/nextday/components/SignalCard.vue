@@ -85,17 +85,27 @@
       <div v-if="signal.trendTags?.length" class="mt-2.5"><TrendTags :trend-tags="signal.trendTags" /></div>
     </button>
 
-    <!-- 第 5 行：隔天結果｜富邦連結 -->
+    <!-- 第 5 行：隔天結果｜K 線圖（stock_view）與富邦連結 -->
     <div class="flex flex-wrap items-center justify-between gap-2 px-4 pb-4 sm:px-5">
       <OutcomeBadge v-if="outcome" :outcome="outcome" />
       <span v-else></span>
-      <a
-        :href="signal.fubonUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-sm text-(--nd-accent) underline"
-        >富邦個股頁 ↗</a
-      >
+      <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <a
+          :href="buildStockViewUrl(signal.code)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm text-(--nd-accent) underline"
+          :title="`在 stock_view 看 ${signal.code} ${signal.name} 的圖表`"
+          ><i class="pi pi-chart-line text-xs" aria-hidden="true"></i> K 線圖 ↗</a
+        >
+        <a
+          :href="signal.fubonUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm text-(--nd-accent) underline"
+          >富邦個股頁 ↗</a
+        >
+      </span>
     </div>
 
     <div v-if="open" class="space-y-7 border-t border-hairline px-4 py-5 sm:px-5">
@@ -156,6 +166,7 @@ import {
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
 import { branchSummary, cardId } from '../lib/branches.js';
+import { buildStockViewUrl } from '../../config.js';
 
 const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String });
 const open = ref(false);

@@ -24,8 +24,14 @@
               <p v-if="!c[col.key].length" class="text-sm text-mute">這天沒有{{ col.label }}。</p>
               <ul v-else class="divide-y divide-hairline text-sm">
                 <li v-for="r in c[col.key]" :key="r.code" class="flex items-center gap-2 py-2">
-                  <span class="font-mono">{{ r.code }}</span>
-                  <span class="min-w-0 truncate">{{ r.name }}</span>
+                  <a
+                    :href="buildStockViewUrl(r.code)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex min-w-0 items-center gap-2 text-(--nd-accent) underline-offset-2 hover:underline"
+                    :title="`在 stock_view 看 ${r.code} ${r.name ?? ''} 的圖表`"
+                    ><span class="font-mono">{{ r.code }}</span><span class="min-w-0 truncate">{{ r.name }}</span></a
+                  >
                   <button
                     v-if="index.get(r.code)"
                     type="button"
@@ -55,6 +61,7 @@ import Tag from 'primevue/tag';
 import FlagList from './FlagList.vue';
 import { changeTone, fmtInt, fmtPct, fmtRate } from '../lib/format.js';
 import { branchDayCards, netLabel, signalIndex } from '../lib/branches.js';
+import { buildStockViewUrl } from '../../config.js';
 
 const props = defineProps({ rows: Array, stats: Array, signals: Array, empty: Boolean });
 defineEmits(['jump']);

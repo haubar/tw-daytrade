@@ -124,10 +124,13 @@ export function buildReport(days, { configVersion, cfg, now = new Date() }) {
       strategy: groupBy('strategy', all),
       marketState: groupBy('marketState', traded),
       riskLevel: groupBy('riskLevel', traded),
+      position: groupBy('position', traded),
       label: groupBy('label', all),
       control: [
         ...segments(control).filter(([, l]) => l.length).map(([seg, l]) => summarize('CONTROL', seg, l, cfg.minSampleForConclusion)),
         ...segments(all.filter((o) => o.strategy === 'S1')).filter(([, l]) => l.length).map(([seg, l]) => summarize('S1', seg, l, cfg.minSampleForConclusion)),
+        // 只算系統建議要做的（部位 ≠ 不做）
+        ...segments(all.filter((o) => o.strategy === 'S1' && o.position !== 'none')).filter(([, l]) => l.length).map(([seg, l]) => summarize('S1_ACTIONABLE', seg, l, cfg.minSampleForConclusion)),
       ],
     },
     recent: traded.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50),

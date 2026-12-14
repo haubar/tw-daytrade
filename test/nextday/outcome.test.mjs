@@ -97,6 +97,8 @@ test('buildReport：分組、即時與歷史分開、對照組', () => {
   assert.deepEqual(s1.map((r) => [r.segment, r.entered]), [['all', 2], ['live', 1], ['historical', 1]]);
   const ctrl = rep.groups.control.find((r) => r.key === 'CONTROL' && r.segment === 'all');
   assert.equal(ctrl.stopped, 2);
+  assert.equal(rep.groups.control.find((r) => r.key === 'S1_ACTIONABLE' && r.segment === 'all').entered, 2);
+  assert.deepEqual(rep.groups.position.filter((r) => r.segment === 'all').map((r) => r.key), ['full']);
   assert.equal(rep.days, 2);
   assert.equal(rep.recent.length, 2);
 });

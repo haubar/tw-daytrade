@@ -77,7 +77,7 @@ Blobs key：`day/{date}/signals.json`
     "stopLoss": "跌破當日低點或虧 3%，先到者",
     "exit": "當天收盤前"
   },
-  "flags": ["資料不足", "樣本不足", "補算", "注意股", "暫停先賣後買"],
+  "flags": ["資料不足", "樣本不足", "補算", "注意股", "暫停先賣後買", "試行門檻"],
   "trendTags": [],
   "fubonUrl": "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_1802.djhtm",
   "backfilled": false
@@ -164,6 +164,7 @@ Blobs key：`day/{date}/signals.json`
     "strategy":    [GroupRow],
     "marketState": [GroupRow],
     "riskLevel":   [GroupRow],
+    "position":    [GroupRow],
     "label":       [GroupRow],
     "control":     [GroupRow]
   },
@@ -179,6 +180,9 @@ Blobs key：`day/{date}/signals.json`
 ```
 
 - 統計只算 `entered=true` 的結果。`winRate`、`avgNetPct`（期望值）以 % 表示。
+- `position`：S1／S2 依部位建議（full／half／none）分組。
+- `control` 有三種 key：`CONTROL`（對照組）、`S1`（全部 S1）、`S1_ACTIONABLE`（只算部位 ≠ none，也就是系統建議要做的 S1）。2026-12-14 決定：比較成效時以 `S1_ACTIONABLE` 對 `CONTROL` 為主。
+- Signal `flags` 的「試行門檻」：S2 的壓力在 `labels.s2PressureMin`～`pressureHigh` 之間（目前 60–69）。
 - `sample`：進場數 < 100 時為「不足」（PLAN §4：單一策略至少 100 筆），否則為 null。
 
 ### BranchStat

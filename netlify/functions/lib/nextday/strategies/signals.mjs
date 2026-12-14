@@ -50,7 +50,8 @@ export function labelOf(pressure, support, cfg) {
   if (pressure === null || support === null) return '無優勢';
   const p = pressure >= cfg.pressureHigh;
   const s = support >= cfg.supportHigh;
-  if (p && !s) return '倒貨風險高';
+  // 放空門檻可低於 pressureHigh（試行）；S1／多空拉鋸的分界仍用 pressureHigh
+  if (!s && pressure >= (cfg.s2PressureMin ?? cfg.pressureHigh)) return '倒貨風險高';
   if (p && s) return '多空拉鋸';
   if (!p && s) return '偏多觀察';
   return '無優勢';
@@ -91,6 +92,7 @@ export function buildSignal(input, config) {
     } else if (stock.suspendShortFirst === null) {
       flags.add('先賣後買資格未知');
     }
+    if (strategy === 'S2' && pressure.score < config.labels.pressureHigh) flags.add('試行門檻');
   }
 
   const position = strategy === 'NONE' ? 'none' : positionOf({ side, marketState: market.state, riskLevel: risk.level });

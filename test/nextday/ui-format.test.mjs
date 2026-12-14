@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MISSING, changeTone, flagHint, flagTone, fmtTaipeiClock, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
+  MISSING, POSITION_TAG, STRATEGY_ICON, changeTone, flagHint, scoreTone, flagTone, fmtTaipeiClock, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
   fmtTaipeiTime, marketStateLabel, positionLabel, riskLabel, topRiskFactors,
 } from '../../src/nextday/lib/format.js';
 
@@ -94,4 +94,34 @@ test('「更新」旗標與 20:45 時間', () => {
   assert.equal(fmtTaipeiClock('2026-12-11T12:45:00.000Z'), '20:45');
   assert.equal(fmtTaipeiClock('2026-12-11T14:45:00Z'), '22:45');
   assert.equal(fmtTaipeiClock(null), '—');
+});
+
+test('分數塊上色：門檻來自設定檔，不寫死', () => {
+  const labels = { supportHigh: 50, s2PressureMin: 60, pressureHigh: 70 };
+  assert.equal(scoreTone('support', 50, { labels }), 'good');
+  assert.equal(scoreTone('support', 49.9, { labels }), 'warn');
+  assert.equal(scoreTone('pressure', 59.9, { labels }), 'good');
+  assert.equal(scoreTone('pressure', 60, { labels }), 'warn');
+  assert.equal(scoreTone('pressure', 70, { labels }), 'danger');
+  // 換門檻就跟著變
+  assert.equal(scoreTone('support', 55, { labels: { supportHigh: 60 } }), 'warn');
+  assert.equal(scoreTone('pressure', 65, { labels: { pressureHigh: 65 } }), 'danger');
+  // 風險直接看訊號的 riskLevel
+  assert.equal(scoreTone('risk', 10, { riskLevel: 'low' }), 'good');
+  assert.equal(scoreTone('risk', 50, { riskLevel: 'medium' }), 'warn');
+  assert.equal(scoreTone('risk', 80, { riskLevel: 'high' }), 'danger');
+  // 沒有設定檔或缺值時不上色
+  assert.equal(scoreTone('support', 80, {}), null);
+  assert.equal(scoreTone('pressure', null, { labels }), null);
+  assert.equal(scoreTone('risk', 10, {}), null);
+});
+
+test('部位與策略圖示：全倉不用綠色', () => {
+  assert.deepEqual(POSITION_TAG.full, { severity: 'info', icon: 'pi pi-check' });
+  assert.equal(POSITION_TAG.half.severity, 'warn');
+  assert.deepEqual(POSITION_TAG.none, { severity: 'secondary', icon: 'pi pi-ban' });
+  assert.ok(!Object.values(POSITION_TAG).some((t) => t.severity === 'success'));
+  assert.equal(STRATEGY_ICON.S1, 'pi pi-arrow-up');
+  assert.equal(STRATEGY_ICON.S2, 'pi pi-arrow-down');
+  assert.equal(STRATEGY_ICON.NONE, undefined);
 });

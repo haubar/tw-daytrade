@@ -55,7 +55,13 @@
             option-value="value"
             :allow-empty="false"
             aria-label="策略分頁"
-          />
+          >
+            <template #option="{ option }">
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm sm:text-base">
+                <i v-if="option.icon" :class="option.icon" class="text-xs sm:text-sm" aria-hidden="true" />{{ option.label }}
+              </span>
+            </template>
+          </SelectButton>
           <label class="ml-auto flex items-center gap-2 text-sm text-mute">
             <Checkbox v-model="grouped" binary input-id="nd-grouped" /> 依類股分組
           </label>
@@ -102,7 +108,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, provide, reactive, ref, watch } from 'vue';
 import MarketPanel from './components/MarketPanel.vue';
 import SignalList from './components/SignalList.vue';
 import ParamsPanel from './components/ParamsPanel.vue';
@@ -119,7 +125,7 @@ import Tab from 'primevue/tab';
 import TabList from 'primevue/tablist';
 import Tabs from 'primevue/tabs';
 import Tag from 'primevue/tag';
-import { fmtTaipeiTime } from './lib/format.js';
+import { STRATEGY_ICON, fmtTaipeiTime } from './lib/format.js';
 import {
   loadBranchDay, loadBranchStats, loadConfig, loadIndex, loadOutcomes, loadReport, loadSignals, sampleBranchDay, sampleOutcomes,
 } from './lib/api.js';
@@ -160,7 +166,11 @@ const dates = computed(() => availableDates(index.value));
 const replayAggregate = computed(() => (configSample.value ? 'mean' : config.value?.pressure?.replay?.aggregate ?? 'mean'));
 const byTab = computed(() => splitByTab(day.value?.signals));
 const dateOptions = computed(() => dates.value.map((d) => ({ value: d, label: dateOptionLabel(d, index.value?.dates?.[d]) })));
-const tabOptions = computed(() => TABS.map((t) => ({ value: t.id, label: `${t.label} (${byTab.value[t.id].length})` })));
+const tabOptions = computed(() =>
+  TABS.map((t) => ({ value: t.id, label: `${t.label} (${byTab.value[t.id].length})`, icon: STRATEGY_ICON[t.id] })),
+);
+// 卡片的分數上色要用設定檔門檻
+provide('ndConfig', config);
 const outcomeByCode = computed(() => outcomeMap(outcomes.value));
 const viewSample = computed(() => {
   if (view.value === 'REPORT') return report.sample;

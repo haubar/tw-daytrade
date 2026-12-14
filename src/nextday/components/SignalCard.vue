@@ -32,24 +32,49 @@
       <!-- 第 2 行：結論 -->
       <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <Tag
-          :severity="POSITION_SEVERITY[signal.position] ?? 'secondary'"
-          :value="`→ ${positionLabel(signal.position)}`"
-          class="px-3 py-1 text-lg font-bold sm:text-xl"
+          :severity="positionTag.severity"
+          :icon="positionTag.icon"
+          :value="positionLabel(signal.position)"
+          class="gap-2 px-3 py-1 text-lg font-bold sm:text-xl"
         />
-        <span class="text-base sm:text-lg">{{ signal.label }}</span>
+        <span class="inline-flex items-center gap-1.5 text-base sm:text-lg">
+          <i
+            v-if="STRATEGY_ICON[signal.strategy]"
+            :class="[STRATEGY_ICON[signal.strategy], signal.strategy === 'S2' ? 'text-ebb' : 'text-surge']"
+            aria-hidden="true"
+          />{{ signal.label }}
+        </span>
       </div>
 
       <!-- 第 3 行：三個分數塊，窄螢幕也維持一排 -->
       <div class="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-        <ScoreBlock label="承接力" :value="fmtScore(signal.support)" />
-        <ScoreBlock label="倒貨壓力" :value="fmtScore(signal.pressure)" />
-        <ScoreBlock label="當沖風險" :value="fmtScore(signal.risk)" :tag="riskLabel(signal.riskLevel)" :tone="riskTone" />
+        <ScoreBlock label="承接力" icon="pi pi-shield" :value="fmtScore(signal.support)" :tone="tones.support" />
+        <ScoreBlock label="倒貨壓力" icon="pi pi-arrow-down-right" :value="fmtScore(signal.pressure)" :tone="tones.pressure" />
+        <ScoreBlock
+          label="當沖風險"
+          icon="pi pi-exclamation-triangle"
+          :value="fmtScore(signal.risk)"
+          :tag="riskLabel(signal.riskLevel)"
+          :tone="tones.risk"
+        />
       </div>
 
+      <!-- 分點：哪些觀察分點買（放空訊號也列賣）了這檔 -->
+      <p v-if="branchLine.items.length" class="mt-3 text-sm">
+        <i class="pi pi-building mr-1 text-mute" aria-hidden="true" /><span class="text-mute">分點：</span>
+        <template v-for="(b, i) in branchLine.items" :key="b.name">
+          <span v-if="i" class="text-mute">{{ ' · ' }}</span>
+          <span class="whitespace-nowrap"><span class="text-(--nd-accent)">{{ b.name }}</span>{{ ' ' }}<span :class="b.verb === '買' ? 'text-surge' : 'text-ebb'">{{ b.verb }}{{ ' ' }}<span class="font-mono">{{ b.amount }}</span></span></span>
+        </template>
+        <span v-if="branchLine.more" class="text-mute">{{ ` 等 ${branchLine.more} 家` }}</span>
+      </p>
+
       <!-- 第 4 行：量、主要風險、標記 -->
-      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-mute sm:text-sm">
-        <span class="font-mono">量 {{ fmtInt(signal.volumeLots) }} 張</span>
-        <span v-if="topRisks.length">主要風險：{{ topRisks.join('、') }}</span>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-mute sm:text-sm" :class="branchLine.items.length ? 'mt-1.5' : 'mt-3'">
+        <span class="font-mono"><i class="pi pi-chart-bar mr-1" aria-hidden="true" />量 {{ fmtInt(signal.volumeLots) }} 張</span>
+        <span v-if="topRisks.length" class="text-gold">
+          <i class="pi pi-exclamation-circle mr-1" aria-hidden="true" />主要風險：{{ topRisks.join('、') }}
+        </span>
         <FlagList :flags="shownFlags" />
         <!-- 有 updatedAt 時，「更新」旗標改成帶時間的「更新 20:45」 -->
         <Tag v-if="signal.updatedAt" v-tooltip.top="flagHint('更新')" severity="info" :value="`更新 ${fmtTaipeiClock(signal.updatedAt)}`" class="text-xs" />
@@ -68,7 +93,7 @@
         :href="signal.fubonUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-sm text-(--p-primary-color) underline"
+        class="text-sm text-(--nd-accent) underline"
         >富邦個股頁 ↗</a
       >
     </div>
@@ -83,7 +108,7 @@
         <dl v-if="signal.entry" class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
           <dt class="text-mute">方向</dt>
           <dd>{{ signal.entry.side === 'short' ? '放空（先賣後買）' : '做多' }}</dd>
-          <dt class="text-mute">開盤漲幅</dt>
+          <dt class="text-mute"><i class="pi pi-sliders-h mr-1.5" aria-hidden="true" />開盤漲幅</dt>
           <dd class="font-mono">{{ fmtRange(signal.entry.openRangePct) }}</dd>
           <template v-if="signal.entry.skipIfOpenAbovePct != null">
             <dt class="text-mute">不做</dt>
@@ -93,11 +118,11 @@
             <dt class="text-mute">T+1 漲停價</dt>
             <dd class="font-mono">{{ fmtPrice(signal.entry.limitUpPrice) }}</dd>
           </template>
-          <dt class="text-mute">觸發</dt>
+          <dt class="text-mute"><i class="pi pi-play mr-1.5" aria-hidden="true" />觸發</dt>
           <dd>{{ signal.entry.trigger }}</dd>
-          <dt class="text-mute">停損</dt>
+          <dt class="text-mute"><i class="pi pi-stop-circle mr-1.5 text-surge" aria-hidden="true" />停損</dt>
           <dd>{{ signal.entry.stopLoss }}</dd>
-          <dt class="text-mute">出場</dt>
+          <dt class="text-mute"><i class="pi pi-sign-out mr-1.5" aria-hidden="true" />出場</dt>
           <dd>{{ signal.entry.exit }}</dd>
         </dl>
         <p v-else class="text-sm text-mute">沒有進場規則（{{ signal.label }}）。</p>
@@ -115,7 +140,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import Card from 'primevue/card';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
@@ -127,10 +152,10 @@ import OutcomeDetail from './OutcomeDetail.vue';
 import ScoreBlock from './ScoreBlock.vue';
 import TrendTags from './TrendTags.vue';
 import {
-  changeTone, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors,
+  POSITION_TAG, STRATEGY_ICON, changeTone, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors, scoreTone,
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
-import { cardId } from '../lib/branches.js';
+import { branchSummary, cardId } from '../lib/branches.js';
 
 const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String });
 const open = ref(false);
@@ -139,9 +164,18 @@ const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
 const toneClass = (v) => TONE[changeTone(v)];
 
 const high = computed(() => isHighRisk(props.signal));
-const riskTone = computed(() => ({ high: 'danger', medium: 'warn' })[props.signal.riskLevel] ?? null);
-// 部位：全倉（success）、半倉（warn）、不做（secondary）
-const POSITION_SEVERITY = { full: 'success', half: 'warn', none: 'secondary' };
+// 分數塊上色：門檻來自設定檔（App 用 provide 傳下來）
+const config = inject('ndConfig', ref(null));
+const tones = computed(() => {
+  const opts = { labels: config.value?.labels, riskLevel: props.signal.riskLevel };
+  return {
+    support: scoreTone('support', props.signal.support, opts),
+    pressure: scoreTone('pressure', props.signal.pressure, opts),
+    risk: scoreTone('risk', props.signal.risk, opts),
+  };
+});
+const positionTag = computed(() => POSITION_TAG[props.signal.position] ?? POSITION_TAG.none);
 const shownFlags = computed(() => (props.signal.updatedAt ? (props.signal.flags ?? []).filter((f) => f !== '更新') : props.signal.flags));
+const branchLine = computed(() => branchSummary(props.signal));
 const topRisks = computed(() => topRiskFactors(props.signal.factors?.risk));
 </script>

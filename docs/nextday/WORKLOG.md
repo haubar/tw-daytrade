@@ -166,3 +166,21 @@
   - 原本的回吐率統計移到頁面下方。
   - 新增 lib/branches.js、mock/branches.js、loadBranchDay、test/nextday/ui-branches.test.mjs。
   - 驗證：用正式資料（12/08）截 390／1280px、深淺色；點 2395 的 Tag 會跳到卡片，卡片頂端位置 16px、取得焦點。npm test 126 通過、build 通過（nextday.js gzip 113.96 kB）。｜（本次）
+- 03:50｜f6｜卡片加分點一行（在量／主要風險上面）：
+  - 格式是「分點：摩根大通 買 1.07 億 · 凱基-台北 買 5,624 萬 · 美林 買 2,176 萬 等 N 家」，資料來自 signal.branches。依淨買金額排，只有張數的排後面並寫張數，最多 3 家。
+  - 只有放空（S2）訊號列出賣超的分點，寫「賣」。買紅、賣綠。
+  - 每個分點不跨行斷開。
+  - 驗證：補 branchSummary 測試；用正式資料 12/08 截 390／1280px 深淺色。npm test 127 通過、build 通過。｜（本次）
+- 04:30｜f6｜清單加顏色與圖示（克拉克反映字都是白色、不好讀）：
+  - 依賴：克拉克先同意安裝 primeicons 8.0.2，但裝好後發現 8.x 改成 PrimeTek 的 PrimeUI 授權（小型組織才免費、需要 license key），已向克拉克回報，改用 7.0.0（MIT，2024-03-29，無依賴，--save-exact）。只在 nextday 入口 import primeicons.css。
+  - 大小：nextday.css 從 gzip 6.36 kB 變成 9.34 kB（+2.98），nextday.js 從 114.33 kB 變成 115.19 kB（+0.86）；字型新瀏覽器只下載 woff2（35 kB），其他格式只是一起輸出。
+  - 圖示與顏色：
+    - 策略：分頁和卡片標籤加 ↑（S1）、↓（S2）。
+    - 部位：全倉 info＋勾、半倉 warn＋實心圓、不做 secondary＋禁止；全倉不再用綠色。
+    - 分數塊：小標加盾牌、↘、三角形圖示；數字依設定檔門檻（labels.supportHigh、s2PressureMin、pressureHigh，風險看 riskLevel）上色，好藍、中黃、差紅。
+    - 主要風險用警示色加驚嘆號；分點那一行加建築圖示，分點名用強調藍，買紅賣綠；量加長條圖示。
+    - 隔天結果：賺 ✓、停損和賠 ✕、沒進場 －。
+    - 進場條件：開盤區間、觸發、停損（紅）、出場各有圖示。
+    - 大盤：偏多 ↗ 淡紅、中性 ↔ 灰、偏空 ↘ 淡綠。
+  - 對比：淺色模式的 primary.500 在白底只有約 3.7:1，小字改用 --nd-accent（淺色 primary.700、深色 primary.400）。手機上策略分頁改成不換行。
+  - 驗證：用正式資料截 390／1280px 深淺色，無 JS 錯誤；npm test 129 通過、build 通過。｜（本次）

@@ -45,7 +45,9 @@ test('標籤', () => {
   assert.equal(marketStateLabel('bearish'), '偏空');
   assert.equal(marketStateLabel('x'), '未知');
   assert.equal(riskLabel('high'), '高');
-  assert.equal(positionLabel('half'), '部位減半');
+  assert.equal(positionLabel('full'), '全倉');
+  assert.equal(positionLabel('half'), '半倉');
+  assert.equal(positionLabel('none'), '不做');
   assert.equal(flagTone('樣本不足'), 'data');
   assert.equal(flagTone('注意股'), 'risk');
 });

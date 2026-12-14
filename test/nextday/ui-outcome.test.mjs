@@ -92,7 +92,23 @@ test('白話結論句', () => {
   );
   assert.equal(describeRow({ key: 'NONE', count: 37, entered: 0 }, 'strategy'), '不操作（多空拉鋸／無優勢）：共 37 檔，隔天都沒有符合條件進場。');
   assert.equal(describeRow({ key: 'S2', count: 0 }, 'strategy'), 'S2 放空：這段期間沒有資料。');
-  assert.match(describeRow({ key: 'low', count: 5, entered: 2, wins: 2, winRate: 100, avgNetPct: 0.62, maxLossPct: 0.1 }, 'riskLevel'), /平均每次賺 0.62%.*\+620 元。$/);
+  assert.match(describeRow({ key: 'low', count: 5, entered: 2, wins: 2, winRate: 100, avgNetPct: 0.62, maxLossPct: 0.1 }, 'riskLevel'), /平均每次賺 0.62%.*\+620 元；最慘一次也賺 0\.10%。$/);
+});
+
+test('白話摘要用賺／賠／打平寫，不會把虧損讀成賺錢', () => {
+  const base = { key: 'S1', count: 10, entered: 4, wins: 1, winRate: 25 };
+  // 負數
+  const neg = describeRow({ ...base, avgNetPct: -0.22, maxLossPct: -3.44 }, 'strategy');
+  assert.match(neg, /平均每次賠 0\.22%（已扣手續費和稅），以 10 萬元換算約 −220 元；最慘一次賠 3\.44%。$/);
+  assert.doesNotMatch(neg, /每次賺|也賺/);
+  // 正數
+  const pos = describeRow({ ...base, avgNetPct: 0.31, maxLossPct: 0.05 }, 'strategy');
+  assert.match(pos, /平均每次賺 0\.31%（已扣手續費和稅），以 10 萬元換算約 \+310 元；最慘一次也賺 0\.05%。$/);
+  assert.doesNotMatch(pos, /每次賠|一次賠/);
+  // 0
+  const zero = describeRow({ ...base, avgNetPct: 0, maxLossPct: 0 }, 'strategy');
+  assert.match(zero, /平均每次打平（已扣手續費和稅），以 10 萬元換算約 0 元；最慘一次打平。$/);
+  assert.doesNotMatch(zero, /[賺賠] 0/);
 });
 
 test('分點一句說明', () => {

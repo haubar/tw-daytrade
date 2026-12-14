@@ -139,7 +139,12 @@ export function describeRow(row, groupId) {
     const amt = row.avgNetPct === 0 ? '' : ` ${abs2(row.avgNetPct)}%`;
     parts.push(`平均每次${verb}${amt}（已扣手續費和稅），以 10 萬元換算約 ${fmtYuan(perCapital(row.avgNetPct))}`);
   }
-  if (isNum(row.maxLossPct) && row.maxLossPct < 0) parts.push(`最慘一次賠 ${abs2(row.maxLossPct)}%`);
+  // 「最慘一次」也用賺／賠／打平寫，不用正負號，避免把虧損讀成賺錢
+  if (isNum(row.maxLossPct)) {
+    if (row.maxLossPct < 0) parts.push(`最慘一次賠 ${abs2(row.maxLossPct)}%`);
+    else if (row.maxLossPct > 0) parts.push(`最慘一次也賺 ${abs2(row.maxLossPct)}%`);
+    else parts.push('最慘一次打平');
+  }
   return `${parts.join('；')}。`;
 }
 

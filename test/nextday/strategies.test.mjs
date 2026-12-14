@@ -152,6 +152,10 @@ test('標籤與部位', () => {
   assert.equal(labelOf(80, 60, L), '多空拉鋸');
   assert.equal(labelOf(40, 60, L), '偏多觀察');
   assert.equal(labelOf(40, 30, L), '無優勢');
+  // 放空試行門檻 60：60–69 且承接低 → 倒貨風險高；承接高仍是偏多觀察（S1 不受影響）
+  assert.equal(labelOf(62, 30, L), '倒貨風險高');
+  assert.equal(labelOf(62, 60, L), '偏多觀察');
+  assert.equal(labelOf(59, 30, L), '無優勢');
   assert.equal(positionOf({ side: 'long', marketState: 'bullish', riskLevel: 'low' }), 'full');
   assert.equal(positionOf({ side: 'long', marketState: 'neutral', riskLevel: 'low' }), 'half');
   assert.equal(positionOf({ side: 'long', marketState: 'bearish', riskLevel: 'low' }), 'none');

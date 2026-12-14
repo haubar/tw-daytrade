@@ -185,3 +185,4 @@
   - 對比：淺色模式的 primary.500 在白底只有約 3.7:1，小字改用 --nd-accent（淺色 primary.700、深色 primary.400）。手機上策略分頁改成不換行。
   - 驗證：用正式資料截 390／1280px 深淺色，無 JS 錯誤；npm test 129 通過、build 通過。｜（本次）
 - 08:10｜ac｜merge f6 b29853a（卡片分點行）＋a3562a9（primeicons 7.0.0 MIT、圖示與語意色）→ push main eebdadc，部署 ready｜test 129、build 通過；nextday js gzip 115 kB、css 9 kB；首頁不變｜eebdadc
+- 08:20｜ac｜千金股排除後重建 11/03–12/11：S1_ACTIONABLE 52 筆 +0.37%（勝率 42.3%）、CONTROL 291 筆 −0.56%；USER_GUIDE 目前狀況、PROGRESS 更新｜樣本不足｜（本次）

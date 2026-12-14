@@ -1,7 +1,7 @@
 // 觀察分點頁：每日大買／大賣、標出在清單裡的個股。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { branchDayCards, branchSummary, cardId, compareNet, netLabel, netSign, signalIndex } from '../../src/nextday/lib/branches.js';
+import { branchDayCards, branchSummary, isCommonStock, cardId, compareNet, netLabel, netSign, signalIndex } from '../../src/nextday/lib/branches.js';
 import { loadBranchDay } from '../../src/nextday/lib/api.js';
 import { mockBranchDay } from '../../src/nextday/mock/branches.js';
 import { MOCK_DAYS } from '../../src/nextday/mock/index.js';
@@ -27,23 +27,30 @@ test('排序：有金額的依金額絕對值在前，只有張數的依張數�
 
 test('每個分點各取大買、大賣前 N 名，順序照 branchstats', () => {
   const rows = [
-    ...Array.from({ length: 12 }, (_, i) => r('B', `b${i}`, null, (i + 1) * 100)),
-    r('B', 's1', null, -300), r('B', 's2', -50, null), r('B', 'z', null, 0),
-    r('A', 'x', 10, null),
+    ...Array.from({ length: 12 }, (_, i) => r('B', String(1100 + i), null, (i + 1) * 100)),
+    r('B', '2301', null, -300), r('B', '2302', -50, null), r('B', '2303', null, 0),
+    r('A', '3301', 10, null),
   ];
   const stats = [{ branchId: 'A', name: '甲', rate: 0.5, samples: 9, flags: [] }, { branchId: 'B', name: '乙', rate: 0.3, samples: 4, flags: ['樣本不足'] }];
   const cards = branchDayCards(rows, stats, 10);
   assert.deepEqual(cards.map((c) => c.name), ['甲', '乙']);
   const b = cards[1];
   assert.equal(b.buys.length, 10);
-  assert.equal(b.buys[0].code, 'b11');
-  assert.deepEqual(b.sells.map((x) => x.code), ['s1', 's2']);
-  assert.ok(![...b.buys, ...b.sells].some((x) => x.code === 'z'), '淨額 0 不列');
+  assert.equal(b.buys[0].code, '1111');
+  assert.deepEqual(b.sells.map((x) => x.code), ['2301', '2302']);
+  assert.ok(![...b.buys, ...b.sells].some((x) => x.code === '2303'), '淨額 0 不列');
   assert.equal(b.rate, 0.3);
   assert.deepEqual(b.flags, ['樣本不足']);
   // stats 沒列到的分點排在後面，名稱用 rows 的
-  assert.deepEqual(branchDayCards([r('C', 'q', 1, null)], stats).map((c) => [c.name, c.rate]), [['分點C', null]]);
+  assert.deepEqual(branchDayCards([r('C', '4401', 1, null)], stats).map((c) => [c.name, c.rate]), [['分點C', null]]);
   assert.deepEqual(branchDayCards(null, stats), []);
+});
+
+test('只留普通股：ETF、主動式 ETF、權證、存託憑證都不列', () => {
+  for (const c of ['2330', '6488', '9904']) assert.equal(isCommonStock(c), true, c);
+  for (const c of ['0050', '00981A', '00878', '030001', '9105', '', null]) assert.equal(isCommonStock(c), false, String(c));
+  const rows = [r('A', '00981A', null, 900000), r('A', '0050', null, 800000), r('A', '2330', null, 100), r('A', '9105', 50, null)];
+  assert.deepEqual(branchDayCards(rows, [])[0].buys.map((x) => x.code), ['2330']);
 });
 
 test('清單索引：代號 → 分頁與 Tag 文字；卡片 id', () => {

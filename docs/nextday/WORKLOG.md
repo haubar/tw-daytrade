@@ -186,3 +186,5 @@
   - 驗證：用正式資料截 390／1280px 深淺色，無 JS 錯誤；npm test 129 通過、build 通過。｜（本次）
 - 08:10｜ac｜merge f6 b29853a（卡片分點行）＋a3562a9（primeicons 7.0.0 MIT、圖示與語意色）→ push main eebdadc，部署 ready｜test 129、build 通過；nextday js gzip 115 kB、css 9 kB；首頁不變｜eebdadc
 - 08:20｜ac｜千金股排除後重建 11/03–12/11：S1_ACTIONABLE 52 筆 +0.37%（勝率 42.3%）、CONTROL 291 筆 −0.56%；USER_GUIDE 目前狀況、PROGRESS 更新｜樣本不足｜（本次）
+- 00:20｜ac｜建立雲端自動檢查（trig_01EqWaEvJNPtCX7sPhWCH8ko）：週一至週五台北 21:05 讀正式站 API 檢查收集／清單（18:45、20:45）／前一日結果／報表，回報 ✅ 或 ⚠；結果在 claude.ai/code/routines｜首次執行 12/15 21:05｜（本次）
+- 00:30｜ac｜克拉克發現觀察分點頁出現 00981A 等 ETF：branchDayCards 加 isCommonStock 只留普通股（排除 ETF、權證、91xx 存託憑證）；USER_GUIDE、PLAN 同步｜test 130 通過｜（本次）

@@ -1,6 +1,6 @@
 {
   "_note": "隔日沖模組參數。所有門檻與權重都是起始假設、尚未回測（PLAN §0-7）。改動時 version 要加一。",
-  "version": "2026-12-15.2",
+  "version": "2026-12-16.1",
   "collect": {
     "timeoutMs": 15000,
     "timeoutByGroup": {
@@ -28,7 +28,8 @@
     "branchNetAmtK": 30000,
     "branchNetLots": 500,
     "minVolumeLots": 3000,
-    "minChangePct": 6
+    "minChangePct": 6,
+    "maxClose": 1000
   },
   "pressure": {
     "branchNetRatio": {

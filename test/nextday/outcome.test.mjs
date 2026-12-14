@@ -67,6 +67,7 @@ test('對照組：量價與資格符合、沒有觀察分點大買', () => {
     { ...base, code: 'C', dayTradeEligible: false },
     { ...base, code: 'D', disposal: [{ from: '2026-12-11', to: '2026-12-17' }] },
     { ...base, code: 'E', changePct: 4 },
+    { ...base, code: 'F', close: 1200 }, // 千金股
   ];
   const branches = [{ code: 'B', side: 'buy', netLots: 800, netAmtK: null }];
   assert.deepEqual(selectControl({ stocks, branches, tradeDate: '2026-12-11' }, config.pool).map((s) => s.code), ['A']);

@@ -131,19 +131,21 @@ test('當沖風險：方向專屬因子、等級', () => {
   assert.ok(['low', 'medium', 'high'].includes(long.level));
 });
 
-test('候選池：T+1 處置、不在當沖名單要排除', () => {
+test('候選池：T+1 處置、不在當沖名單、千金股要排除', () => {
   const stocks = [
     baseStock,
     { ...baseStock, code: '2222', disposal: [{ from: '2026-12-11', to: '2026-12-17' }] },
     { ...baseStock, code: '3333', dayTradeEligible: false },
     { ...baseStock, code: '4444', changePct: 3 },
     { ...baseStock, code: '5555', dayTradeEligible: null },
+    { ...baseStock, code: '6666', close: 1000 },
   ];
-  const branches = ['1111', '2222', '3333', '4444', '5555', '0050'].map((code) => ({ branchId: 'A', code, side: 'buy', netLots: 600, netAmtK: null }));
+  const branches = ['1111', '2222', '3333', '4444', '5555', '6666', '0050'].map((code) => ({ branchId: 'A', code, side: 'buy', netLots: 600, netAmtK: null }));
   const { pool, excluded } = selectPool({ stocks, branches, tradeDate: '2026-12-11' }, config.pool);
   assert.deepEqual(pool.map((p) => p.stock.code).sort(), ['1111', '5555']);
   assert.deepEqual(pool.find((p) => p.stock.code === '5555').flags, ['當沖資格未知']);
-  assert.deepEqual(excluded.map((e) => e.code).sort(), ['2222', '3333']);
+  assert.deepEqual(excluded.map((e) => e.code).sort(), ['2222', '3333', '6666']);
+  assert.match(excluded.find((e) => e.code === '6666').reason, /千金股/);
 });
 
 test('標籤與部位', () => {

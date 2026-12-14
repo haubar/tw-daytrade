@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-md border border-hairline bg-panel p-3 sm:p-4" aria-label="大盤">
+  <section class="rounded-lg border border-hairline bg-panel p-4 sm:p-5" aria-label="大盤">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <span class="rounded-sm px-2 py-0.5 text-sm font-bold" :class="stateClass">
         {{ marketStateLabel(market?.state) }}
@@ -21,13 +21,14 @@
       <span>漲停 {{ fmtInt(market?.limitUp) }} ／ 跌停 {{ fmtInt(market?.limitDown) }}</span>
     </div>
 
-    <div v-if="sectors?.length" class="mt-3">
-      <h2 class="text-xs text-mute">類股強弱（產業平均漲跌，有候選股的類股標亮）</h2>
-      <ul class="mt-1 flex gap-2 overflow-x-auto pb-1">
+    <div v-if="sectors?.length" class="mt-4">
+      <h2 class="text-xs text-mute">類股強弱（產業平均漲跌）· {{ showAllSectors ? '全部類股' : '只列有候選股的類股' }}</h2>
+      <p v-if="!shownSectors.length" class="mt-1.5 text-sm text-mute">今天沒有候選股所在的類股。</p>
+      <ul class="mt-1.5 flex flex-wrap gap-2">
         <li
-          v-for="s in sortedSectors"
+          v-for="s in shownSectors"
           :key="s.industry"
-          class="shrink-0 rounded-sm border px-2 py-1 text-sm"
+          class="rounded-md border px-2.5 py-1 text-sm"
           :class="s.count > 0 ? 'border-gold/60 bg-panel-raised' : 'border-hairline text-mute'"
           :title="s.stocks != null ? `該產業 ${s.stocks} 檔，候選 ${s.count} 檔` : `候選 ${s.count} 檔`"
         >
@@ -36,6 +37,15 @@
           <span v-if="s.count > 0" class="font-mono text-xs text-gold">候選 {{ s.count }}</span>
         </li>
       </ul>
+      <button
+        v-if="hiddenCount > 0 || showAllSectors"
+        type="button"
+        class="mt-2 text-sm text-gold underline"
+        :aria-expanded="showAllSectors"
+        @click="showAllSectors = !showAllSectors"
+      >
+        {{ showAllSectors ? '只看有候選股的類股' : `顯示全部類股（另有 ${hiddenCount} 個）` }}
+      </button>
     </div>
 
     <p v-if="dataQuality?.missingSources?.length" class="mt-2 text-xs text-gold">
@@ -49,7 +59,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import FlagList from './FlagList.vue';
 import { summarizeNotes } from '../lib/outcome.js';
 import { MARKET_STATE, changeTone, fmtInt, fmtPct, fmtPrice, marketStateLabel } from '../lib/format.js';
@@ -71,4 +81,8 @@ const notes = computed(() => summarizeNotes(props.dataQuality?.notes));
 const sortedSectors = computed(() =>
   [...(props.sectors ?? [])].sort((a, b) => (b.avgChangePct ?? -Infinity) - (a.avgChangePct ?? -Infinity)),
 );
+// 預設只列有候選股的類股，其他收在「顯示全部類股」
+const showAllSectors = ref(false);
+const shownSectors = computed(() => (showAllSectors.value ? sortedSectors.value : sortedSectors.value.filter((s) => s.count > 0)));
+const hiddenCount = computed(() => sortedSectors.value.length - sortedSectors.value.filter((s) => s.count > 0).length);
 </script>

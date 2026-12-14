@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-sm border border-hairline bg-panel-raised p-3 text-sm">
+  <section class="rounded-md border border-hairline bg-panel-raised p-3 text-sm leading-relaxed sm:p-4">
     <h4 class="flex flex-wrap items-center gap-2">
       隔天（{{ tradeDate }}）實際結果 <OutcomeBadge :outcome="outcome" />
     </h4>

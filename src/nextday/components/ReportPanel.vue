@@ -1,8 +1,8 @@
 <template>
-  <section class="space-y-4">
+  <section class="space-y-5">
     <p v-if="empty" class="rounded-md border border-hairline bg-panel p-4 text-mute">還沒有驗證結果。隔天收盤後（約 18:50）才會計算。</p>
     <template v-else-if="report">
-      <header class="rounded-md border border-hairline bg-panel p-3 sm:p-4">
+      <header class="rounded-lg border border-hairline bg-panel p-4 sm:p-5">
         <h2 class="font-display text-lg">驗證報表：這些訊號過去實際做的話，成績如何？</h2>
         <p class="mt-1 text-sm text-mute">
           期間 {{ report.from }} ~ {{ report.to }}（{{ report.days }} 個訊號日）· 每次成本 {{ report.costPct }}%（手續費＋證交稅）
@@ -23,7 +23,7 @@
           v-for="s in SEGMENTS"
           :key="s.id"
           type="button"
-          class="rounded-sm border px-2.5 py-1 text-sm disabled:opacity-40"
+          class="rounded-md border px-3 py-1.5 text-sm disabled:opacity-40"
           :class="segment === s.id ? 'border-gold bg-panel-raised' : 'border-hairline text-mute'"
           :disabled="!segIds.includes(s.id)"
           :title="segIds.includes(s.id) ? '' : '這個範圍還沒有資料'"
@@ -38,7 +38,7 @@
           :key="g.id"
           type="button"
           role="tab"
-          class="rounded-sm border px-2.5 py-1 text-sm"
+          class="rounded-md border px-3 py-1.5 text-sm"
           :class="groupId === g.id ? 'border-gold bg-panel-raised' : 'border-hairline text-mute'"
           :aria-selected="groupId === g.id"
           @click="groupId = g.id"
@@ -60,11 +60,11 @@
 
       <TrendReport v-if="groupId === 'trend'" :report="report" />
       <p v-else-if="!rows.length" class="text-sm text-mute">這個分組在「{{ segLabel }}」範圍內沒有資料。</p>
-      <ul v-else class="space-y-3">
+      <ul v-else class="space-y-4">
         <li
           v-for="r in rows"
           :key="r.key"
-          class="rounded-md border p-3"
+          class="rounded-lg border p-4 sm:p-5"
           :class="[
             isSampleShort(r) ? 'border-hairline' : 'border-gold/60',
             isSecondaryRow(groupId, r.key) ? 'bg-ink opacity-80' : 'bg-panel',
@@ -77,40 +77,40 @@
               樣本不足，不能下結論
             </span>
           </div>
-          <p class="mt-1 text-sm" :class="isSampleShort(r) ? 'text-mute' : ''">{{ describeRow(r, groupId) }}</p>
+          <p class="mt-2 text-sm" :class="isSampleShort(r) ? 'text-mute' : ''">{{ describeRow(r, groupId) }}</p>
           <dl
-            class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-6"
+            class="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 sm:gap-3 lg:grid-cols-6"
             :class="isSampleShort(r) ? 'opacity-70' : ''"
           >
-            <div>
+            <div class="rounded-md border border-hairline bg-ink/40 px-3 py-2">
               <dt class="text-xs text-mute">檔數</dt>
-              <dd class="font-mono">{{ fmtInt(r.count) }}</dd>
+              <dd class="font-mono text-base sm:text-lg">{{ fmtInt(r.count) }}</dd>
             </div>
-            <div>
+            <div class="rounded-md border border-hairline bg-ink/40 px-3 py-2">
               <dt class="text-xs text-mute">進場次數</dt>
-              <dd class="font-mono">
+              <dd class="font-mono text-base sm:text-lg">
                 {{ fmtInt(r.entered) }}<span v-if="r.stopped" class="text-xs text-mute">（停損 {{ r.stopped }}）</span>
               </dd>
             </div>
-            <div>
+            <div class="rounded-md border border-hairline bg-ink/40 px-3 py-2">
               <dt class="text-xs text-mute">賺錢比例</dt>
-              <dd class="font-mono">{{ fmtPct(r.winRate, { digits: 1, sign: false }) }}</dd>
+              <dd class="font-mono text-base sm:text-lg">{{ fmtPct(r.winRate, { digits: 1, sign: false }) }}</dd>
             </div>
-            <div>
+            <div class="rounded-md border border-hairline bg-ink/40 px-3 py-2">
               <dt class="text-xs text-mute">平均每次賺賠</dt>
-              <dd class="font-mono" :class="tone(r.avgNetPct)">
+              <dd class="font-mono text-base sm:text-lg" :class="tone(r.avgNetPct)">
                 {{ fmtPct(r.avgNetPct) }} <span class="block text-xs">{{ yuan(r.avgNetPct) }}</span>
               </dd>
             </div>
-            <div>
+            <div class="rounded-md border border-hairline bg-ink/40 px-3 py-2">
               <dt class="text-xs text-mute">最慘一次</dt>
-              <dd class="font-mono" :class="r.maxLossPct < 0 ? 'text-ebb' : 'text-mute'">
+              <dd class="font-mono text-base sm:text-lg" :class="r.maxLossPct < 0 ? 'text-ebb' : 'text-mute'">
                 {{ fmtPct(r.maxLossPct) }} <span class="block text-xs">{{ yuan(r.maxLossPct) }}</span>
               </dd>
             </div>
-            <div>
+            <div class="rounded-md border border-hairline bg-ink/40 px-3 py-2">
               <dt class="text-xs text-mute">全部加總</dt>
-              <dd class="font-mono" :class="tone(r.sumNetPct)">{{ r.entered ? fmtPct(r.sumNetPct) : '—' }}</dd>
+              <dd class="font-mono text-base sm:text-lg" :class="tone(r.sumNetPct)">{{ r.entered ? fmtPct(r.sumNetPct) : '—' }}</dd>
             </div>
           </dl>
         </li>

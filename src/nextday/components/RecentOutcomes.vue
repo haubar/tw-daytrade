@@ -1,9 +1,9 @@
 <template>
-  <section v-if="items?.length" class="rounded-md border border-hairline bg-panel p-3">
+  <section v-if="items?.length" class="rounded-lg border border-hairline bg-panel p-4 sm:p-5">
     <h3 class="font-bold">最近的結果</h3>
     <p class="text-xs text-mute">每一筆訊號隔天實際怎麼走。</p>
     <ul class="mt-2 divide-y divide-hairline text-sm">
-      <li v-for="o in shown" :key="`${o.date}-${o.code}-${o.strategy}`" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+      <li v-for="o in shown" :key="`${o.date}-${o.code}-${o.strategy}`" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
         <span class="font-mono text-xs text-mute">{{ o.date }}</span>
         <span class="font-mono">{{ o.code }}</span>
         <span>{{ o.name }}</span>

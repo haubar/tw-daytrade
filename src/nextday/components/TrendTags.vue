@@ -12,9 +12,9 @@
     <span class="text-xs text-mute">（趨勢{{ TREND_DISCLAIMER }}）</span>
   </span>
 
-  <section v-else-if="detail && tags.length" class="rounded-sm border border-dashed border-hairline p-3 text-sm">
-    <h4 class="text-mute">趨勢參考標籤 <span class="text-xs">— {{ TREND_DISCLAIMER }}，跟上面的進出場建議無關</span></h4>
-    <ul class="mt-2 space-y-2">
+  <section v-else-if="detail && tags.length" class="rounded-md border border-dashed border-hairline p-3 text-sm sm:p-4">
+    <h4 class="text-base font-bold">趨勢參考 <span class="text-xs font-normal text-mute">— {{ TREND_DISCLAIMER }}，跟上面的進出場建議無關</span></h4>
+    <ul class="mt-2 space-y-3">
       <li v-for="t in tags" :key="t.id + t.direction">
         <p :class="t.direction === 'weakening' ? 'text-mute' : 'text-crest'">
           {{ trendTagLabel(t) }}

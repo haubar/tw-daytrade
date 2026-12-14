@@ -164,3 +164,8 @@
   - 原本的回吐率統計移到頁面下方。
   - 新增 lib/branches.js、mock/branches.js、loadBranchDay、test/nextday/ui-branches.test.mjs。
   - 驗證：用正式資料（12/08）截 390／1280px、深淺色；點 2395 的 Tag 會跳到卡片，卡片頂端位置 16px、取得焦點。npm test 126 通過、build 通過（nextday.js gzip 113.96 kB）。｜（本次）
+- 03:50｜f6｜卡片加分點一行（在量／主要風險上面）：
+  - 格式是「分點：摩根大通 買 1.07 億 · 凱基-台北 買 5,624 萬 · 美林 買 2,176 萬 等 N 家」，資料來自 signal.branches。依淨買金額排，只有張數的排後面並寫張數，最多 3 家。
+  - 只有放空（S2）訊號列出賣超的分點，寫「賣」。買紅、賣綠。
+  - 每個分點不跨行斷開。
+  - 驗證：補 branchSummary 測試；用正式資料 12/08 截 390／1280px 深淺色。npm test 127 通過、build 通過。｜（本次）

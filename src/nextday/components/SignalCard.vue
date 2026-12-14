@@ -46,8 +46,18 @@
         <ScoreBlock label="當沖風險" :value="fmtScore(signal.risk)" :tag="riskLabel(signal.riskLevel)" :tone="riskTone" />
       </div>
 
+      <!-- 分點：哪些觀察分點買（放空訊號也列賣）了這檔 -->
+      <p v-if="branchLine.items.length" class="mt-3 text-sm">
+        <span class="text-mute">分點：</span>
+        <template v-for="(b, i) in branchLine.items" :key="b.name">
+          <span v-if="i" class="text-mute">{{ ' · ' }}</span>
+          <span class="whitespace-nowrap">{{ b.name }}{{ ' ' }}<span :class="b.verb === '買' ? 'text-surge' : 'text-ebb'">{{ b.verb }}</span>{{ ' ' }}<span class="font-mono">{{ b.amount }}</span></span>
+        </template>
+        <span v-if="branchLine.more" class="text-mute">{{ ` 等 ${branchLine.more} 家` }}</span>
+      </p>
+
       <!-- 第 4 行：量、主要風險、標記 -->
-      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-mute sm:text-sm">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-mute sm:text-sm" :class="branchLine.items.length ? 'mt-1.5' : 'mt-3'">
         <span class="font-mono">量 {{ fmtInt(signal.volumeLots) }} 張</span>
         <span v-if="topRisks.length">主要風險：{{ topRisks.join('、') }}</span>
         <FlagList :flags="shownFlags" />
@@ -130,7 +140,7 @@ import {
   changeTone, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors,
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
-import { cardId } from '../lib/branches.js';
+import { branchSummary, cardId } from '../lib/branches.js';
 
 const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String });
 const open = ref(false);
@@ -143,5 +153,6 @@ const riskTone = computed(() => ({ high: 'danger', medium: 'warn' })[props.signa
 // 部位：全倉（success）、半倉（warn）、不做（secondary）
 const POSITION_SEVERITY = { full: 'success', half: 'warn', none: 'secondary' };
 const shownFlags = computed(() => (props.signal.updatedAt ? (props.signal.flags ?? []).filter((f) => f !== '更新') : props.signal.flags));
+const branchLine = computed(() => branchSummary(props.signal));
 const topRisks = computed(() => topRiskFactors(props.signal.factors?.risk));
 </script>

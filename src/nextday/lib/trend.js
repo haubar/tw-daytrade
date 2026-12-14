@@ -98,7 +98,7 @@ export function trendRuleLines(trend) {
   if (s5b) {
     out.push({
       name: '籌碼沉澱',
-      text: `融資比 ${v(s5b.marginDays)} 日前減 ≥ ${v(s5b.marginDropPct)}%，最低價高於前 ${v(s5b.noNewLowDays)} 日最低，投信＋外資今天買超且前 ${v(s5b.instTurnDays)} 日合計 ≤ 0。轉弱：收盤跌破標籤日之前的前低。`,
+      text: `融資比 ${v(s5b.marginDays)} 日前減 ≥ ${v(s5b.marginDropPct)}%，最低價高於前 ${v(s5b.noNewLowDays)} 日最低，投信＋外資今天買超且前 ${v(s5b.instTurnDays)} 日合計 ≤ 0。轉弱：收盤跌破標籤日前 ${v(s5b.noNewLowDays)} 日的最低點。`,
     });
   }
   return out;

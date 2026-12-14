@@ -71,6 +71,8 @@ test('參數頁：config.trend 寫成四條白話規則', () => {
   assert.deepEqual(lines.map((l) => l.name), ['投信認養', '籌碼集中', '軋空', '籌碼沉澱']);
   assert.match(lines[0].text, /投信連 3 日買超、合計 ≥ 成交量 5%/);
   assert.ok(lines.every((l) => !l.text.includes('undefined')));
+  assert.match(lines[3].text, /轉弱：收盤跌破標籤日前 10 日的最低點。$/);
+  assert.match(trendRuleLines({ s5b: { ...cfg.trend.s5b, noNewLowDays: 7 } })[0].text, /標籤日前 7 日的最低點/);
   assert.deepEqual(trendRuleLines(null), []);
   // 範例設定與真實設定一致
   const { _note, ...real } = cfg.trend;

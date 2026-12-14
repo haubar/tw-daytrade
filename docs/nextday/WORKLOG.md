@@ -106,3 +106,4 @@
   - glossary 新增 6 個詞；參數頁把 config.trend 寫成白話條件。
   - 範例資料加 trendTags、report.trend、MOCK_CONFIG.trend；新增 test/nextday/ui-trend.test.mjs。
   - 驗證：npm test 117 通過、build 通過，範例資料畫面檢查無 JS 錯誤。｜（本次）
+- 23:35｜f6｜參數頁 S5b 轉弱改讀 trend.s5b.noNewLowDays：「收盤跌破標籤日前 N 日的最低點」（ac 確認 s5bExit 用此欄位），加測試｜npm test 通過、build 通過｜（本次）

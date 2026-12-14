@@ -63,6 +63,7 @@ export const GROUP_TABS = [
   { id: 'marketState', label: '依大盤狀態' },
   { id: 'riskLevel', label: '依風險等級' },
   { id: 'label', label: '依標籤' },
+  { id: 'trend', label: '趨勢參考' }, // M4：資料在 report.trend，格式與其他分組不同
 ];
 
 export const SEGMENTS = [

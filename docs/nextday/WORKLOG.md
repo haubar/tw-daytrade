@@ -100,7 +100,33 @@
 - 22:45｜f6｜快轉到 b99e8ba。報表摘要句原本已寫「平均每次賠／賺／打平」（並非負號遺失）；補上「最慘一次」非負時的寫法（也賺／打平，原本整句省略），加正、負、0 測試。卡片部位用詞改成全倉／半倉／不做。重拍 card、list、report（report 內容沒變，產出的檔案完全相同）｜npm test 98 通過、build 通過｜（本次）
 - 22:50｜ac｜第一次正式排程（12/14）：collect 22:30 完整（20 來源全 ok，1,984 檔、分點 733 筆，status runs=2：14:30:55 一批、14:31:26 櫃買一批，待看 Netlify log 確認是否同次執行）；score 22:45 產出 12/15 清單 2 檔（S1 2、S2 0），config .6｜正常｜—
 - 23:10｜ac｜M4 開工（克拉克確認：S4 20 日在 22:45 才抓、出場條件當轉弱、重建歷史並加報表）。新增 strategies/trend.mjs（S3／S4／S5a／S5b 偏多與轉弱）、lite.json 精簡行情、zco20 快取、ref/trend-returns.json 與報表 trend；config 2026-12-15.1；PLAN §3.6／SCHEMA M4 同步｜test:nextday 109 通過、build 通過；背景重建 11/03–12/11｜（本次）
+- 23:20｜f6｜M4 UI（快轉到 b2922b4）：
+  - 卡片顯示 trendTags 小標籤（虛線、淡色，偏多寫「短中期／短期偏多參考：名稱」、轉弱寫「轉弱：名稱」），滑鼠移上去看原因、附註、期間；展開後列出白話條件、原因、附註，並寫明「只供參考，不是當沖訊號」。
+  - 報表新增「趨勢參考」分頁（report.trend）：偏多、轉弱分開列，顯示 5／10／20 日的平均與中位數（n），n=0 寫「尚未到期」，並註明收盤對收盤、未扣成本、不算勝率。
+  - glossary 新增 6 個詞；參數頁把 config.trend 寫成白話條件。
+  - 範例資料加 trendTags、report.trend、MOCK_CONFIG.trend；新增 test/nextday/ui-trend.test.mjs。
+  - 驗證：npm test 117 通過、build 通過，範例資料畫面檢查無 JS 錯誤。｜（本次）
+- 23:35｜f6｜參數頁 S5b 轉弱改讀 trend.s5b.noNewLowDays：「收盤跌破標籤日前 N 日的最低點」（ac 確認 s5bExit 用此欄位），加測試｜npm test 通過、build 通過｜（本次）
+- 00:10｜f6｜版面放寬（克拉克反映太擠）：
+  - 卡片：結論放大成部位色塊＋標籤；承接、壓力、風險改為三個並排數字塊（手機維持一排，風險塊加低／中／高）；量、主要風險、標記一行小字；趨勢標籤單獨一行；隔天結果和富邦連結同一行。卡片內距和卡片間距加大。
+  - 展開：各段加小標題並留白。因子表在手機改成兩行（因子｜得分，下一行數值），不必左右滑；分點表列高加大，手機可以左右滑。
+  - 大盤類股改成可換行的格子，預設只列有候選股的類股，其餘收在「顯示全部類股」。
+  - 報表、分點、趨勢頁：數字改成數字塊並放大，間距加大。
+  - 新增 src/nextday/nextday.css（只在 nextday 頁載入）：次要文字顏色調亮成 #a7acbf，行距 1.6。
+  - 驗證：用正式資料在 390／1280px 截圖，分數塊同一排、沒有水平捲動、最小字級 12px、無 JS 錯誤；npm test 117 通過、build 通過。｜aa93c1e
 - 23:20｜ac｜文件跟進 M4：USER_GUIDE 4.6 標籤說明、報表趨勢分頁、名詞（趨勢參考標籤／轉弱／券資比）、維運（lite、trend-returns、config trend）；PROGRESS M4 段；README 加隔日沖模組指引｜—｜f7c26b6、（本次）
 - 23:10｜ac｜克拉克反映畫面太擠；確認改版：結論先行＋分數數字塊、手機與電腦都要顧。交給 f6 實作，PLAN §6 畫面同步｜—｜（本次）
 - 23:30｜ac｜M4 重建完成：標籤 32 筆（籌碼沉澱 24、籌碼集中 6、投信認養 1、轉弱 2）；精材 20 日 −43.64% 查證為連續跌停的真實資料。克拉克要求改用流行框架 → 選 PrimeVue、換完再一起上線；交給 f6，PLAN 同步｜—｜（本次）
 - 23:45｜ac｜PrimeVue 版（f6 5b6236d）畫面確認可；共用 chunk 讓首頁多載 4.6 kB → 改成兩次建置（vite build && vite build --mode nextday），兩頁不共用 chunk，首頁 main.js 135.6 kB（gzip 47.9）＝原本 main＋base 合計，不再受 nextday 依賴影響；請 f6 把 PrimeVue 改逐元件引入、壓 nextday bundle｜build 通過｜（本次）
+- 00:50｜f6｜隔日沖頁改用 PrimeVue（克拉克同意安裝依賴；版本照 ac 指定用 v4）：
+  - 依賴：primevue 4.5.5 與 @primeuix/themes 2.0.3，用 --save-exact 釘死。4.x 最新版 2026-04-08 發布；themes 2.x 是 v4 對應版。連同間接依賴共 7 個套件，都發布超過兩週。
+  - 隔離：只在 src/nextday/main.js 註冊 PrimeVue 和 Tooltip。nextday.html 的 <html class="nd-dark"> 固定深色，並最先宣告 CSS layer 順序（theme, base, primevue, components, utilities），讓 Tailwind 排版 class 能蓋過元件預設。
+  - 主題：src/nextday/theme.js 用 definePreset(Aura)，primary 是金色色階、深色 surface 是原墨黑色階，DataTable 儲存格內距縮小。nextday.css 刪掉重複的灰色覆寫，改成把 Tailwind 色彩 token 指到 PrimeVue token。
+  - 元件：頁面與報表分組改 Tabs；策略分頁與資料來源改 SelectButton；訊號日改 Select；卡片與各區塊改 Card；部位、旗標、結果改 Tag（tooltip 用 v-tooltip）；因子表（手機收起數值欄）、分點、報表、趨勢、最近結果、排除清單改 DataTable；名詞解釋與完整設定改 Accordion；提示改 Message。
+  - 驗證：npm test 117 通過、build 通過；用正式資料截 390／1280px，分數塊同一排、無水平捲動、最小字級 12px、無 JS 錯誤。
+  - bundle：nextday.js 從 67.81 kB（gzip 26.52）變成 779.42 kB（gzip 172.50）；main.js 69.16 kB 不變。但兩個入口共用的 base-*.js（Vue runtime）從 67.15 kB 變成 78.46 kB（gzip +4.58 kB），main 頁也會載入，要改 vite.config 才能隔開，已回報 ac。｜（本次）
+- 01:20｜f6｜nextday 打包大小調查：
+  - 查證：元件原本就是各自路徑 import、在 .vue 內區域註冊，main.js 只註冊 config 和 Tooltip，沒有整包 import。
+  - 原因 1：Aura preset 會帶全部元件的 token（未壓縮 108 kB）。改成 aura/base 加上實際用到的 12 個元件 token，降到 41 kB；截圖和修改前逐像素相同。
+  - 原因 2（主因）：DataTable 會固定打包 paginator、inputnumber、virtualscroller、篩選等。用 esbuild 比對，DataTable＋Column 約占 gzip 64 kB。
+  - 結果：nextday.js 從 gzip 172.50 降到 164.76 kB。若把 DataTable 換成用 PrimeVue token 樣式的輕量表格，估計約 101 kB；等 ac 決定。｜（本次）

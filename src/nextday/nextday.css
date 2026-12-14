@@ -1,0 +1,18 @@
+/* 隔日沖頁面專用（只在 nextday.html 載入，不影響主站）。
+ * 顏色以 PrimeVue 主題（src/nextday/theme.js）為準：把 Tailwind 的色彩 token 指到 PrimeVue 的 token，
+ * 這樣排版用的 Tailwind class（bg-panel、text-mute…）跟 PrimeVue 元件會是同一組顏色。
+ * 漲跌色（surge／ebb）與 crest 是台股語意色，維持 theme.css 的值。 */
+:root {
+  --color-ink: var(--p-surface-950);
+  --color-panel: var(--p-content-background);
+  --color-panel-raised: var(--p-surface-800);
+  --color-hairline: var(--p-content-border-color);
+  --color-paper: var(--p-text-color);
+  --color-mute: var(--p-text-muted-color);
+  --color-gold: var(--p-primary-color);
+}
+
+/* 內文行距放寬，數字塊與表格比較好讀 */
+#app {
+  line-height: 1.6;
+}

@@ -10,9 +10,7 @@ import accordion from '@primeuix/themes/aura/accordion';
 import button from '@primeuix/themes/aura/button';
 import card from '@primeuix/themes/aura/card';
 import checkbox from '@primeuix/themes/aura/checkbox';
-import datatable from '@primeuix/themes/aura/datatable';
 import message from '@primeuix/themes/aura/message';
-import select from '@primeuix/themes/aura/select';
 import selectbutton from '@primeuix/themes/aura/selectbutton';
 import tabs from '@primeuix/themes/aura/tabs';
 import tag from '@primeuix/themes/aura/tag';
@@ -22,7 +20,7 @@ import tooltip from '@primeuix/themes/aura/tooltip';
 // 新增 PrimeVue 元件時，要把它（和它內部用到的元件，例如 SelectButton 用 ToggleButton）加進這裡
 const Aura = {
   ...AuraBase,
-  components: { accordion, button, card, checkbox, datatable, message, select, selectbutton, tabs, tag, togglebutton, tooltip },
+  components: { accordion, button, card, checkbox, message, selectbutton, tabs, tag, togglebutton, tooltip },
   css: auraCss,
 };
 
@@ -41,13 +39,6 @@ const ink = {
 export const DARK_CLASS = 'nd-dark';
 
 export const NextdayPreset = definePreset(Aura, {
-  // 表格儲存格內距縮小一點，手機上比較不會擠成直排
-  components: {
-    datatable: {
-      headerCell: { padding: '0.625rem 0.625rem' },
-      bodyCell: { padding: '0.625rem 0.625rem' },
-    },
-  },
   semantic: {
     primary: gold,
     colorScheme: {

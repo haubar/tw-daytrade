@@ -24,16 +24,10 @@
     <section v-if="view === 'LIST'">
       <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <label for="nd-date" class="text-sm text-mute">訊號日</label>
-        <Select
-          v-model="date"
-          input-id="nd-date"
-          :options="dateOptions"
-          option-label="label"
-          option-value="value"
-          :disabled="!dates.length"
-          class="min-w-64 font-mono"
-          aria-label="訊號日"
-        />
+        <!-- 原生下拉：手機上會用系統選單，樣式用 PrimeVue 表單 token（nextday.css 的 .nd-select） -->
+        <select id="nd-date" v-model="date" class="nd-select min-w-64 font-mono text-sm" :disabled="!dates.length">
+          <option v-for="o in dateOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
         <span v-if="day" class="text-xs text-mute">
           收盤後產生 → 要在 {{ day.tradeDate }} 操作 · 參數 {{ day.configVersion }}
           <span v-if="day.filledAt"> · 補算 {{ fmtTaipeiTime(day.filledAt) }}</span>
@@ -105,7 +99,6 @@ import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Checkbox from 'primevue/checkbox';
 import Message from 'primevue/message';
-import Select from 'primevue/select';
 import SelectButton from 'primevue/selectbutton';
 import Tab from 'primevue/tab';
 import TabList from 'primevue/tablist';

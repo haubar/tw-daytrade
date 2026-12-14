@@ -54,43 +54,29 @@
       <Card v-else :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
         <template #content>
           <p class="mb-2 text-xs text-mute sm:hidden">表格可以左右滑動 →</p>
-          <DataTable :value="rows" data-key="key" scrollable table-style="min-width: 44rem" :row-class="rowClass" class="text-sm">
-            <Column header="分組" frozen class="min-w-36">
-              <template #body="{ data: r }">
-                <span v-if="isSecondaryRow(groupId, r.key)" class="block text-xs text-mute">參考</span>
-                <span :class="isSecondaryRow(groupId, r.key) ? 'text-mute' : 'font-bold'">{{ groupKeyLabel(groupId, r.key) }}</span>
-                <Tag v-if="isSampleShort(r)" severity="warn" value="樣本不足" class="mt-1 block w-fit text-xs" />
-              </template>
-            </Column>
-            <Column header="檔數" body-class="text-right font-mono" :pt="RIGHT">
-              <template #body="{ data: r }">{{ fmtInt(r.count) }}</template>
-            </Column>
-            <Column header="進場次數" body-class="text-right font-mono" :pt="RIGHT">
-              <template #body="{ data: r }">
-                {{ fmtInt(r.entered) }}<span v-if="r.stopped" class="block text-xs text-mute">停損 {{ r.stopped }}</span>
-              </template>
-            </Column>
-            <Column header="賺錢比例" body-class="text-right font-mono" :pt="RIGHT">
-              <template #body="{ data: r }">{{ fmtPct(r.winRate, { digits: 1, sign: false }) }}</template>
-            </Column>
-            <Column header="平均每次" body-class="text-right font-mono" :pt="RIGHT">
-              <template #body="{ data: r }">
-                <span class="text-base" :class="tone(r.avgNetPct)">{{ fmtPct(r.avgNetPct) }}</span>
-                <span class="block text-xs text-mute">{{ yuan(r.avgNetPct) }}</span>
-              </template>
-            </Column>
-            <Column header="最慘一次" body-class="text-right font-mono" :pt="RIGHT">
-              <template #body="{ data: r }">
-                <span :class="r.maxLossPct < 0 ? 'text-ebb' : 'text-mute'">{{ fmtPct(r.maxLossPct) }}</span>
-                <span class="block text-xs text-mute">{{ yuan(r.maxLossPct) }}</span>
-              </template>
-            </Column>
-            <Column header="全部加總" body-class="text-right font-mono" :pt="RIGHT">
-              <template #body="{ data: r }">
-                <span :class="tone(r.sumNetPct)">{{ r.entered ? fmtPct(r.sumNetPct) : '—' }}</span>
-              </template>
-            </Column>
-          </DataTable>
+          <SimpleTable :columns="COLUMNS" :rows="rows" :row-key="(r) => r.key" :row-class="rowClass" min-width="44rem" label="分組比較" class="text-sm">
+            <template #group="{ row: r }">
+              <span v-if="isSecondaryRow(groupId, r.key)" class="block text-xs text-mute">參考</span>
+              <span :class="isSecondaryRow(groupId, r.key) ? 'text-mute' : 'font-bold'">{{ groupKeyLabel(groupId, r.key) }}</span>
+              <Tag v-if="isSampleShort(r)" severity="warn" value="樣本不足" class="mt-1 block w-fit text-xs" />
+            </template>
+            <template #count="{ row: r }">{{ fmtInt(r.count) }}</template>
+            <template #entered="{ row: r }">
+              {{ fmtInt(r.entered) }}<span v-if="r.stopped" class="block text-xs text-mute">停損 {{ r.stopped }}</span>
+            </template>
+            <template #winRate="{ row: r }">{{ fmtPct(r.winRate, { digits: 1, sign: false }) }}</template>
+            <template #avg="{ row: r }">
+              <span class="text-base" :class="tone(r.avgNetPct)">{{ fmtPct(r.avgNetPct) }}</span>
+              <span class="block text-xs text-mute">{{ yuan(r.avgNetPct) }}</span>
+            </template>
+            <template #maxLoss="{ row: r }">
+              <span :class="r.maxLossPct < 0 ? 'text-ebb' : 'text-mute'">{{ fmtPct(r.maxLossPct) }}</span>
+              <span class="block text-xs text-mute">{{ yuan(r.maxLossPct) }}</span>
+            </template>
+            <template #sum="{ row: r }">
+              <span :class="tone(r.sumNetPct)">{{ r.entered ? fmtPct(r.sumNetPct) : '—' }}</span>
+            </template>
+          </SimpleTable>
 
           <h3 class="mt-6 text-base font-bold">白話說明</h3>
           <ul class="mt-2 space-y-3 text-sm">
@@ -111,8 +97,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import Card from 'primevue/card';
-import Column from 'primevue/column';
-import DataTable from 'primevue/datatable';
 import Message from 'primevue/message';
 import SelectButton from 'primevue/selectbutton';
 import Tab from 'primevue/tab';
@@ -120,6 +104,7 @@ import TabList from 'primevue/tablist';
 import Tabs from 'primevue/tabs';
 import Tag from 'primevue/tag';
 import GlossaryPanel from './GlossaryPanel.vue';
+import SimpleTable from './SimpleTable.vue';
 import RecentOutcomes from './RecentOutcomes.vue';
 import TrendReport from './TrendReport.vue';
 import { changeTone, fmtInt, fmtPct, fmtTaipeiTime } from '../lib/format.js';
@@ -147,7 +132,16 @@ const rows = computed(() => rowsFor(props.report, groupId.value, segment.value))
 
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
 const tone = (v) => TONE[changeTone(v)];
-const RIGHT = { columnHeaderContent: { class: 'justify-end' } };
+const NUM = { align: 'right', bodyClass: 'font-mono' };
+const COLUMNS = [
+  { key: 'group', header: '分組', frozen: true, bodyClass: 'min-w-36' },
+  { key: 'count', header: '檔數', ...NUM },
+  { key: 'entered', header: '進場次數', ...NUM },
+  { key: 'winRate', header: '賺錢比例', ...NUM },
+  { key: 'avg', header: '平均每次', ...NUM },
+  { key: 'maxLoss', header: '最慘一次', ...NUM },
+  { key: 'sum', header: '全部加總', ...NUM },
+];
 // 參考列淡一點；樣本足夠的列加金色左框
 const rowClass = (r) => [isSecondaryRow(groupId.value, r.key) ? 'opacity-75' : '', isSampleShort(r) ? '' : 'border-l-2 border-gold'].join(' ');
 const yuan = (pct) => (pct == null ? '' : `約 ${fmtYuan(perCapital(pct))}`);

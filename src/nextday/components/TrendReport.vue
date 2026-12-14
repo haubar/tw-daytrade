@@ -9,29 +9,23 @@
     <Card v-else :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
       <template #content>
         <p class="mb-2 text-xs text-mute sm:hidden">表格可以左右滑動 →</p>
-        <DataTable :value="rows" data-key="key" scrollable table-style="min-width: 36rem" class="text-sm">
-          <Column header="標籤" frozen body-class="whitespace-nowrap">
-            <template #body="{ data: r }">
-              <span :class="r.direction === 'weakening' ? 'text-mute' : 'text-crest'">{{ trendRowTitle(r) }}</span>
+        <SimpleTable :columns="columns" :rows="rows" :row-key="(r) => r.key" min-width="36rem" label="趨勢參考" class="text-sm">
+          <template #tag="{ row: r }">
+            <span :class="r.direction === 'weakening' ? 'text-mute' : 'text-crest'">{{ trendRowTitle(r) }}</span>
+          </template>
+          <template #count="{ row: r }">{{ fmtInt(r.count) }}</template>
+          <template v-for="h in horizons" :key="h" #[`r${h}`]="{ row: r }">
+            <span v-if="cell(r, h).pending" class="text-mute">{{ cell(r, h).text }}</span>
+            <template v-else>
+              <span class="block font-mono">
+                平均 <span :class="tone(r[`r${h}`].avg)">{{ cell(r, h).avg }}</span>
+              </span>
+              <span class="block font-mono text-xs text-mute">
+                中位數 <span :class="tone(r[`r${h}`].median)">{{ cell(r, h).median }}</span>（n={{ cell(r, h).n }}）
+              </span>
             </template>
-          </Column>
-          <Column header="筆數" header-class="whitespace-nowrap" body-class="text-right font-mono" :pt="RIGHT">
-            <template #body="{ data: r }">{{ fmtInt(r.count) }}</template>
-          </Column>
-          <Column v-for="h in horizons" :key="h" :header="`${h} 日後`" header-class="whitespace-nowrap" body-class="text-right whitespace-nowrap" :pt="RIGHT">
-            <template #body="{ data: r }">
-              <span v-if="cell(r, h).pending" class="text-mute">{{ cell(r, h).text }}</span>
-              <template v-else>
-                <span class="block font-mono">
-                  平均 <span :class="tone(r[`r${h}`].avg)">{{ cell(r, h).avg }}</span>
-                </span>
-                <span class="block font-mono text-xs text-mute">
-                  中位數 <span :class="tone(r[`r${h}`].median)">{{ cell(r, h).median }}</span>（n={{ cell(r, h).n }}）
-                </span>
-              </template>
-            </template>
-          </Column>
-        </DataTable>
+          </template>
+        </SimpleTable>
       </template>
     </Card>
   </section>
@@ -40,8 +34,7 @@
 <script setup>
 import { computed } from 'vue';
 import Card from 'primevue/card';
-import Column from 'primevue/column';
-import DataTable from 'primevue/datatable';
+import SimpleTable from './SimpleTable.vue';
 import GlossaryPanel from './GlossaryPanel.vue';
 import { changeTone, fmtInt } from '../lib/format.js';
 import { TREND_DISCLAIMER, TREND_TERMS, fmtTrendCell, trendHorizons, trendRowTitle, trendRows } from '../lib/trend.js';
@@ -53,5 +46,9 @@ const horizons = computed(() => [...new Set(rows.value.flatMap((r) => trendHoriz
 const cell = (r, h) => fmtTrendCell(r[`r${h}`]);
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
 const tone = (v) => TONE[changeTone(v)];
-const RIGHT = { columnHeaderContent: { class: 'justify-end' } };
+const columns = computed(() => [
+  { key: 'tag', header: '標籤', frozen: true, bodyClass: 'whitespace-nowrap' },
+  { key: 'count', header: '筆數', align: 'right', headerClass: 'whitespace-nowrap', bodyClass: 'font-mono' },
+  ...horizons.value.map((h) => ({ key: `r${h}`, header: `${h} 日後`, align: 'right', headerClass: 'whitespace-nowrap', bodyClass: 'whitespace-nowrap' })),
+]);
 </script>

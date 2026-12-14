@@ -16,3 +16,51 @@
 #app {
   line-height: 1.6;
 }
+
+/* 輕量表格（SimpleTable.vue）：外觀照 PrimeVue Aura 的 DataTable，用 PrimeVue token。
+ * 放在 components 層，排版用的 Tailwind utilities 可以蓋過。 */
+@layer components {
+  .nd-table {
+    border-collapse: collapse;
+    color: var(--p-text-color);
+  }
+  .nd-table th {
+    padding: 0.625rem;
+    font-weight: 600;
+    background: var(--p-content-background);
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+  .nd-table td {
+    padding: 0.625rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+    vertical-align: middle;
+  }
+  /* 第一欄固定，左右滑時不會被捲走 */
+  .nd-table .nd-frozen {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--p-content-background);
+  }
+
+  /* 原生下拉選單（訊號日），樣式用 PrimeVue 表單欄位 token */
+  .nd-select {
+    color-scheme: dark;
+    padding: 0.5rem 0.75rem;
+    color: var(--p-form-field-color);
+    background: var(--p-form-field-background);
+    border: 1px solid var(--p-form-field-border-color);
+    border-radius: var(--p-form-field-border-radius);
+    transition: border-color var(--p-form-field-transition-duration);
+  }
+  .nd-select:hover:not(:disabled) {
+    border-color: var(--p-form-field-hover-border-color);
+  }
+  .nd-select:focus-visible {
+    outline: none;
+    border-color: var(--p-form-field-focus-border-color);
+  }
+  .nd-select:disabled {
+    opacity: var(--p-disabled-opacity);
+  }
+}

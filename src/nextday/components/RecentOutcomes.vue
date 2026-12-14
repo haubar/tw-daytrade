@@ -3,21 +3,14 @@
     <template #content>
       <h3 class="font-bold">最近的結果</h3>
       <p class="text-xs text-mute">每一筆訊號隔天實際怎麼走。<span class="sm:hidden">表格可以左右滑動 →</span></p>
-      <DataTable :value="shown" :data-key="rowKey" scrollable table-style="min-width: 34rem" class="mt-2 text-sm">
-        <Column field="date" header="訊號日" body-class="font-mono text-xs text-mute whitespace-nowrap" />
-        <Column header="股票" body-class="whitespace-nowrap">
-          <template #body="{ data: o }"><span class="font-mono">{{ o.code }}</span> {{ o.name }}</template>
-        </Column>
-        <Column header="策略" body-class="whitespace-nowrap">
-          <template #body="{ data: o }">
-            <span class="text-xs text-mute">{{ groupKeyLabel('strategy', o.strategy) }} · 風險{{ riskLabel(o.riskLevel) }}</span>
-            <span v-if="o.historical" class="block text-xs text-crest">歷史重建</span>
-          </template>
-        </Column>
-        <Column header="隔天" body-class="text-right whitespace-nowrap" :pt="{ columnHeaderContent: { class: 'justify-end' } }">
-          <template #body="{ data: o }"><OutcomeBadge :outcome="o" /></template>
-        </Column>
-      </DataTable>
+      <SimpleTable :columns="COLUMNS" :rows="shown" :row-key="rowKey" min-width="34rem" label="最近的結果" class="mt-2 text-sm">
+        <template #stock="{ row: o }"><span class="font-mono">{{ o.code }}</span> {{ o.name }}</template>
+        <template #strategy="{ row: o }">
+          <span class="text-xs text-mute">{{ groupKeyLabel('strategy', o.strategy) }} · 風險{{ riskLabel(o.riskLevel) }}</span>
+          <span v-if="o.historical" class="block text-xs text-crest">歷史重建</span>
+        </template>
+        <template #outcome="{ row: o }"><OutcomeBadge :outcome="o" /></template>
+      </SimpleTable>
       <Button
         v-if="sorted.length > LIMIT"
         link
@@ -34,14 +27,19 @@
 import { computed, ref } from 'vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
-import Column from 'primevue/column';
-import DataTable from 'primevue/datatable';
+import SimpleTable from './SimpleTable.vue';
 import OutcomeBadge from './OutcomeBadge.vue';
 import { riskLabel } from '../lib/format.js';
 import { groupKeyLabel } from '../lib/outcome.js';
 
 const props = defineProps({ items: Array });
 const LIMIT = 10;
+const COLUMNS = [
+  { key: 'date', header: '訊號日', bodyClass: 'font-mono text-xs text-mute whitespace-nowrap' },
+  { key: 'stock', header: '股票', bodyClass: 'whitespace-nowrap' },
+  { key: 'strategy', header: '策略', bodyClass: 'whitespace-nowrap' },
+  { key: 'outcome', header: '隔天', align: 'right', bodyClass: 'whitespace-nowrap' },
+];
 const all = ref(false);
 const rowKey = (o) => `${o.date}-${o.code}-${o.strategy}`;
 // 新到舊；同日依代號

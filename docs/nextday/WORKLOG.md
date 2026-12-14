@@ -141,3 +141,4 @@
     - report、trend、branches、params。
     - 唯一非 200 的請求是 12/14 outcomes 404（尚未到期）；無 JS 錯誤、無範例資料。｜（本次）
 - 00:05｜ac｜merge f6 c22fec0／f29c5c0（輕量表格、原生 select、7 張教學圖）；nextday gzip 111 kB、首頁不變｜test 117、build 通過｜（本次）
+- 00:20｜ac｜克拉克要 21:00 前看到完整清單、只補算不完整的：收集加 18:38（retry 函式）、19:30、20:30，budget 22→18 秒；計分加 20:45；fill 模式改為「新候選標補算＋資料不足的重算標更新」，齊全的不動；config 2026-12-15.2；PLAN §4／§6、SCHEMA、USER_GUIDE 同步｜test 118 通過、build 通過｜（本次）

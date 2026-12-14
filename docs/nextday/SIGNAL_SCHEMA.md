@@ -77,7 +77,7 @@ Blobs key：`day/{date}/signals.json`
     "stopLoss": "跌破當日低點或虧 3%，先到者",
     "exit": "當天收盤前"
   },
-  "flags": ["資料不足", "樣本不足", "補算", "注意股", "暫停先賣後買", "試行門檻"],
+  "flags": ["資料不足", "樣本不足", "補算", "更新", "注意股", "暫停先賣後買", "試行門檻"],
   "trendTags": [],
   "fubonUrl": "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_1802.djhtm",
   "backfilled": false
@@ -220,3 +220,9 @@ Blobs key：`day/{date}/signals.json`
 ```
 
 - 只列報酬，不算勝率（PLAN §4）。`n` 是已經到期、有報酬的筆數。
+
+## 2026-12-15：20:45 更新
+
+- Signal 可能有 `updatedAt`（ISO 時間）與旗標「更新」：18:45 時標「資料不足」，在 20:45 或 22:45 資料補齊後重算。重算後若已齊全，不再帶「資料不足」。
+- 「補算」仍代表 18:45 之後才出現的新候選股（`backfilled: true`）。
+- SignalDay 的 `filledAt` 是最後一次補算的時間（20:45 或 22:45）。

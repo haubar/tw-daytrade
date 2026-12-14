@@ -155,3 +155,4 @@
   - nextday.css：color-scheme 設成 light dark。Tailwind 色彩 token 依深淺色分別對應：頁面底色淺色用 surface.50、深色用 surface.950。gold 這個 class 在這頁代表警示色（淺色 amber-700、深色 amber-400）。surge、ebb、crest 在淺色模式用較深的紅、綠、青（#c81e1e、#047857、#0e7490）。原生 select 和 SimpleTable 跟著切換，表頭不換行。
   - 顏色改法：部位改成全倉 success、半倉 warn、不做 secondary。富邦連結、候選類股、報表樣本足夠列的標線、分點回吐率長條改用 primary。
   - 驗證：用正式資料截 390／1280px，深淺色各一組（list、card、report），無 JS 錯誤；npm test 120 通過、build 通過（nextday.js gzip 約 111.7 kB）。｜（本次）
+- 01:05｜ac｜克拉克要直接上線確認：merge f6 b62eff9（跟隨系統深淺色、Aura 原生、primary 藍）→ push main 7f36239，部署 ready｜test 120、build 通過｜7f36239

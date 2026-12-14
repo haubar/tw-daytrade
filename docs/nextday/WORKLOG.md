@@ -157,3 +157,4 @@
   - 驗證：用正式資料截 390／1280px，深淺色各一組（list、card、report），無 JS 錯誤；npm test 120 通過、build 通過（nextday.js gzip 約 111.7 kB）。｜（本次）
 - 01:05｜ac｜克拉克要直接上線確認：merge f6 b62eff9（跟隨系統深淺色、Aura 原生、primary 藍）→ push main 7f36239，部署 ready｜test 120、build 通過｜7f36239
 - 01:10｜ac｜克拉克指出清單看不出跟分點的關係；決定兩項都做、先做觀察分點頁（每分點當天大買大賣前 10）再做卡片分點行；交給 f6，PLAN §6 同步｜—｜（本次）
+- 01:15｜ac｜克拉克反映文字全白難讀：排入顏色與圖示（PrimeIcons），全倉改藍；交給 f6，PLAN 同步｜—｜（本次）

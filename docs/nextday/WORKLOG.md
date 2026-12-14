@@ -148,3 +148,4 @@
   - src/nextday 原本就沒有「22:45 補算」的文案，第 3 點無需修改。
   - 範例資料的 4919 加上 updatedAt 和「更新」，並補測試。
   - 驗證：npm test 120 通過、build 通過（nextday.js gzip 111.76 kB）；範例資料卡片顯示「更新 20:45」，無 JS 錯誤。｜（本次）
+- 00:40｜ac｜push main 330feb2（21:00 完整清單排程，config .2 已上線）與 884ddb3（f6 a814640「更新」旗標 UI）；Netlify 正式部署 ready｜—｜330feb2、884ddb3

@@ -1,5 +1,5 @@
 // src/nextday/theme.js
-// 隔日沖頁的 PrimeVue 主題：Aura 為底，primary 用原本的金色，深色 surface 用原本的墨黑色階。
+// 隔日沖頁的 PrimeVue 主題：Aura 原生配色，跟隨系統深淺色。
 // 只在 src/nextday/main.js 使用，不影響主站。
 
 import { definePreset } from '@primeuix/themes';
@@ -24,28 +24,13 @@ const Aura = {
   css: auraCss,
 };
 
-// 以 #d7a233（原 --color-gold）為 500 的金色色階
-const gold = {
-  50: '#fdf8ec', 100: '#f9eccb', 200: '#f2d896', 300: '#eac262', 400: '#e0b045', 500: '#d7a233',
-  600: '#b98626', 700: '#966a20', 800: '#74521d', 900: '#5c4219', 950: '#33240c',
-};
-
-// 深色 surface：0 是內文色，400 是次要文字，700 框線，800 浮起底色，900 卡片，950 頁面底色
-const ink = {
-  0: '#edebe4', 50: '#e3e1da', 100: '#d4d5dc', 200: '#c4c7d3', 300: '#b6bacb', 400: '#a7acbf',
-  500: '#7d8296', 600: '#555a6d', 700: '#2e3140', 800: '#23262f', 900: '#1b1d27', 950: '#12131a',
-};
-
-export const DARK_CLASS = 'nd-dark';
-
+// 2026-12-15 克拉克決定：跟隨系統深淺色，兩套都用 Aura 原生配色（surface 不覆寫）。
+// primary 用藍色：Aura 預設的 emerald 是綠色，在台股語意裡綠色代表「跌」，容易混淆。
 export const NextdayPreset = definePreset(Aura, {
   semantic: {
-    primary: gold,
-    colorScheme: {
-      dark: {
-        surface: ink,
-        primary: { color: '{primary.500}', contrastColor: '{surface.950}', hoverColor: '{primary.400}', activeColor: '{primary.300}' },
-      },
+    primary: {
+      50: '{blue.50}', 100: '{blue.100}', 200: '{blue.200}', 300: '{blue.300}', 400: '{blue.400}', 500: '{blue.500}',
+      600: '{blue.600}', 700: '{blue.700}', 800: '{blue.800}', 900: '{blue.900}', 950: '{blue.950}',
     },
   },
 });
@@ -54,7 +39,8 @@ export const PRIMEVUE_OPTIONS = {
   theme: {
     preset: NextdayPreset,
     options: {
-      darkModeSelector: `.${DARK_CLASS}`,
+      // 跟隨系統（prefers-color-scheme）
+      darkModeSelector: 'system',
       // 放進 primevue 這一層；層的順序寫在 nextday.html，讓 Tailwind 的 utilities 可以蓋過元件預設
       cssLayer: { name: 'primevue', order: 'theme, base, primevue, components, utilities' },
     },

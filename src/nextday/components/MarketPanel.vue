@@ -28,12 +28,12 @@
           v-for="s in shownSectors"
           :key="s.industry"
           class="rounded-md border px-2.5 py-1 text-sm"
-          :class="s.count > 0 ? 'border-gold/60 bg-panel-raised' : 'border-hairline text-mute'"
+          :class="s.count > 0 ? 'border-(--p-primary-color)/60 bg-panel-raised' : 'border-hairline text-mute'"
           :title="s.stocks != null ? `該產業 ${s.stocks} 檔，候選 ${s.count} 檔` : `候選 ${s.count} 檔`"
         >
           {{ s.industry }}
           <span class="font-mono" :class="toneClass(s.avgChangePct)">{{ fmtPct(s.avgChangePct, { digits: 1 }) }}</span>
-          <span v-if="s.count > 0" class="font-mono text-xs text-gold">候選 {{ s.count }}</span>
+          <span v-if="s.count > 0" class="font-mono text-xs text-(--p-primary-color)">候選 {{ s.count }}</span>
         </li>
       </ul>
       <Button

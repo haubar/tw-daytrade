@@ -1,15 +1,32 @@
 /* 隔日沖頁面專用（只在 nextday.html 載入，不影響主站）。
- * 顏色以 PrimeVue 主題（src/nextday/theme.js）為準：把 Tailwind 的色彩 token 指到 PrimeVue 的 token，
- * 這樣排版用的 Tailwind class（bg-panel、text-mute…）跟 PrimeVue 元件會是同一組顏色。
- * 漲跌色（surge／ebb）與 crest 是台股語意色，維持 theme.css 的值。 */
+ * 跟隨系統深淺色（PrimeVue darkModeSelector: 'system'），顏色以 PrimeVue Aura 為準：
+ * 把 Tailwind 的色彩 token 指到 PrimeVue token，排版用的 Tailwind class（bg-panel、text-mute…）跟元件同一組顏色。
+ * - gold：class 名稱沿用，但在這一頁代表「警示（warn）」語意色。
+ * - surge／ebb：台股語意（紅漲、綠跌），淺色模式用較深的紅綠以維持對比。
+ * - crest：熱門族群、歷史重建、趨勢標籤用的青色。 */
 :root {
-  --color-ink: var(--p-surface-950);
+  color-scheme: light dark;
+  --color-ink: var(--p-surface-50);
   --color-panel: var(--p-content-background);
-  --color-panel-raised: var(--p-surface-800);
+  --color-panel-raised: var(--p-surface-100);
   --color-hairline: var(--p-content-border-color);
   --color-paper: var(--p-text-color);
   --color-mute: var(--p-text-muted-color);
-  --color-gold: var(--p-primary-color);
+  --color-gold: var(--p-amber-700);
+  --color-surge: #c81e1e;
+  --color-ebb: #047857;
+  --color-crest: #0e7490;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: var(--p-surface-950);
+    --color-panel-raised: var(--p-surface-800);
+    --color-gold: var(--p-amber-400);
+    --color-surge: #f05252;
+    --color-ebb: #22b783;
+    --color-crest: #2fb6c9;
+  }
 }
 
 /* 內文行距放寬，數字塊與表格比較好讀 */
@@ -27,6 +44,7 @@
   .nd-table th {
     padding: 0.625rem;
     font-weight: 600;
+    white-space: nowrap;
     background: var(--p-content-background);
     border-bottom: 1px solid var(--p-content-border-color);
   }
@@ -45,7 +63,7 @@
 
   /* 原生下拉選單（訊號日），樣式用 PrimeVue 表單欄位 token */
   .nd-select {
-    color-scheme: dark;
+    color-scheme: light dark;
     padding: 0.5rem 0.75rem;
     color: var(--p-form-field-color);
     background: var(--p-form-field-background);

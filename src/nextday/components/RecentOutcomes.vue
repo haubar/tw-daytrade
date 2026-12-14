@@ -4,7 +4,16 @@
       <h3 class="font-bold">最近的結果</h3>
       <p class="text-xs text-mute">每一筆訊號隔天實際怎麼走。<span class="sm:hidden">表格可以左右滑動 →</span></p>
       <SimpleTable :columns="COLUMNS" :rows="shown" :row-key="rowKey" min-width="34rem" label="最近的結果" class="mt-2 text-sm">
-        <template #stock="{ row: o }"><span class="font-mono">{{ o.code }}</span> {{ o.name }}</template>
+        <template #stock="{ row: o }">
+          <a
+            :href="buildStockViewUrl(o.code)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-(--nd-accent) underline-offset-2 hover:underline"
+            :title="`在 stock_view 看 ${o.code} ${o.name ?? ''} 的圖表`"
+            ><span class="font-mono">{{ o.code }}</span> {{ o.name }} <i class="pi pi-chart-line text-xs" aria-hidden="true"></i
+          ></a>
+        </template>
         <template #strategy="{ row: o }">
           <span class="text-xs text-mute">{{ groupKeyLabel('strategy', o.strategy) }} · 風險{{ riskLabel(o.riskLevel) }}</span>
           <span v-if="o.historical" class="block text-xs text-crest">歷史重建</span>
@@ -31,6 +40,8 @@ import SimpleTable from './SimpleTable.vue';
 import OutcomeBadge from './OutcomeBadge.vue';
 import { riskLabel } from '../lib/format.js';
 import { groupKeyLabel } from '../lib/outcome.js';
+// 連到 stock_view（另一個專案的K線圖）；與首頁觀察榜共用同一個網址設定
+import { buildStockViewUrl } from '../../config.js';
 
 const props = defineProps({ items: Array });
 const LIMIT = 10;

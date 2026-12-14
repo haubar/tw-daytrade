@@ -3,7 +3,28 @@
 // 只在 src/nextday/main.js 使用，不影響主站。
 
 import { definePreset } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
+// 不 import 整個 Aura（它帶全部約 90 個元件的 token），只組實際用到的元件，打包小很多
+import AuraBase from '@primeuix/themes/aura/base';
+import auraCss from '@primeuix/themes/aura/css';
+import accordion from '@primeuix/themes/aura/accordion';
+import button from '@primeuix/themes/aura/button';
+import card from '@primeuix/themes/aura/card';
+import checkbox from '@primeuix/themes/aura/checkbox';
+import datatable from '@primeuix/themes/aura/datatable';
+import message from '@primeuix/themes/aura/message';
+import select from '@primeuix/themes/aura/select';
+import selectbutton from '@primeuix/themes/aura/selectbutton';
+import tabs from '@primeuix/themes/aura/tabs';
+import tag from '@primeuix/themes/aura/tag';
+import togglebutton from '@primeuix/themes/aura/togglebutton';
+import tooltip from '@primeuix/themes/aura/tooltip';
+
+// 新增 PrimeVue 元件時，要把它（和它內部用到的元件，例如 SelectButton 用 ToggleButton）加進這裡
+const Aura = {
+  ...AuraBase,
+  components: { accordion, button, card, checkbox, datatable, message, select, selectbutton, tabs, tag, togglebutton, tooltip },
+  css: auraCss,
+};
 
 // 以 #d7a233（原 --color-gold）為 500 的金色色階
 const gold = {

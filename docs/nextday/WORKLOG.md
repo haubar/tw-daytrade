@@ -124,3 +124,8 @@
   - 元件：頁面與報表分組改 Tabs；策略分頁與資料來源改 SelectButton；訊號日改 Select；卡片與各區塊改 Card；部位、旗標、結果改 Tag（tooltip 用 v-tooltip）；因子表（手機收起數值欄）、分點、報表、趨勢、最近結果、排除清單改 DataTable；名詞解釋與完整設定改 Accordion；提示改 Message。
   - 驗證：npm test 117 通過、build 通過；用正式資料截 390／1280px，分數塊同一排、無水平捲動、最小字級 12px、無 JS 錯誤。
   - bundle：nextday.js 從 67.81 kB（gzip 26.52）變成 779.42 kB（gzip 172.50）；main.js 69.16 kB 不變。但兩個入口共用的 base-*.js（Vue runtime）從 67.15 kB 變成 78.46 kB（gzip +4.58 kB），main 頁也會載入，要改 vite.config 才能隔開，已回報 ac。｜（本次）
+- 01:20｜f6｜nextday 打包大小調查：
+  - 查證：元件原本就是各自路徑 import、在 .vue 內區域註冊，main.js 只註冊 config 和 Tooltip，沒有整包 import。
+  - 原因 1：Aura preset 會帶全部元件的 token（未壓縮 108 kB）。改成 aura/base 加上實際用到的 12 個元件 token，降到 41 kB；截圖和修改前逐像素相同。
+  - 原因 2（主因）：DataTable 會固定打包 paginator、inputnumber、virtualscroller、篩選等。用 esbuild 比對，DataTable＋Column 約占 gzip 64 kB。
+  - 結果：nextday.js 從 gzip 172.50 降到 164.76 kB。若把 DataTable 換成用 PrimeVue token 樣式的輕量表格，估計約 101 kB；等 ac 決定。｜（本次）

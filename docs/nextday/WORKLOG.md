@@ -130,3 +130,4 @@
   - 原因 1：Aura preset 會帶全部元件的 token（未壓縮 108 kB）。改成 aura/base 加上實際用到的 12 個元件 token，降到 41 kB；截圖和修改前逐像素相同。
   - 原因 2（主因）：DataTable 會固定打包 paginator、inputnumber、virtualscroller、篩選等。用 esbuild 比對，DataTable＋Column 約占 gzip 64 kB。
   - 結果：nextday.js 從 gzip 172.50 降到 164.76 kB。若把 DataTable 換成用 PrimeVue token 樣式的輕量表格，估計約 101 kB；等 ac 決定。｜（本次）
+- 23:55｜ac｜等畫面期間：① 量測 31 日 lite 讀取 3.2 秒（本機）、10 日 signals 1.0 秒，計分仍在預算內；② 12/14 收集 runs=2：上市來源 14:30:55、上櫃 14:31:26，推測第一次執行接近 30 秒上限（上櫃被時限跳過）後 Netlify 再叫一次，只補抓未完成來源，資料完整；建議 collect.budgetMs 22000→18000，待克拉克確認；③ 先 merge f6 fd0bca1（衝突僅 WORKLOG）｜test 117 通過、build 通過（首頁 gzip 47.9 kB 不變；nextday 自帶 Vue 後 194 kB）｜（本次）

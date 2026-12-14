@@ -67,7 +67,8 @@ export function riskLabel(level) {
   return RISK_LEVEL[level] ?? '未知';
 }
 
-export const POSITION = { full: '正常部位', half: '部位減半', none: '不建議' };
+// 與名詞解釋「部位建議」、報表「依部位建議」用同一組詞
+export const POSITION = { full: '全倉', half: '半倉', none: '不做' };
 
 export function positionLabel(p) {
   return POSITION[p] ?? '未知';

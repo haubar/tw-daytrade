@@ -1,8 +1,11 @@
 <template>
-  <article
-    class="rounded-lg border bg-panel"
+  <article>
+  <Card
+    class="border"
     :class="high ? 'border-surge bg-surge/5' : 'border-hairline'"
+    :pt="{ body: { class: 'p-0 gap-0' } }"
   >
+    <template #content>
     <button
       type="button"
       class="block w-full px-4 pb-2 pt-4 text-left sm:px-5 sm:pt-5"
@@ -28,9 +31,11 @@
 
       <!-- 第 2 行：結論 -->
       <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span class="rounded-md border px-2.5 py-0.5 text-lg font-bold sm:text-xl" :class="positionClass">
-          → {{ positionLabel(signal.position) }}
-        </span>
+        <Tag
+          :severity="POSITION_SEVERITY[signal.position] ?? 'secondary'"
+          :value="`→ ${positionLabel(signal.position)}`"
+          class="px-3 py-1 text-lg font-bold sm:text-xl"
+        />
         <span class="text-base sm:text-lg">{{ signal.label }}</span>
       </div>
 
@@ -46,7 +51,7 @@
         <span class="font-mono">量 {{ fmtInt(signal.volumeLots) }} 張</span>
         <span v-if="topRisks.length">主要風險：{{ topRisks.join('、') }}</span>
         <FlagList :flags="signal.flags" />
-        <span v-if="signal.backfilled" class="rounded-sm border border-gold/60 px-1.5 py-px text-xs text-gold">補算</span>
+        <Tag v-if="signal.backfilled" severity="warn" value="補算" class="text-xs" />
       </div>
 
       <!-- 趨勢參考標籤：單獨一行 -->
@@ -67,9 +72,7 @@
     </div>
 
     <div v-if="open" class="space-y-7 border-t border-hairline px-4 py-5 sm:px-5">
-      <div v-if="high" class="rounded-md border border-surge px-3 py-2 text-sm text-surge">
-        風險高：不建議操作，僅列出供記錄。
-      </div>
+      <Message v-if="high" severity="error" size="small">風險高：不建議操作，僅列出供記錄。</Message>
 
       <OutcomeDetail v-if="outcome" :outcome="outcome" :trade-date="tradeDate" />
 
@@ -104,11 +107,16 @@
       <BranchTable :branches="signal.branches" />
       <TrendTags :trend-tags="signal.trendTags" detail />
     </div>
+    </template>
+  </Card>
   </article>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import Card from 'primevue/card';
+import Message from 'primevue/message';
+import Tag from 'primevue/tag';
 import FlagList from './FlagList.vue';
 import FactorTable from './FactorTable.vue';
 import BranchTable from './BranchTable.vue';
@@ -129,12 +137,7 @@ const toneClass = (v) => TONE[changeTone(v)];
 
 const high = computed(() => isHighRisk(props.signal));
 const riskTone = computed(() => ({ high: 'danger', medium: 'warn' })[props.signal.riskLevel] ?? null);
-// 部位：全倉（藍綠）、半倉（金）、不做（灰）
-const POSITION_CLASS = {
-  full: 'border-crest/60 bg-crest/10 text-crest',
-  half: 'border-gold/60 bg-gold/10 text-gold',
-  none: 'border-hairline bg-panel-raised text-mute',
-};
-const positionClass = computed(() => POSITION_CLASS[props.signal.position] ?? POSITION_CLASS.none);
+// 部位：全倉（info）、半倉（warn）、不做（secondary）
+const POSITION_SEVERITY = { full: 'info', half: 'warn', none: 'secondary' };
 const topRisks = computed(() => topRiskFactors(props.signal.factors?.risk));
 </script>

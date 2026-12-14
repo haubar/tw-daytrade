@@ -1,14 +1,16 @@
 <template>
   <!-- 摘要：卡片上的小標籤（顏色比 S1／S2 淡）；detail：展開後的原因與附註 -->
   <span v-if="!detail && tags.length" class="inline-flex flex-wrap items-center gap-1">
-    <span
+    <Tag
       v-for="t in tags"
       :key="t.id + t.direction"
-      class="rounded-full border border-dashed px-2 py-px text-xs"
-      :class="t.direction === 'weakening' ? 'border-mute/60 text-mute' : 'border-crest/50 text-crest/80'"
-      :title="trendTagTitle(t)"
-      >{{ trendTagLabel(t) }}</span
-    >
+      v-tooltip.top="trendTagTitle(t)"
+      :value="trendTagLabel(t)"
+      :severity="t.direction === 'weakening' ? 'secondary' : 'info'"
+      rounded
+      class="border border-dashed bg-transparent text-xs font-normal"
+      :class="t.direction === 'weakening' ? 'border-mute/60' : 'border-crest/50 text-crest'"
+    />
     <span class="text-xs text-mute">（趨勢{{ TREND_DISCLAIMER }}）</span>
   </span>
 
@@ -32,6 +34,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import Tag from 'primevue/tag';
 import { TREND_DISCLAIMER, sortTrendTags, trendTermText as termText, trendTagLabel, trendTagTitle } from '../lib/trend.js';
 
 const props = defineProps({ trendTags: Array, detail: Boolean });

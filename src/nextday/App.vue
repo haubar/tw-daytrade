@@ -1,48 +1,39 @@
 <template>
   <main class="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-6">
-    <header class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <header class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <h1 class="font-display text-xl sm:text-2xl">隔日沖觀察清單</h1>
-      <span
-        v-if="viewSample"
-        class="rounded-sm border border-gold px-2 py-0.5 text-xs text-gold"
-        :title="sampleReason"
-        >範例資料</span
-      >
-      <span
+      <Tag v-if="viewSample" v-tooltip.bottom="sampleReason" severity="warn" value="範例資料" />
+      <Tag
         v-if="view === 'LIST' && day?.historical"
-        class="rounded-sm border border-crest px-2 py-0.5 text-xs text-crest"
-        title="以本機回補資料事後重建的訊號，不是當天盤後即時產生"
-        >歷史重建</span
-      >
+        v-tooltip.bottom="'以本機回補資料事後重建的訊號，不是當天盤後即時產生'"
+        severity="info"
+        value="歷史重建"
+      />
     </header>
 
-    <nav class="mt-3 flex flex-wrap gap-1 border-b border-hairline" aria-label="頁面">
-      <button
-        v-for="v in VIEWS"
-        :key="v.id"
-        type="button"
-        class="-mb-px border-b-2 px-3 py-2 text-sm"
-        :class="view === v.id ? 'border-gold text-paper' : 'border-transparent text-mute'"
-        :aria-current="view === v.id ? 'page' : undefined"
-        @click="view = v.id"
-      >
-        {{ v.label }}
-      </button>
-    </nav>
-    <p v-if="viewSample" class="mt-2 text-xs text-gold">資料來源暫時無法使用，這一頁顯示的是虛構的範例資料。</p>
+    <Tabs v-model:value="view" class="mt-3" scrollable>
+      <TabList>
+        <Tab v-for="v in VIEWS" :key="v.id" :value="v.id" class="px-3 py-2.5 text-sm sm:px-4 sm:text-base">{{ v.label }}</Tab>
+      </TabList>
+    </Tabs>
+    <Message v-if="viewSample" class="mt-3" severity="warn" size="small" variant="simple">
+      資料來源暫時無法使用，這一頁顯示的是虛構的範例資料。
+    </Message>
 
     <!-- 每日清單 -->
     <section v-if="view === 'LIST'">
-      <div class="mt-3 flex flex-wrap items-center gap-2">
+      <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <label for="nd-date" class="text-sm text-mute">訊號日</label>
-        <select
-          id="nd-date"
+        <Select
           v-model="date"
-          class="rounded-sm border border-hairline bg-panel px-2 py-1 font-mono text-sm"
+          input-id="nd-date"
+          :options="dateOptions"
+          option-label="label"
+          option-value="value"
           :disabled="!dates.length"
-        >
-          <option v-for="d in dates" :key="d" :value="d">{{ dateOptionLabel(d, index?.dates?.[d]) }}</option>
-        </select>
+          class="min-w-64 font-mono"
+          aria-label="訊號日"
+        />
         <span v-if="day" class="text-xs text-mute">
           收盤後產生 → 要在 {{ day.tradeDate }} 操作 · 參數 {{ day.configVersion }}
           <span v-if="day.filledAt"> · 補算 {{ fmtTaipeiTime(day.filledAt) }}</span>
@@ -51,53 +42,54 @@
 
       <p v-if="loading" class="mt-6 text-mute">讀取中…</p>
       <p v-else-if="!dates.length" class="mt-6 text-mute">還沒有收集到任何交易日。</p>
-      <section v-else-if="empty" class="mt-6 rounded-md border border-hairline bg-panel p-4 text-mute">
-        {{ date }} 尚無訊號（計分程式還沒跑完或這天沒有計分）。
-      </section>
+      <Card v-else-if="empty" class="mt-6">
+        <template #content>
+          <p class="text-mute">{{ date }} 尚無訊號（計分程式還沒跑完或這天沒有計分）。</p>
+        </template>
+      </Card>
 
       <template v-else-if="day">
         <MarketPanel class="mt-4" :market="day.market" :sectors="day.sectors" :data-quality="day.dataQuality" />
 
-        <nav class="mt-5 flex flex-wrap items-center gap-2" aria-label="策略分頁">
-          <button
-            v-for="t in TABS"
-            :key="t.id"
-            type="button"
-            class="rounded-sm border px-3 py-1.5 text-sm"
-            :class="tab === t.id ? 'border-gold bg-panel-raised text-paper' : 'border-hairline text-mute'"
-            :aria-pressed="tab === t.id"
-            @click="tab = t.id"
-          >
-            {{ t.label }} <span class="font-mono">({{ byTab[t.id].length }})</span>
-          </button>
-          <label class="ml-auto flex items-center gap-1.5 text-sm text-mute">
-            <input v-model="grouped" type="checkbox" /> 依類股分組
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <SelectButton
+            v-model="tab"
+            :options="tabOptions"
+            option-label="label"
+            option-value="value"
+            :allow-empty="false"
+            aria-label="策略分頁"
+          />
+          <label class="ml-auto flex items-center gap-2 text-sm text-mute">
+            <Checkbox v-model="grouped" binary input-id="nd-grouped" /> 依類股分組
           </label>
-        </nav>
-        <p v-if="outcomesError" class="mt-2 text-xs text-gold">隔天結果暫時讀不到，稍後再試。</p>
+        </div>
+        <Message v-if="outcomesError" class="mt-3" severity="warn" size="small" variant="simple">
+          隔天結果暫時讀不到，稍後再試。
+        </Message>
         <p v-if="outcomes" class="mt-2 text-xs text-mute">
           已有 {{ day.tradeDate }} 的實際結果，每檔下方會顯示「隔天」怎麼走（近似值）。
         </p>
 
-        <p v-if="tab === 'OTHER' && !showOther" class="mt-3 text-sm text-mute">
+        <p v-if="tab === 'OTHER' && !showOther" class="mt-4 text-sm text-mute">
           多空拉鋸、無優勢的股票，不建議操作。
-          <button type="button" class="text-gold underline" @click="showOther = true">展開 {{ byTab.OTHER.length }} 檔</button>
+          <Button link class="p-0!" :label="`展開 ${byTab.OTHER.length} 檔`" @click="showOther = true" />
         </p>
         <SignalList
           v-else
-          class="mt-3"
+          class="mt-4"
           :signals="byTab[tab]"
           :grouped="grouped"
           :outcomes="outcomeByCode"
           :trade-date="day.tradeDate"
         />
-        <ExcludedList v-if="tab === 'OTHER'" class="mt-4" :excluded="day.excluded" />
+        <ExcludedList v-if="tab === 'OTHER'" class="mt-5" :excluded="day.excluded" />
       </template>
     </section>
 
-    <ReportPanel v-else-if="view === 'REPORT'" class="mt-4" :report="report.data" :empty="report.empty" />
-    <BranchStatsPanel v-else-if="view === 'BRANCHES'" class="mt-4" :stats="branchStats.data" :empty="branchStats.empty" :aggregate="replayAggregate" />
-    <ParamsPanel v-else class="mt-4" :config="config" :config-sample="configSample" :day="day" />
+    <ReportPanel v-else-if="view === 'REPORT'" class="mt-5" :report="report.data" :empty="report.empty" />
+    <BranchStatsPanel v-else-if="view === 'BRANCHES'" class="mt-5" :stats="branchStats.data" :empty="branchStats.empty" :aggregate="replayAggregate" />
+    <ParamsPanel v-else class="mt-5" :config="config" :config-sample="configSample" :day="day" />
   </main>
 </template>
 
@@ -109,6 +101,16 @@ import ParamsPanel from './components/ParamsPanel.vue';
 import ExcludedList from './components/ExcludedList.vue';
 import ReportPanel from './components/ReportPanel.vue';
 import BranchStatsPanel from './components/BranchStatsPanel.vue';
+import Button from 'primevue/button';
+import Card from 'primevue/card';
+import Checkbox from 'primevue/checkbox';
+import Message from 'primevue/message';
+import Select from 'primevue/select';
+import SelectButton from 'primevue/selectbutton';
+import Tab from 'primevue/tab';
+import TabList from 'primevue/tablist';
+import Tabs from 'primevue/tabs';
+import Tag from 'primevue/tag';
 import { fmtTaipeiTime } from './lib/format.js';
 import {
   loadBranchStats, loadConfig, loadIndex, loadOutcomes, loadReport, loadSignals, sampleOutcomes,
@@ -147,6 +149,8 @@ const branchStats = reactive({ data: null, empty: false, sample: false, loaded: 
 const dates = computed(() => availableDates(index.value));
 const replayAggregate = computed(() => (configSample.value ? 'mean' : config.value?.pressure?.replay?.aggregate ?? 'mean'));
 const byTab = computed(() => splitByTab(day.value?.signals));
+const dateOptions = computed(() => dates.value.map((d) => ({ value: d, label: dateOptionLabel(d, index.value?.dates?.[d]) })));
+const tabOptions = computed(() => TABS.map((t) => ({ value: t.id, label: `${t.label} (${byTab.value[t.id].length})` })));
 const outcomeByCode = computed(() => outcomeMap(outcomes.value));
 const viewSample = computed(() => {
   if (view.value === 'REPORT') return report.sample;

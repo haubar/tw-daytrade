@@ -1,9 +1,8 @@
 <template>
-  <section class="rounded-lg border border-hairline bg-panel p-4 sm:p-5" aria-label="大盤">
+  <Card role="region" aria-label="大盤" :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
+    <template #content>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <span class="rounded-sm px-2 py-0.5 text-sm font-bold" :class="stateClass">
-        {{ marketStateLabel(market?.state) }}
-      </span>
+      <Tag :value="marketStateLabel(market?.state)" :severity="stateSeverity" class="text-sm font-bold" />
       <span class="font-mono">
         加權 {{ fmtPrice(market?.taiexClose) }}
         <span :class="toneClass(market?.taiexChangePct)">{{ fmtPct(market?.taiexChangePct) }}</span>
@@ -37,15 +36,15 @@
           <span v-if="s.count > 0" class="font-mono text-xs text-gold">候選 {{ s.count }}</span>
         </li>
       </ul>
-      <button
+      <Button
         v-if="hiddenCount > 0 || showAllSectors"
-        type="button"
-        class="mt-2 text-sm text-gold underline"
+        link
+        size="small"
+        class="mt-1 px-0"
         :aria-expanded="showAllSectors"
+        :label="showAllSectors ? '只看有候選股的類股' : `顯示全部類股（另有 ${hiddenCount} 個）`"
         @click="showAllSectors = !showAllSectors"
-      >
-        {{ showAllSectors ? '只看有候選股的類股' : `顯示全部類股（另有 ${hiddenCount} 個）` }}
-      </button>
+      />
     </div>
 
     <p v-if="dataQuality?.missingSources?.length" class="mt-2 text-xs text-gold">
@@ -55,11 +54,15 @@
       <summary class="cursor-pointer">資料備註（{{ notes.length }}）：部分數字沒抓到，相關因子會標「缺」</summary>
       <p v-for="n in notes" :key="n" class="mt-1">{{ n }}</p>
     </details>
-  </section>
+    </template>
+  </Card>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import Button from 'primevue/button';
+import Card from 'primevue/card';
+import Tag from 'primevue/tag';
 import FlagList from './FlagList.vue';
 import { summarizeNotes } from '../lib/outcome.js';
 import { MARKET_STATE, changeTone, fmtInt, fmtPct, fmtPrice, marketStateLabel } from '../lib/format.js';
@@ -69,11 +72,12 @@ const props = defineProps({ market: Object, sectors: Array, dataQuality: Object 
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
 const toneClass = (v) => TONE[changeTone(v)];
 
-const stateClass = computed(() => {
+// 台股慣例：偏多紅、偏空綠
+const stateSeverity = computed(() => {
   const tone = MARKET_STATE[props.market?.state]?.tone;
-  if (tone === 'up') return 'bg-surge/20 text-surge';
-  if (tone === 'down') return 'bg-ebb/20 text-ebb';
-  return 'bg-panel-raised text-paper';
+  if (tone === 'up') return 'danger';
+  if (tone === 'down') return 'success';
+  return 'secondary';
 });
 
 const notes = computed(() => summarizeNotes(props.dataQuality?.notes));

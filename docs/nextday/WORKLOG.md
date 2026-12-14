@@ -117,3 +117,10 @@
 - 23:20｜ac｜文件跟進 M4：USER_GUIDE 4.6 標籤說明、報表趨勢分頁、名詞（趨勢參考標籤／轉弱／券資比）、維運（lite、trend-returns、config trend）；PROGRESS M4 段；README 加隔日沖模組指引｜—｜f7c26b6、（本次）
 - 23:10｜ac｜克拉克反映畫面太擠；確認改版：結論先行＋分數數字塊、手機與電腦都要顧。交給 f6 實作，PLAN §6 畫面同步｜—｜（本次）
 - 23:30｜ac｜M4 重建完成：標籤 32 筆（籌碼沉澱 24、籌碼集中 6、投信認養 1、轉弱 2）；精材 20 日 −43.64% 查證為連續跌停的真實資料。克拉克要求改用流行框架 → 選 PrimeVue、換完再一起上線；交給 f6，PLAN 同步｜—｜（本次）
+- 00:50｜f6｜隔日沖頁改用 PrimeVue（克拉克同意安裝依賴；版本照 ac 指定用 v4）：
+  - 依賴：primevue 4.5.5 與 @primeuix/themes 2.0.3，用 --save-exact 釘死。4.x 最新版 2026-04-08 發布；themes 2.x 是 v4 對應版。連同間接依賴共 7 個套件，都發布超過兩週。
+  - 隔離：只在 src/nextday/main.js 註冊 PrimeVue 和 Tooltip。nextday.html 的 <html class="nd-dark"> 固定深色，並最先宣告 CSS layer 順序（theme, base, primevue, components, utilities），讓 Tailwind 排版 class 能蓋過元件預設。
+  - 主題：src/nextday/theme.js 用 definePreset(Aura)，primary 是金色色階、深色 surface 是原墨黑色階，DataTable 儲存格內距縮小。nextday.css 刪掉重複的灰色覆寫，改成把 Tailwind 色彩 token 指到 PrimeVue token。
+  - 元件：頁面與報表分組改 Tabs；策略分頁與資料來源改 SelectButton；訊號日改 Select；卡片與各區塊改 Card；部位、旗標、結果改 Tag（tooltip 用 v-tooltip）；因子表（手機收起數值欄）、分點、報表、趨勢、最近結果、排除清單改 DataTable；名詞解釋與完整設定改 Accordion；提示改 Message。
+  - 驗證：npm test 117 通過、build 通過；用正式資料截 390／1280px，分數塊同一排、無水平捲動、最小字級 12px、無 JS 錯誤。
+  - bundle：nextday.js 從 67.81 kB（gzip 26.52）變成 779.42 kB（gzip 172.50）；main.js 69.16 kB 不變。但兩個入口共用的 base-*.js（Vue runtime）從 67.15 kB 變成 78.46 kB（gzip +4.58 kB），main 頁也會載入，要改 vite.config 才能隔開，已回報 ac。｜（本次）

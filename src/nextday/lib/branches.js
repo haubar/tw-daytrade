@@ -56,13 +56,20 @@ export function signalIndex(signals) {
 }
 
 /**
- * 觀察分點頁：把 branchDaily 的 rows 依分點分組，每個分點的大買、大賣各取前 top 名。
+ * 只留上市櫃普通股：四位數、非 0 開頭，排除存託憑證（91xx）。ETF（0050、00981A）、權證（六位數）都不列。
+ * 規則同後端回吐率樣本（gapfill.mjs isCommon，另排除 91xx）。
+ */
+export const isCommonStock = (code) => /^[1-9]\d{3}$/.test(String(code ?? '')) && !String(code).startsWith('91');
+
+/**
+ * 觀察分點頁：把 branchDaily 的 rows 依分點分組（只留普通股），每個分點的大買、大賣各取前 top 名。
  * 分點順序照 branchstats（設定檔順序）；stats 沒列到的分點排在後面。
  * @returns {{ branchId, name, rate, samples, flags, buys: row[], sells: row[] }[]}
  */
 export function branchDayCards(rows, stats, top = 10) {
   const byId = new Map();
   for (const r of rows ?? []) {
+    if (!isCommonStock(r.code)) continue;
     if (!byId.has(r.branchId)) byId.set(r.branchId, { name: r.branchName, rows: [] });
     byId.get(r.branchId).rows.push(r);
   }

@@ -117,6 +117,7 @@
 - 23:20｜ac｜文件跟進 M4：USER_GUIDE 4.6 標籤說明、報表趨勢分頁、名詞（趨勢參考標籤／轉弱／券資比）、維運（lite、trend-returns、config trend）；PROGRESS M4 段；README 加隔日沖模組指引｜—｜f7c26b6、（本次）
 - 23:10｜ac｜克拉克反映畫面太擠；確認改版：結論先行＋分數數字塊、手機與電腦都要顧。交給 f6 實作，PLAN §6 畫面同步｜—｜（本次）
 - 23:30｜ac｜M4 重建完成：標籤 32 筆（籌碼沉澱 24、籌碼集中 6、投信認養 1、轉弱 2）；精材 20 日 −43.64% 查證為連續跌停的真實資料。克拉克要求改用流行框架 → 選 PrimeVue、換完再一起上線；交給 f6，PLAN 同步｜—｜（本次）
+- 23:45｜ac｜PrimeVue 版（f6 5b6236d）畫面確認可；共用 chunk 讓首頁多載 4.6 kB → 改成兩次建置（vite build && vite build --mode nextday），兩頁不共用 chunk，首頁 main.js 135.6 kB（gzip 47.9）＝原本 main＋base 合計，不再受 nextday 依賴影響；請 f6 把 PrimeVue 改逐元件引入、壓 nextday bundle｜build 通過｜（本次）
 - 00:50｜f6｜隔日沖頁改用 PrimeVue（克拉克同意安裝依賴；版本照 ac 指定用 v4）：
   - 依賴：primevue 4.5.5 與 @primeuix/themes 2.0.3，用 --save-exact 釘死。4.x 最新版 2026-04-08 發布；themes 2.x 是 v4 對應版。連同間接依賴共 7 個套件，都發布超過兩週。
   - 隔離：只在 src/nextday/main.js 註冊 PrimeVue 和 Tooltip。nextday.html 的 <html class="nd-dark"> 固定深色，並最先宣告 CSS layer 順序（theme, base, primevue, components, utilities），讓 Tailwind 排版 class 能蓋過元件預設。
@@ -129,3 +130,4 @@
   - 原因 1：Aura preset 會帶全部元件的 token（未壓縮 108 kB）。改成 aura/base 加上實際用到的 12 個元件 token，降到 41 kB；截圖和修改前逐像素相同。
   - 原因 2（主因）：DataTable 會固定打包 paginator、inputnumber、virtualscroller、篩選等。用 esbuild 比對，DataTable＋Column 約占 gzip 64 kB。
   - 結果：nextday.js 從 gzip 172.50 降到 164.76 kB。若把 DataTable 換成用 PrimeVue token 樣式的輕量表格，估計約 101 kB；等 ac 決定。｜（本次）
+- 23:55｜ac｜等畫面期間：① 量測 31 日 lite 讀取 3.2 秒（本機）、10 日 signals 1.0 秒，計分仍在預算內；② 12/14 收集 runs=2：上市來源 14:30:55、上櫃 14:31:26，推測第一次執行接近 30 秒上限（上櫃被時限跳過）後 Netlify 再叫一次，只補抓未完成來源，資料完整；建議 collect.budgetMs 22000→18000，待克拉克確認；③ 先 merge f6 fd0bca1（衝突僅 WORKLOG）｜test 117 通過、build 通過（首頁 gzip 47.9 kB 不變；nextday 自帶 Vue 後 194 kB）｜（本次）

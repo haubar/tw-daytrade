@@ -102,3 +102,4 @@
 - 23:10｜ac｜M4 開工（克拉克確認：S4 20 日在 22:45 才抓、出場條件當轉弱、重建歷史並加報表）。新增 strategies/trend.mjs（S3／S4／S5a／S5b 偏多與轉弱）、lite.json 精簡行情、zco20 快取、ref/trend-returns.json 與報表 trend；config 2026-12-15.1；PLAN §3.6／SCHEMA M4 同步｜test:nextday 109 通過、build 通過；背景重建 11/03–12/11｜（本次）
 - 23:20｜ac｜文件跟進 M4：USER_GUIDE 4.6 標籤說明、報表趨勢分頁、名詞（趨勢參考標籤／轉弱／券資比）、維運（lite、trend-returns、config trend）；PROGRESS M4 段；README 加隔日沖模組指引｜—｜f7c26b6、（本次）
 - 23:10｜ac｜克拉克反映畫面太擠；確認改版：結論先行＋分數數字塊、手機與電腦都要顧。交給 f6 實作，PLAN §6 畫面同步｜—｜（本次）
+- 23:30｜ac｜M4 重建完成：標籤 32 筆（籌碼沉澱 24、籌碼集中 6、投信認養 1、轉弱 2）；精材 20 日 −43.64% 查證為連續跌停的真實資料。克拉克要求改用流行框架 → 選 PrimeVue、換完再一起上線；交給 f6，PLAN 同步｜—｜（本次）

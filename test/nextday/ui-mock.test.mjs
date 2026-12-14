@@ -1,7 +1,7 @@
 // 範例資料必須完全符合 docs/nextday/SIGNAL_SCHEMA.md，清單頁才能無痛切到真實端點。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MOCK_DAYS, MOCK_INDEX, mockDay } from '../../src/nextday/mock/index.js';
+import { MOCK_CONFIG, MOCK_DAYS, MOCK_INDEX, mockDay } from '../../src/nextday/mock/index.js';
 import { loadIndex, loadSignals } from '../../src/nextday/lib/api.js';
 
 const DAY_KEYS = [
@@ -92,4 +92,17 @@ test('loadSignals／loadIndex：正常回應', async () => {
   assert.equal(ir.sample, false);
   const bad = await loadIndex(fakeFetch(500, null));
   assert.equal(bad.sample, true);
+});
+
+test('範例：放空壓力 60–69 標「試行門檻」，70 以上不標', () => {
+  const { pressureHigh, s2PressureMin } = MOCK_CONFIG.labels;
+  const s2 = Object.values(MOCK_DAYS).flatMap((d) => d.signals).filter((s) => s.strategy === 'S2');
+  assert.ok(s2.some((s) => s.flags.includes('試行門檻')), '至少一檔試行門檻');
+  for (const s of s2) {
+    assert.ok(s.pressure >= s2PressureMin, `${s.code} 壓力應 ≥ ${s2PressureMin}`);
+    assert.equal(s.flags.includes('試行門檻'), s.pressure < pressureHigh, s.code);
+  }
+  for (const s of Object.values(MOCK_DAYS).flatMap((d) => d.signals).filter((x) => x.strategy !== 'S2')) {
+    assert.ok(!s.flags.includes('試行門檻'), s.code);
+  }
 });

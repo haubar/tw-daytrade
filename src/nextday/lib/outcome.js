@@ -55,12 +55,14 @@ export function outcomeMap(day) {
 
 // ---- 報表 ----
 
+// 第一個分頁是預設：2026-12-14 決定以「建議要做的 S1」對對照組為主要比較
 export const GROUP_TABS = [
+  { id: 'control', label: '建議要做的做多 vs 對照組' },
+  { id: 'position', label: '依部位建議' },
   { id: 'strategy', label: '依策略' },
   { id: 'marketState', label: '依大盤狀態' },
   { id: 'riskLevel', label: '依風險等級' },
   { id: 'label', label: '依標籤' },
-  { id: 'control', label: '對照組' },
 ];
 
 export const SEGMENTS = [
@@ -73,14 +75,28 @@ const KEY_ORDER = {
   strategy: ['S1', 'S2', 'NONE', 'CONTROL'],
   marketState: ['bullish', 'neutral', 'bearish'],
   riskLevel: ['low', 'medium', 'high'],
+  position: ['full', 'half', 'none'],
   label: ['偏多觀察', '倒貨風險高', '多空拉鋸', '無優勢'],
-  control: ['S1', 'CONTROL'], // 端點會同時給 S1 與對照組，方便並排比較
+  // 2026-12-14 克拉克決定：以「建議要做的 S1」對對照組為主要比較，全部 S1 放最後當參考
+  control: ['S1_ACTIONABLE', 'CONTROL', 'S1'],
 };
 
+/** 對照組分頁中，只當參考、不是主要比較的列。 */
+export const SECONDARY_KEYS = { control: ['S1'] };
+
+export function isSecondaryRow(groupId, key) {
+  return (SECONDARY_KEYS[groupId] ?? []).includes(key);
+}
+
+const POSITION_PLAIN = { full: '全倉（照正常金額做）', half: '半倉（只用一半金額）', none: '不做（系統建議跳過）' };
+
 const STRATEGY_LABEL = { S1: 'S1 做多', S2: 'S2 放空', NONE: '不操作（多空拉鋸／無優勢）', CONTROL: '對照組' };
+const CONTROL_LABEL = { S1_ACTIONABLE: '建議要做的 S1 做多', S1: '全部 S1 做多（含系統建議不做的）', CONTROL: '對照組' };
 
 export function groupKeyLabel(groupId, key) {
-  if (groupId === 'strategy' || groupId === 'control') return STRATEGY_LABEL[key] ?? key;
+  if (groupId === 'control') return CONTROL_LABEL[key] ?? STRATEGY_LABEL[key] ?? key;
+  if (groupId === 'strategy') return STRATEGY_LABEL[key] ?? key;
+  if (groupId === 'position') return POSITION_PLAIN[key] ?? key;
   if (groupId === 'marketState') return `大盤${MARKET_STATE[key]?.label ?? key}`;
   if (groupId === 'riskLevel') return `風險${RISK_LEVEL[key] ?? key}`;
   return key;

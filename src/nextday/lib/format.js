@@ -95,6 +95,20 @@ export function flagTone(flag) {
   return 'risk';
 }
 
+/** 旗標的白話說明（滑鼠移上去或旁邊顯示）。沒有說明的旗標回 null。 */
+export const FLAG_HINTS = {
+  試行門檻: '放空門檻試行中，樣本還少，請保守看待（倒貨壓力 60–69 分，原本要 70 分以上）。',
+  樣本不足: '紀錄還太少，數字可能只是運氣。',
+  資料不足: '有部分資料沒抓到，分數可能偏低或偏高。',
+  補算: '這筆是事後補算的，不是當天即時產生。',
+  注意股: '被交易所列為注意股，波動可能特別大。',
+  暫停先賣後買: '這檔暫停先賣後買，當天不能用當沖放空。',
+};
+
+export function flagHint(flag) {
+  return FLAG_HINTS[flag] ?? null;
+}
+
 /** 主要風險因子：有得分的前 n 項（依得分占滿分比例，再依得分），回傳 label。 */
 export function topRiskFactors(factors, n = 2) {
   return (factors ?? [])

@@ -14,7 +14,7 @@
       </header>
 
       <GlossaryPanel
-        :terms="['進場', '停損', '賺錢比例（勝率）', '平均每次賺賠（期望值）', '最慘一次', '成本 0.435%', '對照組', '保守近似', '樣本不足', '即時／歷史重建']"
+        :terms="['進場', '停損', '賺錢比例（勝率）', '平均每次賺賠（期望值）', '最慘一次', '成本 0.435%', '建議要做的做多', '對照組', '部位建議', '保守近似', '樣本不足', '即時／歷史重建']"
       />
 
       <div class="flex flex-wrap items-center gap-2">
@@ -47,7 +47,12 @@
         </button>
       </div>
       <p v-if="groupId === 'control'" class="text-sm text-mute">
-        對照組：同一天也漲 6% 以上、量也夠、可以當沖，但觀察分點沒有大買的股票，用做多規則計算。下面把「S1 做多」和對照組放在一起比：S1 的成績要比對照組好，追分點才有意義。
+        這是最重要的比較。「建議要做的 S1 做多」是系統真的會叫你下單的做多股票（已扣掉建議「不做」的）。
+        對照組是同一天也漲 6% 以上、量也夠、可以當沖，但觀察分點沒有大買的股票，用同樣的做多規則計算。
+        建議要做的成績要比對照組好，追分點才有意義。最下面的「全部 S1」只當參考。
+      </p>
+      <p v-if="groupId === 'position'" class="text-sm text-mute">
+        系統對每檔股票建議投入多少：全倉、半倉，或乾脆不做。如果「不做」那組的成績真的比較差，代表這個建議有幫你避開虧損。
       </p>
       <p v-if="groupId === 'riskLevel'" class="text-sm text-mute">
         如果「風險高」的成績明顯比「風險低」差，代表風險分數有用。
@@ -58,11 +63,15 @@
         <li
           v-for="r in rows"
           :key="r.key"
-          class="rounded-md border bg-panel p-3"
-          :class="isSampleShort(r) ? 'border-hairline' : 'border-gold/60'"
+          class="rounded-md border p-3"
+          :class="[
+            isSampleShort(r) ? 'border-hairline' : 'border-gold/60',
+            isSecondaryRow(groupId, r.key) ? 'bg-ink opacity-80' : 'bg-panel',
+          ]"
         >
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="font-bold">{{ groupKeyLabel(groupId, r.key) }}</h3>
+            <span v-if="isSecondaryRow(groupId, r.key)" class="text-xs text-mute">參考</span>
+            <h3 :class="isSecondaryRow(groupId, r.key) ? 'text-sm text-mute' : 'font-bold'">{{ groupKeyLabel(groupId, r.key) }}</h3>
             <span v-if="isSampleShort(r)" class="rounded-sm border border-gold bg-gold/15 px-1.5 py-px text-xs font-bold text-gold">
               樣本不足，不能下結論
             </span>
@@ -118,7 +127,8 @@ import GlossaryPanel from './GlossaryPanel.vue';
 import RecentOutcomes from './RecentOutcomes.vue';
 import { changeTone, fmtInt, fmtPct, fmtTaipeiTime } from '../lib/format.js';
 import {
-  GROUP_TABS, SEGMENTS, availableSegments, describeRow, fmtYuan, groupKeyLabel, isSampleShort, perCapital, rowsFor,
+  GROUP_TABS, SEGMENTS, availableSegments, describeRow, fmtYuan, groupKeyLabel, isSampleShort, isSecondaryRow, perCapital,
+  rowsFor,
 } from '../lib/outcome.js';
 
 const props = defineProps({ report: Object, empty: Boolean });
@@ -133,7 +143,7 @@ watch(
   { immediate: true },
 );
 const segLabel = computed(() => SEGMENTS.find((s) => s.id === segment.value)?.label);
-const groupId = ref('strategy');
+const groupId = ref(GROUP_TABS[0].id);
 const rows = computed(() => rowsFor(props.report, groupId.value, segment.value));
 
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };

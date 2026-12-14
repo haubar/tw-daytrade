@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MISSING, changeTone, flagTone, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
+  MISSING, changeTone, flagHint, flagTone, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
   fmtTaipeiTime, marketStateLabel, positionLabel, riskLabel, topRiskFactors,
 } from '../../src/nextday/lib/format.js';
 
@@ -77,4 +77,10 @@ test('台北時間', () => {
   assert.equal(fmtTaipeiTime('2026-12-10T16:30:00.000Z'), '12-11 00:30');
   assert.equal(fmtTaipeiTime(null), MISSING);
   assert.equal(fmtTaipeiTime('bad'), MISSING);
+});
+
+test('旗標白話說明', () => {
+  assert.match(flagHint('試行門檻'), /放空門檻試行中.*保守看待/);
+  assert.equal(flagTone('試行門檻'), 'risk');
+  assert.equal(flagHint('不存在的旗標'), null);
 });

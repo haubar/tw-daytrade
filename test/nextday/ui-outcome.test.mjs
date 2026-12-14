@@ -1,7 +1,8 @@
 import { test } from 'node:test';
+import { GROUP_TABS } from '../../src/nextday/lib/outcome.js';
 import assert from 'node:assert/strict';
 import {
-  availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, outcomeBadge, outcomeMap,
+  availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, isSecondaryRow, outcomeBadge, outcomeMap,
   perCapital, plainSkipReason, replayRateLabel, rowsFor, summarizeNotes,
 } from '../../src/nextday/lib/outcome.js';
 import { GLOSSARY } from '../../src/nextday/lib/glossary.js';
@@ -44,7 +45,9 @@ test('rowsFor：篩範圍並依固定順序', () => {
   const rows = rowsFor(MOCK_REPORT, 'riskLevel', 'all');
   assert.deepEqual(rows.map((r) => r.key), ['low', 'medium', 'high']);
   assert.deepEqual(rowsFor(MOCK_REPORT, 'strategy', 'live'), []);
-  assert.deepEqual(rowsFor(MOCK_REPORT, 'control', 'all').map((r) => r.key), ['S1', 'CONTROL']);
+  // 主要比較是「建議要做的 S1」對對照組，全部 S1 退到最後當參考
+  assert.deepEqual(rowsFor(MOCK_REPORT, 'control', 'all').map((r) => r.key), ['S1_ACTIONABLE', 'CONTROL', 'S1']);
+  assert.deepEqual(rowsFor(MOCK_REPORT, 'position', 'all').map((r) => r.key), ['full', 'half', 'none']);
   const custom = { groups: { label: [{ key: 'Z' }, { key: '無優勢' }, { key: '偏多觀察' }] } };
   assert.deepEqual(rowsFor(custom, 'label', 'all').map((r) => r.key), ['偏多觀察', '無優勢', 'Z']);
 });
@@ -60,6 +63,25 @@ test('分組名稱白話', () => {
   assert.equal(groupKeyLabel('marketState', 'bearish'), '大盤偏空');
   assert.equal(groupKeyLabel('riskLevel', 'high'), '風險高');
   assert.equal(groupKeyLabel('label', '偏多觀察'), '偏多觀察');
+  assert.equal(groupKeyLabel('control', 'S1_ACTIONABLE'), '建議要做的 S1 做多');
+  assert.equal(groupKeyLabel('control', 'S1'), '全部 S1 做多（含系統建議不做的）');
+  assert.equal(groupKeyLabel('position', 'full'), '全倉（照正常金額做）');
+  assert.equal(groupKeyLabel('position', 'half'), '半倉（只用一半金額）');
+  assert.equal(groupKeyLabel('position', 'none'), '不做（系統建議跳過）');
+});
+
+test('報表預設先看「建議要做的做多 vs 對照組」，全部 S1 只當參考', () => {
+  assert.equal(GROUP_TABS[0].id, 'control');
+  assert.equal(GROUP_TABS[0].label, '建議要做的做多 vs 對照組');
+  assert.ok(GROUP_TABS.some((g) => g.id === 'position'));
+  assert.equal(isSecondaryRow('control', 'S1'), true);
+  assert.equal(isSecondaryRow('control', 'S1_ACTIONABLE'), false);
+  assert.equal(isSecondaryRow('strategy', 'S1'), false);
+});
+
+test('名詞解釋包含新項目', () => {
+  for (const t of ['建議要做的做多', '部位建議', '試行門檻']) assert.ok(GLOSSARY.some((g) => g.term === t), t);
+  assert.match(GLOSSARY.find((g) => g.term === '試行門檻').text, /保守看待/);
 });
 
 test('白話結論句', () => {

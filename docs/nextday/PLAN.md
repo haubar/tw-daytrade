@@ -262,6 +262,7 @@
 - 現有 lib（交易日曆、法人資料、可當沖判斷）只 import，不修改；需要改就先問。
 - 在 `feature/nextday` 分支開發。
 - 2026-12-16 調整（克拉克同意）：開放**主畫面自選股區塊**做白話分析——可改 `src/components/PersonalPanel.vue`（及其新子元件）、`src/services/api.js`（只加函式），新增端點 `watchlist-analysis`（讀 nextday store，結果快取在 `watch/{date}/{code}.json`）。主畫面其他部分（掃描榜、類股、歷史）仍不動。分支：後端 `feature/watchlist`、畫面 `feature/watchlist-ui`。
+- 2026-12-16 調整（克拉克回報自選股搜尋出現「部分行情來源無法讀取：timeout」）：修改既有端點 `stock-search`——Netlify 主機連櫃買 openapi 常逾時，即時來源失敗的市場改用 nextday store 最近交易日的 stocks.json 補上（補到就不顯示錯誤）；有來源失敗時快取只留 30 秒（原本 5 分鐘）。
 
 目錄：
 

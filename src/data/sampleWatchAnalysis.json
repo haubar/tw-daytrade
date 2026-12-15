@@ -1,0 +1,705 @@
+{
+  "date": "2026-12-15",
+  "tradeDate": "2026-12-16",
+  "market": {
+    "state": "bearish",
+    "label": "偏空",
+    "reasons": [
+      "加權跌 -2.5%（≤ -1.5%）",
+      "上漲家數比例 19.98%（< 30%）"
+    ]
+  },
+  "items": [
+    {
+      "code": "2330",
+      "name": "台積電",
+      "market": "TWSE",
+      "industry": "半導體",
+      "found": true,
+      "price": {
+        "close": 2000,
+        "changePct": -2.44,
+        "open": 2000,
+        "high": 2015,
+        "low": 1995
+      },
+      "volume": {
+        "lots": 36161,
+        "avg5Lots": 33309,
+        "ratio": 1.09,
+        "label": "正常"
+      },
+      "trend": {
+        "ma5": 2058,
+        "ma20": 2150.75,
+        "above5": false,
+        "above20": false,
+        "ma20Rising": false,
+        "label": "空頭：在往下走的月線之下",
+        "tone": "bad"
+      },
+      "chips": {
+        "foreign5Lots": -23186,
+        "trust5Lots": -1547,
+        "foreignStreak": -1,
+        "trustStreak": -2,
+        "marginChangeLots": 940,
+        "margin5dPct": 3.8,
+        "shortRatioPct": 0.1
+      },
+      "branches": [
+        {
+          "name": "美林",
+          "verb": "賣",
+          "label": "1,272 張／25.43 億"
+        },
+        {
+          "name": "凱基-台北",
+          "verb": "買",
+          "label": "559 張／11.18 億"
+        },
+        {
+          "name": "摩根大通",
+          "verb": "賣",
+          "label": "約 240 張／4.80 億"
+        },
+        {
+          "name": "凱基-松山",
+          "verb": "賣",
+          "label": "19 張／3,655 萬"
+        },
+        {
+          "name": "元大-土城永寧",
+          "verb": "買",
+          "label": "約 8 張／1,681 萬"
+        }
+      ],
+      "nextday": {
+        "inList": false,
+        "strategy": null,
+        "label": null,
+        "position": null,
+        "riskScore": 23.7,
+        "riskLevel": "low",
+        "riskReasons": [
+          "大盤偏空"
+        ]
+      },
+      "trendTags": [],
+      "warnings": [
+        {
+          "text": "千金股",
+          "hint": "股價 2,000 元，一張就要上百萬，隔日沖清單不列。"
+        }
+      ],
+      "points": [
+        {
+          "topic": "量能",
+          "tone": "info",
+          "text": "成交 3.6 萬張，是前 5 天平均的 1.1 倍（正常）。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "收盤 2,000 元在 20 日均線（月線）2,150.75 元之下，中期趨勢偏弱。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "跌破 5 日均線 2,058 元，短線轉弱。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "外資今天賣超，近 5 天合計賣超 2.3 萬張。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "投信今天賣超，近 5 天合計賣超 1,547 張。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "融資（散戶借錢買）今天增加 940 張，5 天增加 3.8%。"
+        },
+        {
+          "topic": "分點",
+          "tone": "warn",
+          "text": "今天觀察中的隔日沖分點有進出：美林 賣 1,272 張／25.43 億、凱基-台北 買 559 張／11.18 億、摩根大通 賣 約 240 張／4.80 億。其中買進的凱基-台北、元大-土城永寧習慣隔天就賣出，明天開盤後可能有賣壓。"
+        },
+        {
+          "topic": "當沖",
+          "tone": "info",
+          "text": "不在明天的隔日沖清單。如果要當沖，風險低（主因：大盤偏空）。"
+        },
+        {
+          "topic": "警示",
+          "tone": "warn",
+          "text": "千金股：股價 2,000 元，一張就要上百萬，隔日沖清單不列。"
+        }
+      ],
+      "summary": {
+        "tone": "bad",
+        "text": "偏弱：月線之下、短線轉弱，先觀望比較安全。大盤偏空，短線操作要保守。注意：千金股。"
+      },
+      "badges": [
+        {
+          "tone": "warn",
+          "text": "千金股"
+        },
+        {
+          "tone": "bad",
+          "text": "月線之下"
+        },
+        {
+          "tone": "bad",
+          "text": "短線轉弱"
+        }
+      ]
+    },
+    {
+      "code": "2603",
+      "name": "長榮",
+      "market": "TWSE",
+      "industry": "航運",
+      "found": true,
+      "price": {
+        "close": 247,
+        "changePct": -1.79,
+        "open": 249,
+        "high": 251,
+        "low": 243
+      },
+      "volume": {
+        "lots": 11408,
+        "avg5Lots": 7214,
+        "ratio": 1.58,
+        "label": "量增"
+      },
+      "trend": {
+        "ma5": 254.5,
+        "ma20": 253.85,
+        "above5": false,
+        "above20": false,
+        "ma20Rising": false,
+        "label": "空頭：在往下走的月線之下",
+        "tone": "bad"
+      },
+      "chips": {
+        "foreign5Lots": -12198,
+        "trust5Lots": 8315,
+        "foreignStreak": -4,
+        "trustStreak": 9,
+        "marginChangeLots": 245,
+        "margin5dPct": -5.1,
+        "shortRatioPct": 5.8
+      },
+      "branches": [
+        {
+          "name": "美林",
+          "verb": "賣",
+          "label": "2,025 張／4.98 億"
+        },
+        {
+          "name": "凱基-台北",
+          "verb": "賣",
+          "label": "約 316 張／7,811 萬"
+        },
+        {
+          "name": "摩根大通",
+          "verb": "賣",
+          "label": "254 張／6,237 萬"
+        },
+        {
+          "name": "凱基-松山",
+          "verb": "買",
+          "label": "約 5 張／125 萬"
+        }
+      ],
+      "nextday": {
+        "inList": false,
+        "strategy": null,
+        "label": null,
+        "position": null,
+        "riskScore": 24.7,
+        "riskLevel": "low",
+        "riskReasons": [
+          "大盤偏空"
+        ]
+      },
+      "trendTags": [
+        {
+          "id": "S3",
+          "name": "投信認養",
+          "direction": "weakening",
+          "horizon": "5–20 日",
+          "reasons": [
+            "跌破 10 日線"
+          ],
+          "flags": [
+            "2026-12-10 曾標投信認養"
+          ]
+        }
+      ],
+      "warnings": [],
+      "points": [
+        {
+          "topic": "量能",
+          "tone": "info",
+          "text": "成交 1.1 萬張，是前 5 天平均的 1.6 倍（量增）。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "收盤 247 元在 20 日均線（月線）253.85 元之下，中期趨勢偏弱。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "跌破 5 日均線 254.5 元，短線轉弱。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "bad",
+          "text": "外資連續賣超 4 天，近 5 天合計賣超 1.2 萬張。外資持續賣出，股價容易被壓著，要小心。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "good",
+          "text": "投信連續買超 9 天，近 5 天合計買超 8,315 張。投信（基金）連續買進，常代表正在建立部位，是偏多的訊號。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "融資（散戶借錢買）今天增加 245 張，5 天減少 5.1%。"
+        },
+        {
+          "topic": "分點",
+          "tone": "warn",
+          "text": "今天觀察中的隔日沖分點有進出：美林 賣 2,025 張／4.98 億、凱基-台北 賣 約 316 張／7,811 萬、摩根大通 賣 254 張／6,237 萬。其中買進的凱基-松山習慣隔天就賣出，明天開盤後可能有賣壓。"
+        },
+        {
+          "topic": "當沖",
+          "tone": "info",
+          "text": "不在明天的隔日沖清單。如果要當沖，風險低（主因：大盤偏空）。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "「投信認養」轉弱：跌破 10 日線。原本偏多的理由可能不成立了。"
+        }
+      ],
+      "summary": {
+        "tone": "bad",
+        "text": "偏弱：月線之下、外資連賣 4 天、短線轉弱，先觀望比較安全。大盤偏空，短線操作要保守。"
+      },
+      "badges": [
+        {
+          "tone": "good",
+          "text": "投信連買 9 天"
+        },
+        {
+          "tone": "bad",
+          "text": "月線之下"
+        },
+        {
+          "tone": "bad",
+          "text": "外資連賣 4 天"
+        }
+      ]
+    },
+    {
+      "code": "1303",
+      "name": "南亞",
+      "market": "TWSE",
+      "industry": "塑膠",
+      "found": true,
+      "price": {
+        "close": 186.5,
+        "changePct": -7.44,
+        "open": 195,
+        "high": 200.5,
+        "low": 185
+      },
+      "volume": {
+        "lots": 82825,
+        "avg5Lots": 68534,
+        "ratio": 1.21,
+        "label": "正常"
+      },
+      "trend": {
+        "ma5": 219.3,
+        "ma20": 237.98,
+        "above5": false,
+        "above20": false,
+        "ma20Rising": false,
+        "label": "空頭：在往下走的月線之下",
+        "tone": "bad"
+      },
+      "chips": {
+        "foreign5Lots": 5036,
+        "trust5Lots": -17648,
+        "foreignStreak": 1,
+        "trustStreak": -3,
+        "marginChangeLots": -2136,
+        "margin5dPct": -7.8,
+        "shortRatioPct": 5.8
+      },
+      "branches": [
+        {
+          "name": "摩根大通",
+          "verb": "賣",
+          "label": "1,164 張／2.21 億"
+        },
+        {
+          "name": "美林",
+          "verb": "買",
+          "label": "303 張／5,566 萬"
+        },
+        {
+          "name": "凱基-台北",
+          "verb": "賣",
+          "label": "約 278 張／5,178 萬"
+        },
+        {
+          "name": "凱基-松山",
+          "verb": "買",
+          "label": "36 張／673 萬"
+        },
+        {
+          "name": "元大-土城永寧",
+          "verb": "買",
+          "label": "23 張／466 萬"
+        }
+      ],
+      "nextday": {
+        "inList": false,
+        "strategy": null,
+        "label": null,
+        "position": null,
+        "riskScore": 59.2,
+        "riskLevel": "medium",
+        "riskReasons": [
+          "當沖率（當沖量 ÷ 成交量）",
+          "近 5 日平均振幅",
+          "大盤偏空"
+        ]
+      },
+      "trendTags": [],
+      "warnings": [],
+      "points": [
+        {
+          "topic": "量能",
+          "tone": "info",
+          "text": "成交 8.3 萬張，是前 5 天平均的 1.2 倍（正常）。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "收盤 186.5 元在 20 日均線（月線）237.98 元之下，中期趨勢偏弱。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "跌破 5 日均線 219.3 元，短線轉弱。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "外資今天買超，近 5 天合計買超 5,036 張。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "bad",
+          "text": "投信連續賣超 3 天，近 5 天合計賣超 1.8 萬張。投信（基金）持續賣出，可能在調節持股，要小心。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "融資（散戶借錢買）今天減少 2,136 張，5 天減少 7.8%。"
+        },
+        {
+          "topic": "分點",
+          "tone": "warn",
+          "text": "今天觀察中的隔日沖分點有進出：摩根大通 賣 1,164 張／2.21 億、美林 買 303 張／5,566 萬、凱基-台北 賣 約 278 張／5,178 萬。其中買進的美林、凱基-松山、元大-土城永寧習慣隔天就賣出，明天開盤後可能有賣壓。"
+        },
+        {
+          "topic": "當沖",
+          "tone": "info",
+          "text": "不在明天的隔日沖清單。如果要當沖，風險中（主因：當沖率（當沖量 ÷ 成交量）、近 5 日平均振幅、大盤偏空）。"
+        }
+      ],
+      "summary": {
+        "tone": "bad",
+        "text": "偏弱：月線之下、投信連賣 3 天、短線轉弱，先觀望比較安全。大盤偏空，短線操作要保守。"
+      },
+      "badges": [
+        {
+          "tone": "bad",
+          "text": "月線之下"
+        },
+        {
+          "tone": "bad",
+          "text": "投信連賣 3 天"
+        },
+        {
+          "tone": "bad",
+          "text": "短線轉弱"
+        }
+      ]
+    },
+    {
+      "code": "2471",
+      "name": "資通",
+      "market": "TWSE",
+      "industry": "資訊服務",
+      "found": true,
+      "price": {
+        "close": 91.9,
+        "changePct": 9.93,
+        "open": 91.9,
+        "high": 91.9,
+        "low": 85.2
+      },
+      "volume": {
+        "lots": 27873,
+        "avg5Lots": 27373,
+        "ratio": 1.02,
+        "label": "正常"
+      },
+      "trend": {
+        "ma5": 81.26,
+        "ma20": 72.22,
+        "above5": true,
+        "above20": true,
+        "ma20Rising": true,
+        "label": "多頭：站在往上走的月線之上",
+        "tone": "good"
+      },
+      "chips": {
+        "foreign5Lots": 878,
+        "trust5Lots": 0,
+        "foreignStreak": 2,
+        "trustStreak": 0,
+        "marginChangeLots": -192,
+        "margin5dPct": -0.7,
+        "shortRatioPct": 34.5
+      },
+      "branches": [
+        {
+          "name": "凱基-台北",
+          "verb": "買",
+          "label": "約 464 張／4,268 萬"
+        }
+      ],
+      "nextday": {
+        "inList": true,
+        "strategy": "S1",
+        "label": "偏多觀察",
+        "position": "none",
+        "riskScore": 88.9,
+        "riskLevel": "high",
+        "riskReasons": [
+          "當沖率（當沖量 ÷ 成交量）",
+          "近 5 日平均振幅",
+          "近 3 日累計漲幅／連續漲停",
+          "T 日被公布注意",
+          "大盤偏空"
+        ]
+      },
+      "trendTags": [],
+      "warnings": [
+        {
+          "text": "注意股",
+          "hint": "交易所公布的注意股票，代表最近漲跌或成交量異常，波動可能很大。"
+        }
+      ],
+      "points": [
+        {
+          "topic": "量能",
+          "tone": "info",
+          "text": "成交 2.8 萬張，是前 5 天平均的 1.0 倍（正常）。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "good",
+          "text": "收盤 91.9 元在 20 日均線（月線）72.22 元之上，而且月線往上走，中期趨勢偏多。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "good",
+          "text": "站在 5 日均線 81.26 元之上，短線偏強。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "外資今天買超，近 5 天合計買超 878 張。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "融資（散戶借錢買）今天減少 192 張，5 天減少 0.7%。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "券資比 34.5%（放空的張數 ÷ 融資張數），放空的人很多；股價若往上，可能出現軋空（放空的人被迫買回）。"
+        },
+        {
+          "topic": "分點",
+          "tone": "warn",
+          "text": "今天觀察中的隔日沖分點有進出：凱基-台北 買 約 464 張／4,268 萬。其中買進的凱基-台北習慣隔天就賣出，明天開盤後可能有賣壓。"
+        },
+        {
+          "topic": "當沖",
+          "tone": "warn",
+          "text": "在明天（2026-12-16）的隔日沖清單：偏多觀察・建議不做。詳細進出場價位請看隔日沖頁。"
+        },
+        {
+          "topic": "警示",
+          "tone": "warn",
+          "text": "注意股：交易所公布的注意股票，代表最近漲跌或成交量異常，波動可能很大。"
+        }
+      ],
+      "summary": {
+        "tone": "good",
+        "text": "偏強：站上月線、短線偏強。大盤偏空，短線操作要保守。注意：注意股。"
+      },
+      "badges": [
+        {
+          "tone": "warn",
+          "text": "注意股"
+        },
+        {
+          "tone": "info",
+          "text": "隔日沖：偏多觀察"
+        },
+        {
+          "tone": "good",
+          "text": "站上月線"
+        }
+      ]
+    },
+    {
+      "code": "2610",
+      "name": "華航",
+      "market": "TWSE",
+      "industry": "航運",
+      "found": true,
+      "price": {
+        "close": 21.5,
+        "changePct": -3.15,
+        "open": 21.8,
+        "high": 21.9,
+        "low": 21
+      },
+      "volume": {
+        "lots": 34997,
+        "avg5Lots": 39430,
+        "ratio": 0.89,
+        "label": "正常"
+      },
+      "trend": {
+        "ma5": 21.18,
+        "ma20": 21.67,
+        "above5": true,
+        "above20": false,
+        "ma20Rising": false,
+        "label": "空頭：在往下走的月線之下",
+        "tone": "bad"
+      },
+      "chips": {
+        "foreign5Lots": -9343,
+        "trust5Lots": 22113,
+        "foreignStreak": -1,
+        "trustStreak": 2,
+        "marginChangeLots": 582,
+        "margin5dPct": -3,
+        "shortRatioPct": 0.5
+      },
+      "branches": [
+        {
+          "name": "美林",
+          "verb": "買",
+          "label": "345 張／約 742 萬"
+        }
+      ],
+      "nextday": {
+        "inList": false,
+        "strategy": null,
+        "label": null,
+        "position": null,
+        "riskScore": 39.6,
+        "riskLevel": "low",
+        "riskReasons": [
+          "當沖率（當沖量 ÷ 成交量）",
+          "大盤偏空"
+        ]
+      },
+      "trendTags": [],
+      "warnings": [],
+      "points": [
+        {
+          "topic": "量能",
+          "tone": "info",
+          "text": "成交 3.5 萬張，是前 5 天平均的 0.9 倍（正常）。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "bad",
+          "text": "收盤 21.5 元在 20 日均線（月線）21.67 元之下，中期趨勢偏弱。"
+        },
+        {
+          "topic": "趨勢",
+          "tone": "good",
+          "text": "站在 5 日均線 21.18 元之上，短線偏強。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "外資今天賣超，近 5 天合計賣超 9,343 張。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "投信今天買超，近 5 天合計買超 2.2 萬張。"
+        },
+        {
+          "topic": "籌碼",
+          "tone": "info",
+          "text": "融資（散戶借錢買）今天增加 582 張，5 天減少 3%。"
+        },
+        {
+          "topic": "分點",
+          "tone": "warn",
+          "text": "今天觀察中的隔日沖分點有進出：美林 買 345 張／約 742 萬。其中買進的美林習慣隔天就賣出，明天開盤後可能有賣壓。"
+        },
+        {
+          "topic": "當沖",
+          "tone": "info",
+          "text": "不在明天的隔日沖清單。如果要當沖，風險低（主因：當沖率（當沖量 ÷ 成交量）、大盤偏空）。"
+        }
+      ],
+      "summary": {
+        "tone": "neutral",
+        "text": "多空互見：短線偏強；月線之下，方向還不明確。大盤偏空，短線操作要保守。"
+      },
+      "badges": [
+        {
+          "tone": "bad",
+          "text": "月線之下"
+        },
+        {
+          "tone": "good",
+          "text": "短線偏強"
+        }
+      ]
+    },
+    {
+      "code": "0050",
+      "found": false,
+      "reason": "2026-12-15 沒有這檔的行情（可能是 ETF、權證或剛上市）"
+    }
+  ]
+}

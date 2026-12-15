@@ -1,6 +1,5 @@
 import { addToSharedWatchlist, getSharedWatchlist, removeFromSharedWatchlist } from './lib/watchlist.mjs';
-import { loadMarketQuotes } from './lib/market-quotes.mjs';
-import { findQuoteByCode } from './lib/stock-search.mjs';
+import { verifyStock } from './lib/market-quotes.mjs';
 import { jsonResponse } from './lib/http.mjs';
 
 export default async (req) => {
@@ -10,12 +9,10 @@ export default async (req) => {
 
     const body = await req.json();
     if (req.method === 'POST') {
-      // 與搜尋共用行情（即時來源失敗的市場用隔日沖收集的行情補上，2026-12-16）
-      const { quotes } = await loadMarketQuotes();
-      const verified = findQuoteByCode(quotes, body?.code, body?.market);
+      // 確認股票存在：先查隔日沖收集的行情，找不到再即時單獨查證交所／櫃買（2026-12-16）
+      const { quote: verified, unavailable } = await verifyStock(body?.code);
       if (!verified) {
-        const sourceFailure = quotes.length === 0;
-        return jsonResponse({ error: sourceFailure ? '目前無法取得上市／上櫃行情，暫時無法確認這檔股票。' : '找不到這檔股票的有效行情，請重新搜尋後再加入。' }, sourceFailure ? 503 : 400);
+        return jsonResponse({ error: unavailable ? '目前無法取得上市／上櫃行情，暫時無法確認這檔股票，請稍後再試。' : '找不到這檔股票的有效行情，請重新搜尋後再加入。' }, unavailable ? 503 : 400);
       }
       return jsonResponse(await addToSharedWatchlist({
         ...body,

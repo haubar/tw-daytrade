@@ -226,3 +226,33 @@ Blobs key：`day/{date}/signals.json`
 - Signal 可能有 `updatedAt`（ISO 時間）與旗標「更新」：18:45 時標「資料不足」，在 20:45 或 22:45 資料補齊後重算。重算後若已齊全，不再帶「資料不足」。
 - 「補算」仍代表 18:45 之後才出現的新候選股（`backfilled: true`）。
 - SignalDay 的 `filledAt` 是最後一次補算的時間（20:45 或 22:45）。
+
+## 自選股分析（2026-12-16）
+
+`GET /.netlify/functions/watchlist-analysis?codes=2330,2603`（最多 30 檔）。資料日為最近一個已收集的交易日；同一資料日、同版訊號與設定的結果快取在 Blobs `watch/{date}/{code}.json`。
+
+```js
+{
+  date, tradeDate,
+  market: { state: 'bullish'|'neutral'|'bearish'|null, label, reasons: [string] },
+  items: [{
+    code, name, market: 'TWSE'|'TPEx', industry,
+    found: true,                       // false 時只有 code 與 reason
+    price: { close, changePct, open, high, low },
+    volume: { lots, avg5Lots, ratio, label: '爆量'|'量增'|'正常'|'量縮'|null },   // ratio＝今天 ÷ 前 5 日平均
+    trend: { ma5, ma20, above5, above20, ma20Rising, label, tone: 'good'|'bad'|'neutral' },
+    chips: { foreign5Lots, trust5Lots, foreignStreak, trustStreak, marginChangeLots, margin5dPct, shortRatioPct },
+                                       // streak：正＝連買天數、負＝連賣天數；單位張
+    branches: [{ name, verb: '買'|'賣', label: '1,230 張／2.50 億' }],   // 觀察分點今天的進出（依金額排）
+    nextday: { inList, strategy, label, position, riskScore, riskLevel, riskReasons: [string] },
+                                       // 不在清單時用 scoreRisk（做多方向）即時算當沖風險
+    trendTags: [TrendTag],             // 在清單沿用訊號；不在清單即時算（S4 需集中度，不會出現）
+    warnings: [{ text, hint }],        // 注意股、處置股（T+1）、不能當沖、暫停先賣後買、千金股
+    points: [{ topic: '趨勢'|'量能'|'籌碼'|'分點'|'當沖'|'警示', tone: 'good'|'bad'|'warn'|'info', text }],
+    summary: { tone: 'good'|'bad'|'neutral', text },
+    badges: [{ tone, text }],          // 最多 3 個：警示優先，再來隔日沖清單、權重高的好壞項目
+  }]
+}
+```
+
+判斷規則：月線（20 日）上且往上＝好（權重 2）、月線下＝壞（2）；5 日線上下（1）；外資／投信連買賣 ≥3 天（2）；爆量上漲／下跌（1）；融資今天與 5 日同方向且 5 日變動 ≥5%，搭配股價反向（1）；趨勢參考標籤偏多／轉弱（1）。好壞權重相差 ≥2 判偏強／偏弱，否則多空互見。

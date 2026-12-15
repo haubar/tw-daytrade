@@ -200,3 +200,6 @@
 
 ## 2026-12-15 ac：給小白看的重點標示
 - 23:30｜ac｜克拉克：分點有的寫張數有的寫金額 → 選「兩個都寫」；股價與漲跌要粗體放名稱旁；「進場條件、倒貨壓力那塊要把重點標出來，這系統是給股市小白用」。卡片第一行收盤價＋▲▼漲跌加粗緊跟名稱；分點一律「張數／金額」，缺項用收盤價換算標「約」、排序改用換算後金額，nextday-data branches 補 close；進場條件改「明天怎麼做」四步驟，開盤區間／不做價位／停損價換成實際價格；因子表標「主因」、0 分淡化、加白話說明；分點表合併欄位、前三大加粗；觀察分點頁每列加收盤價。順手修正 entry.limitUpPrice 原為 T 日漲停價（改 T+1）。PLAN §6、USER_GUIDE 4.4／6 同步｜test 134、build 通過；手機 400px／電腦 1200px 截圖檢查｜7a528e6
+
+## 2026-12-16 ac：自選股白話分析（後端）
+- 00:40｜ac｜克拉克要求主畫面自選股加小白看得懂的分析；確認：當沖＋短中期都看、舊資料收進「進階資料」、隔離規則只開放自選股區塊。分工：後端 ac（feature/watchlist）、畫面 tw-daytrade-22（feature/watchlist-ui）。新增 lib/nextday/watch.mjs（analyzeStock 純函式、loadWatchAnalysis 讀 Blobs＋快取 watch/{date}/{code}.json）、端點 watchlist-analysis；score.mjs 匯出 loadLite；PLAN 隔離規則與決定、SIGNAL_SCHEMA 格式同步｜test 141（新增 watch.test.mjs 7 項）；正式資料抽查 2603／2471／1303／2610 結論合理｜（本次）

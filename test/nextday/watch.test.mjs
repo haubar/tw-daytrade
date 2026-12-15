@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeStock, branchLabel, streak } from '../../netlify/functions/lib/nextday/watch.mjs';
+import config from '../../config/nextday.json' with { type: 'json' };
+
+// 產生 25 日序列：收盤由 start 每日 +step，最後一日可覆寫
+function series(n, { start = 100, step = 1, volume = 1_000_000, trustNet = 0, foreignNet = 0, marginBal = 1000 } = {}) {
+  return Array.from({ length: n }, (_, k) => {
+    const close = start + step * k;
+    return { date: `2026-11-${String(k + 1).padStart(2, '0')}`, close, high: close + 1, low: close - 1, volume, trustNet, foreignNet, marginBal, shortBal: 10, changePct: k ? (step / (close - step)) * 100 : 0 };
+  });
+}
+const stockFrom = (s, extra = {}) => {
+  const t = s.at(-1);
+  return {
+    code: '9999', name: '測試', market: 'TWSE', industry: '電子', open: t.close, high: t.high, low: t.low, close: t.close,
+    prevClose: s.at(-2).close, changePct: t.changePct, volume: t.volume, value: 5e8, dayTradeShares: 100_000,
+    foreignNet: t.foreignNet, trustNet: t.trustNet, marginBal: t.marginBal, marginPrevBal: s.at(-2).marginBal, shortBal: 10,
+    attention: false, disposal: [], dayTradeEligible: true, suspendShortFirst: false, ...extra,
+  };
+};
+
+test('streak：連買為正、連賣為負', () => {
+  assert.equal(streak([1, -2, 3, 4, 5]), 3);
+  assert.equal(streak([5, -1, -2]), -2);
+  assert.equal(streak([1, 0]), 0);
+  assert.equal(streak([1, null]), null);
+});
+
+test('branchLabel：缺的一項用收盤價換算標「約」', () => {
+  assert.equal(branchLabel({ netLots: 345, netAmtK: null }, 21.5), '345 張／約 742 萬');
+  assert.equal(branchLabel({ netLots: null, netAmtK: -62065 }, 100), '約 621 張／6,207 萬');
+  assert.equal(branchLabel({ netLots: null, netAmtK: null }, 100), null);
+});
+
+test('多頭＋投信連買 → 偏強，標籤與重點正確', () => {
+  const s = series(25, { trustNet: 500_000 });
+  const r = analyzeStock({ stock: stockFrom(s), series: s, market: { state: 'bullish' }, tradeDate: '2026-11-26' }, config);
+  assert.equal(r.trend.tone, 'good');
+  assert.equal(r.chips.trustStreak, 25);
+  assert.equal(r.summary.tone, 'good');
+  assert.match(r.summary.text, /^偏強/);
+  assert.ok(r.badges.some((b) => b.text === '投信連買 25 天'));
+  assert.ok(r.points.some((p) => p.topic === '趨勢' && /月線/.test(p.text)));
+  assert.equal(r.nextday.inList, false);
+  assert.ok(['low', 'medium', 'high'].includes(r.nextday.riskLevel));
+});
+
+test('空頭＋外資連賣＋大盤偏空 → 偏弱，結論提醒大盤', () => {
+  const s = series(25, { start: 200, step: -2, foreignNet: -800_000 });
+  const r = analyzeStock({ stock: stockFrom(s), series: s, market: { state: 'bearish' }, tradeDate: '2026-11-26' }, config);
+  assert.equal(r.summary.tone, 'bad');
+  assert.match(r.summary.text, /大盤偏空/);
+  assert.ok(r.points.some((p) => p.tone === 'bad' && /外資連續賣超/.test(p.text)));
+});
+
+test('警示：注意股、不能當沖、千金股都列出並放在標籤最前面', () => {
+  const s = series(25, { start: 1100 });
+  const r = analyzeStock({ stock: stockFrom(s, { attention: true, dayTradeEligible: false }), series: s, market: {}, tradeDate: '2026-11-26' }, config);
+  assert.deepEqual(r.warnings.map((w) => w.text), ['注意股', '不能當沖', '千金股']);
+  assert.deepEqual(r.badges.map((b) => b.text), ['注意股', '不能當沖', '千金股']);
+});
+
+test('在隔日沖清單：沿用訊號的策略、部位與趨勢標籤', () => {
+  const s = series(25);
+  const signal = { strategy: 'S1', label: '偏多觀察', position: 'half', risk: 45, riskLevel: 'medium', factors: { risk: [{ label: '當沖率', score: 25, max: 25 }] }, trendTags: [] };
+  const r = analyzeStock({ stock: stockFrom(s), series: s, signal, market: {}, tradeDate: '2026-11-26' }, config);
+  assert.deepEqual(r.nextday, { inList: true, strategy: 'S1', label: '偏多觀察', position: 'half', riskScore: 45, riskLevel: 'medium', riskReasons: ['當沖率'] });
+  assert.ok(r.badges.some((b) => b.text === '隔日沖：偏多觀察'));
+});
+
+test('分點：只點名買進的分點會有隔天賣壓', () => {
+  const s = series(25);
+  const rows = [{ branchName: '美林', netLots: 500, netAmtK: 60000 }, { branchName: '摩根大通', netLots: -200, netAmtK: -24000 }];
+  const r = analyzeStock({ stock: stockFrom(s), series: s, branchRows: rows, market: {}, tradeDate: '2026-11-26' }, config);
+  assert.deepEqual(r.branches.map((b) => `${b.name}${b.verb}`), ['美林買', '摩根大通賣']);
+  const p = r.points.find((x) => x.topic === '分點');
+  assert.equal(p.tone, 'warn');
+  assert.match(p.text, /其中買進的美林習慣隔天就賣出/);
+});

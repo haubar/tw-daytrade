@@ -107,6 +107,9 @@ test('籌碼「這代表什麼」', () => {
   assert.match(marginMeaning(100, 2), /變多/);
   assert.match(marginMeaning(-312, -1.8), /退場/);
   assert.equal(marginMeaning(null, null), '沒有資料。');
+  // 今天與 5 天方向相反：不下結論
+  assert.match(marginMeaning(245, -5.1), /方向還不明確/);
+  assert.match(marginMeaning(-100, 3), /方向還不明確/);
   assert.match(shortRatioMeaning(34.5), /軋空/);
   assert.match(shortRatioMeaning(3.2), /偏低/);
   assert.equal(shortRatioTone(34.5), 'warn');

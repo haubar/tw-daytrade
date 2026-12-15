@@ -108,6 +108,12 @@ export const institutionMeaning = (who, lots5, streak) => {
 export const marginMeaning = (changeLots, pct5) => {
   if (!isNum(changeLots) && !isNum(pct5)) return '沒有資料。';
   const base = isNum(pct5) ? Number(pct5) : Number(changeLots);
+  // 今天與近 5 天方向相反：不下結論，避免「今天增加」卻寫「散戶退場」
+  if (isNum(changeLots) && isNum(pct5) && Number(changeLots) * Number(pct5) < 0) {
+    return Number(pct5) < 0
+      ? '近 5 天借錢買的散戶在減少，今天又有人借錢買進，方向還不明確。'
+      : '近 5 天借錢買的散戶在增加，今天有一部分退場，方向還不明確。';
+  }
   if (base > 0) {
     return isNum(pct5) && Number(pct5) >= 10
       ? '借錢買的散戶近一週明顯變多，股價一旦轉弱，容易出現斷頭賣壓。'

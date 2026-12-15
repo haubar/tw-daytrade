@@ -260,8 +260,16 @@ async function jumpToSignal(code) {
   setTimeout(() => el.classList.remove('nd-flash'), 2000);
 }
 
-watch(date, (d) => {
+// 從外部連進來的 #nd-card-代號（例如主畫面自選股的「看隔日沖卡片」）：第一次載入清單後跳到那張卡片
+let pendingCard = /^#nd-card-([0-9A-Z]+)$/i.exec(window.location.hash)?.[1] ?? null;
+
+watch(date, async (d) => {
   showOther.value = false;
-  loadDay(d);
+  await loadDay(d);
+  if (pendingCard) {
+    const code = pendingCard;
+    pendingCard = null;
+    await jumpToSignal(code);
+  }
 });
 </script>

@@ -169,3 +169,70 @@ export const POSITION_TAG = {
   half: { severity: 'warn', icon: 'pi pi-circle-fill' },
   none: { severity: 'secondary', icon: 'pi pi-ban' },
 };
+
+// ---------- 價格換算（給小白看：百分比直接換成「幾元」） ----------
+
+/** 台股升降單位（與後端 strategies/util.mjs 相同）。 */
+export function tickSize(price) {
+  if (price < 10) return 0.01;
+  if (price < 50) return 0.05;
+  if (price < 100) return 0.1;
+  if (price < 500) return 0.5;
+  if (price < 1000) return 1;
+  return 5;
+}
+
+/** 價格取到有效價位：dir='down' 往下、'up' 往上。 */
+export function roundTick(price, dir = 'down') {
+  if (!isNum(price) || price <= 0) return null;
+  const tick = tickSize(price);
+  const steps = Math.round((price / tick) * 1e6) / 1e6;
+  const n = dir === 'up' ? Math.ceil(steps) : Math.floor(steps);
+  return Math.round(n * tick * 100) / 100;
+}
+
+/** 以 close 為基準的漲停價（隔天的漲停價）。 */
+export const nextLimitUp = (close) => (isNum(close) ? roundTick(close * 1.1, 'down') : null);
+
+/**
+ * 進場條件換成實際價格（以 T 日收盤為基準）。
+ * @returns {{ side, openLo, openHi, skipAbove, limitUp, stopPct, stopExample:{entry,stop}|null } | null}
+ */
+export function entryPrices(signal) {
+  const e = signal?.entry;
+  const close = signal?.close;
+  if (!e || !isNum(close)) return null;
+  const at = (pct, dir) => roundTick(close * (1 + pct / 100), dir);
+  const range = Array.isArray(e.openRangePct) && e.openRangePct.every(isNum) ? e.openRangePct : null;
+  const m = String(e.stopLoss ?? '').match(/虧\s*(\d+(?:\.\d+)?)\s*%/);
+  const stopPct = m ? Number(m[1]) : null;
+  const short = e.side === 'short';
+  return {
+    side: e.side,
+    openLo: range ? at(range[0], 'up') : null,
+    openHi: range ? at(range[1], 'down') : null,
+    skipAbove: isNum(e.skipIfOpenAbovePct) ? at(e.skipIfOpenAbovePct, 'down') : null,
+    limitUp: nextLimitUp(close),
+    stopPct,
+    // 舉例：用收盤價進場，虧 stopPct% 的價位。取「先碰到的那一檔」比較保守：做多往上取、放空往下取
+    stopExample: stopPct === null ? null : { entry: close, stop: roundTick(close * (1 + (short ? stopPct : -stopPct) / 100), short ? 'down' : 'up') },
+  };
+}
+
+/**
+ * 因子表的重點：得分達滿分一半以上（且 > 0）為「主因」，0 分為「沒影響」。
+ * @returns {'key'|'zero'|null}
+ */
+export function factorEmphasis(f) {
+  if (!f || f.missing || !isNum(f.score) || !isNum(f.max) || f.max <= 0) return null;
+  if (f.score <= 0) return 'zero';
+  return f.score / f.max >= 0.5 ? 'key' : null;
+}
+
+/** 主因（依得分占比由大到小）的 label。 */
+export function keyFactors(factors) {
+  return (factors ?? [])
+    .filter((f) => factorEmphasis(f) === 'key')
+    .sort((a, b) => b.score / b.max - a.score / a.max || b.score - a.score)
+    .map((f) => f.label);
+}

@@ -12,11 +12,15 @@
       :aria-expanded="open"
       @click="open = !open"
     >
-      <!-- 第 1 行：代號、名稱、產業、市場｜價格與漲幅 -->
+      <!-- 第 1 行：代號、名稱、收盤價與漲跌（粗體，緊跟名稱）｜產業、市場 -->
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span class="text-mute" aria-hidden="true">{{ open ? '▾' : '▸' }}</span>
-        <span class="font-mono font-bold">{{ signal.code }}</span>
-        <span class="font-bold">{{ signal.name }}</span>
+        <span class="font-mono text-lg font-bold">{{ signal.code }}</span>
+        <span class="text-lg font-bold">{{ signal.name }}</span>
+        <span class="whitespace-nowrap font-mono text-lg font-bold sm:text-xl" :class="toneClass(signal.changePct)">
+          {{ fmtPrice(signal.close) }}<span class="ml-0.5 text-sm font-normal">元</span>
+          <span class="ml-1.5">{{ changeArrow(signal.changePct) }}{{ fmtPct(signal.changePct) }}</span>
+        </span>
         <span class="text-xs text-mute">{{ signal.industry || '未分類' }} · {{ signal.market === 'TPEx' ? '上櫃' : '上市' }}</span>
         <span
           v-for="h in signal.hotSectors ?? []"
@@ -24,9 +28,6 @@
           class="rounded-sm bg-panel-raised px-1.5 text-xs text-crest"
           >{{ h }}</span
         >
-        <span class="ml-auto font-mono" :class="toneClass(signal.changePct)">
-          {{ fmtPrice(signal.close) }} {{ fmtPct(signal.changePct) }}
-        </span>
       </div>
 
       <!-- 第 2 行：結論 -->
@@ -113,35 +114,56 @@
 
       <OutcomeDetail v-if="outcome" :outcome="outcome" :trade-date="tradeDate" />
 
+      <!-- 進場條件：給小白看，百分比換成實際價格，重點（價位、不做、停損）放大標色 -->
       <section>
-        <h4 class="mb-2 text-base font-bold">進場條件</h4>
-        <dl v-if="signal.entry" class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt class="text-mute">方向</dt>
-          <dd>{{ signal.entry.side === 'short' ? '放空（先賣後買）' : '做多' }}</dd>
-          <dt class="text-mute"><i class="pi pi-sliders-h mr-1.5" aria-hidden="true" />開盤漲幅</dt>
-          <dd class="font-mono">{{ fmtRange(signal.entry.openRangePct) }}</dd>
-          <template v-if="signal.entry.skipIfOpenAbovePct != null">
-            <dt class="text-mute">不做</dt>
-            <dd>開盤漲幅超過 <span class="font-mono">{{ signal.entry.skipIfOpenAbovePct }}%</span></dd>
-          </template>
-          <template v-if="signal.entry.limitUpPrice != null">
-            <dt class="text-mute">T+1 漲停價</dt>
-            <dd class="font-mono">{{ fmtPrice(signal.entry.limitUpPrice) }}</dd>
-          </template>
-          <dt class="text-mute"><i class="pi pi-play mr-1.5" aria-hidden="true" />觸發</dt>
-          <dd>{{ signal.entry.trigger }}</dd>
-          <dt class="text-mute"><i class="pi pi-stop-circle mr-1.5 text-surge" aria-hidden="true" />停損</dt>
-          <dd>{{ signal.entry.stopLoss }}</dd>
-          <dt class="text-mute"><i class="pi pi-sign-out mr-1.5" aria-hidden="true" />出場</dt>
-          <dd>{{ signal.entry.exit }}</dd>
-        </dl>
-        <p v-else class="text-sm text-mute">沒有進場規則（{{ signal.label }}）。</p>
+        <h4 class="mb-2 text-base font-bold">明天怎麼做</h4>
+        <template v-if="signal.entry">
+          <p v-if="signal.position === 'none'" class="mb-2 text-sm font-bold text-gold">
+            <i class="pi pi-ban mr-1" aria-hidden="true" />系統建議：不做。下面的規則只供參考，不是叫你進場。
+          </p>
+          <p class="mb-3 text-sm">
+            方向：<strong :class="isShort ? 'text-ebb' : 'text-surge'">{{ isShort ? '放空（先賣後買）' : '做多（先買後賣）' }}</strong>
+            <span class="text-mute">・價格以今天收盤 {{ fmtPrice(signal.close) }} 元換算</span>
+          </p>
+          <ol class="space-y-3 text-sm">
+            <li class="rounded-md border border-(--nd-accent)/40 bg-(--nd-accent)/5 px-3 py-2.5">
+              <div class="text-xs text-mute"><i class="pi pi-sliders-h mr-1.5" aria-hidden="true" />① 先看開盤價</div>
+              <div class="mt-1">
+                開在 <strong class="font-mono text-base text-(--nd-accent) sm:text-lg">{{ fmtPrice(px?.openLo) }} ～ {{ fmtPrice(px?.openHi) }} 元</strong> 之間才考慮
+                <span class="text-xs text-mute">（開盤漲幅 {{ fmtRange(signal.entry.openRangePct) }}）</span>
+              </div>
+              <div v-if="px?.skipAbove != null" class="mt-1.5 font-bold text-surge">
+                <i class="pi pi-ban mr-1" aria-hidden="true" />開盤超過 <span class="font-mono">{{ fmtPrice(px.skipAbove) }} 元</span>（+{{ signal.entry.skipIfOpenAbovePct }}%）就不做
+              </div>
+            </li>
+            <li class="px-3">
+              <div class="text-xs text-mute"><i class="pi pi-play mr-1.5" aria-hidden="true" />② 什麼時候進場</div>
+              <div class="mt-1 font-bold">{{ signal.entry.trigger }}</div>
+            </li>
+            <li class="rounded-md border border-surge/50 bg-surge/5 px-3 py-2.5">
+              <div class="text-xs text-mute"><i class="pi pi-stop-circle mr-1.5 text-surge" aria-hidden="true" />③ 停損（一定要做）</div>
+              <div class="mt-1 font-bold text-surge">{{ signal.entry.stopLoss }}</div>
+              <div v-if="px?.stopExample" class="mt-1">
+                例：用 <span class="font-mono">{{ fmtPrice(px.stopExample.entry) }}</span> 元{{ isShort ? '放空' : '買進' }}，{{ isShort ? '漲到' : '跌到' }}
+                <strong class="font-mono text-base text-surge">{{ fmtPrice(px.stopExample.stop) }} 元</strong> 就{{ isShort ? '買回' : '賣出' }}
+              </div>
+            </li>
+            <li class="px-3">
+              <div class="text-xs text-mute"><i class="pi pi-sign-out mr-1.5" aria-hidden="true" />④ 出場</div>
+              <div class="mt-1 font-bold">{{ signal.entry.exit }}<span class="font-normal text-mute">・隔日沖不留到隔天</span></div>
+            </li>
+          </ol>
+          <p v-if="px?.limitUp != null" class="mt-3 text-xs text-mute">
+            參考：明天的漲停價 <span class="font-mono">{{ fmtPrice(px.limitUp) }}</span> 元（最多只會漲到這裡）
+          </p>
+        </template>
+        <p v-else class="text-sm text-mute">這檔沒有進場規則（{{ signal.label }}），不建議操作。</p>
       </section>
 
-      <FactorTable title="倒貨壓力" :total="signal.pressure" :factors="signal.factors?.pressure" />
-      <FactorTable title="承接力" :total="signal.support" :factors="signal.factors?.support" />
-      <FactorTable title="當沖風險" :total="signal.risk" :factors="signal.factors?.risk" />
-      <BranchTable :branches="signal.branches" />
+      <FactorTable title="倒貨壓力" kind="pressure" :total="signal.pressure" :factors="signal.factors?.pressure" />
+      <FactorTable title="承接力" kind="support" :total="signal.support" :factors="signal.factors?.support" />
+      <FactorTable title="當沖風險" kind="risk" :total="signal.risk" :factors="signal.factors?.risk" />
+      <BranchTable :branches="signal.branches" :close="signal.close" />
       <TrendTags :trend-tags="signal.trendTags" detail />
     </div>
     </template>
@@ -162,7 +184,7 @@ import OutcomeDetail from './OutcomeDetail.vue';
 import ScoreBlock from './ScoreBlock.vue';
 import TrendTags from './TrendTags.vue';
 import {
-  POSITION_TAG, STRATEGY_ICON, changeTone, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors, scoreTone,
+  POSITION_TAG, STRATEGY_ICON, changeTone, entryPrices, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors, scoreTone,
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
 import { branchSummary, cardId } from '../lib/branches.js';
@@ -173,8 +195,12 @@ const open = ref(false);
 
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
 const toneClass = (v) => TONE[changeTone(v)];
+// 漲紅▲、跌綠▼：顏色之外再用箭頭區分，色弱也看得出來
+const changeArrow = (v) => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '');
 
 const high = computed(() => isHighRisk(props.signal));
+const isShort = computed(() => props.signal.entry?.side === 'short');
+const px = computed(() => entryPrices(props.signal));
 // 分數塊上色：門檻來自設定檔（App 用 provide 傳下來）
 const config = inject('ndConfig', ref(null));
 const tones = computed(() => {

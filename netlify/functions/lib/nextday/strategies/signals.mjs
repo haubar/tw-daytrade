@@ -3,6 +3,7 @@
 // S1／S2 候選池、標籤、進出場條件與部位建議（PLAN §3.1、§3.4、§3.4a、§3.5）。純函式。
 
 import { scorePressure, scoreRisk, scoreSupport } from './scoring.mjs';
+import { limitUpPrice } from './util.mjs';
 
 const FUBON_STOCK = (code) => `https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_${code}.djhtm`;
 
@@ -130,7 +131,8 @@ export function buildSignal(input, config) {
             trigger: entryCfg.trigger,
             stopLoss: entryCfg.stopLoss,
             exit: entryCfg.exit,
-            limitUpPrice: risk.limitUpPrice,
+            // T+1 的漲停價（以 T 日收盤為基準）。risk.limitUpPrice 是 T 日的漲停價，用來判斷 T 日是否漲停
+            limitUpPrice: limitUpPrice(stock.close),
           },
     flags: [...flags],
     trendTags: [],

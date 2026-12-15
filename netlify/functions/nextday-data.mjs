@@ -50,6 +50,13 @@ export default async (req) => {
 
   const value = await store.get(keys[type](date), { type: 'json' });
   if (value === null) return jsonResponse({ error: `${date} 沒有 ${type} 資料` }, 404);
+  if (type === 'branches' && Array.isArray(value)) {
+    // 分點列補上當天收盤價（畫面要顯示股價，並用來換算只有張數或只有金額的那一項）
+    const stocks = (await store.get(keys.stocks(date), { type: 'json' })) || [];
+    const close = new Map(stocks.map((s) => [s.code, s.close ?? null]));
+    const rows = value.map((r) => ({ ...r, close: close.get(r.code) ?? null }));
+    return jsonResponse(code ? rows.filter((r) => r.code === code) : rows);
+  }
   if (code && Array.isArray(value)) return jsonResponse(value.filter((r) => r.code === code));
   return jsonResponse(value);
 };

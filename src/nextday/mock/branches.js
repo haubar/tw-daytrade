@@ -26,7 +26,7 @@ export function mockBranchDay(date) {
   const day = MOCK_DAYS[date];
   if (!day) return [];
   const rows = day.signals.flatMap((s) =>
-    (s.branches ?? []).map((b) => row(date, b.branchName, s.code, s.name, b.netLots, b.netAmtK, s.changePct)),
+    (s.branches ?? []).map((b) => ({ ...row(date, b.branchName, s.code, s.name, b.netLots, b.netAmtK, s.changePct), close: s.close })),
   );
-  return [...rows, ...EXTRA.map((e) => row(date, ...e))];
+  return [...rows, ...EXTRA.map((e) => ({ ...row(date, ...e), close: null }))];
 }

@@ -5,6 +5,9 @@
 
 import { fetchTwseQuotes, fetchTpexQuotes } from '../fetch-daily-quotes.mjs';
 import { keys, nextdayStore } from './nextday/store.mjs';
+import { fetchJson } from './nextday/sources/http.mjs';
+import { twseUrls } from './nextday/sources/twse.mjs';
+import { tpexUrls } from './nextday/sources/tpex.mjs';
 
 const QUOTE_CACHE_TTL_MS = 5 * 60 * 1000;
 // 有來源失敗時只暫存 30 秒，下一次搜尋會再試（原本失敗也暫存 5 分鐘）
@@ -59,3 +62,64 @@ export const loadMarketQuotes = () => {
   quoteCache = { expiresAt: Date.now() + QUOTE_CACHE_TTL_MS, promise };
   return promise;
 };
+
+// ---------- 加入自選時確認股票存在（2026-12-16 克拉克：找不到就即時補查） ----------
+
+/** 從證交所 MI_INDEX 原始回應找一檔（含 ETF）。 */
+export function findInMiIndex(json, code) {
+  for (const t of json?.tables || []) {
+    const f = t.fields || [];
+    const ci = f.indexOf('證券代號');
+    const ni = f.indexOf('證券名稱');
+    if (ci < 0 || ni < 0) continue;
+    const row = (t.data || []).find((r) => String(r[ci]).trim() === code);
+    if (row) return { code, name: String(row[ni]).trim(), market: 'TWSE' };
+  }
+  return null;
+}
+
+/** 從櫃買 dailyQuotes 原始回應找一檔（含 ETF）。 */
+export function findInTpexQuotes(json, code) {
+  for (const t of json?.tables || []) {
+    const f = t.fields || [];
+    const ci = f.indexOf('代號');
+    const ni = f.indexOf('名稱');
+    if (ci < 0 || ni < 0) continue;
+    const row = (t.data || []).find((r) => String(r[ci]).trim() === code);
+    if (row) return { code, name: String(row[ni]).trim(), market: 'TPEx' };
+  }
+  return null;
+}
+
+/** 單獨查一檔：證交所、櫃買當天完整行情同時查（各 timeoutMs），先找到的為準。 */
+export async function lookupSingleQuote(code, date, { fetchImpl, timeoutMs = 5000 } = {}) {
+  const opts = { fetchImpl, timeoutMs };
+  const [twse, tpex] = await Promise.allSettled([
+    fetchJson(twseUrls.miIndex(date), opts).then((j) => findInMiIndex(j, code)),
+    fetchJson(tpexUrls.quotes(date), opts).then((j) => findInTpexQuotes(j, code)),
+  ]);
+  const hit = [twse, tpex].find((r) => r.status === 'fulfilled' && r.value)?.value ?? null;
+  const failed = [twse, tpex].filter((r) => r.status === 'rejected').length;
+  return { hit, allFailed: failed === 2 };
+}
+
+/**
+ * 加入自選前確認股票：① 隔日沖收集的全市場行情（快、普通股）→ ② 找不到再即時單獨查證交所／櫃買（含 ETF）。
+ * 不先等即時 openapi（逾時要 10 秒，會超過函式時限）。
+ * @returns {{ quote: {code,name,market}|null, unavailable: boolean }}
+ */
+export async function verifyStock(code, { store = nextdayStore(), fetchImpl } = {}) {
+  const c = String(code ?? '').trim().toUpperCase();
+  if (!c) return { quote: null, unavailable: false };
+  const index = await store.get(keys.index, { type: 'json' });
+  const dates = Object.entries(index?.dates || {}).filter(([, v]) => v.tradingDay === true).map(([d]) => d).sort();
+  const latest = dates.at(-1);
+  if (latest) {
+    const stocks = (await store.get(keys.stocks(latest), { type: 'json' })) || [];
+    const s = stocks.find((x) => x.code === c);
+    if (s) return { quote: { code: s.code, name: s.name, market: s.market }, unavailable: false };
+    const r = await lookupSingleQuote(c, latest, { fetchImpl });
+    return { quote: r.hit, unavailable: r.allFailed };
+  }
+  return { quote: null, unavailable: true };
+}

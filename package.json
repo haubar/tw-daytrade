@@ -42,7 +42,7 @@
     "test:stock-detail": "node test/functions/_test-stock-detail.mjs",
     "test:institutional-archive": "node test/functions/_test-institutional-archive.mjs",
     "test:sector-flow": "node test/functions/_test-sector-flow.mjs",
-    "test:stock-search": "node test/functions/_test-stock-search.mjs && node --test test/stock-search-fallback.test.mjs",
+    "test:stock-search": "node test/functions/_test-stock-search.mjs && node --test test/stock-search-fallback.test.mjs test/market-quotes-verify.test.mjs",
     "test:nextday": "node --test test/nextday/",
     "test:watchlist-ui": "node --test test/unit/watchlist-ui.test.mjs",
     "nextday:backfill": "node scripts/nextday-backfill.mjs",

@@ -6,11 +6,19 @@ import { TABS, tabOf } from './sort.js';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
-/** 淨買賣的顯示：有金額寫金額（萬／億），只有張數寫「N 張」；都沒有回 null。不帶正負號。 */
-export function netLabel(row) {
-  if (isNum(row?.netAmtK)) return fmtAmtK(Math.abs(row.netAmtK));
-  if (isNum(row?.netLots)) return `${fmtInt(Math.abs(row.netLots))} 張`;
-  return null;
+/**
+ * 淨買賣的顯示：同時寫張數和金額，例如「1,230 張／2.50 億」。不帶正負號。
+ * 富邦的張數榜、金額榜名單不同，常只有其中一項；有 close 時用收盤價換算另一項並標「約」
+ * （張數 ≈ 金額(仟元) ÷ 收盤價；金額(仟元) ≈ 張數 × 收盤價）。都沒有回 null。
+ */
+export function netLabel(row, close = row?.close) {
+  const amt = isNum(row?.netAmtK) ? Math.abs(row.netAmtK) : null;
+  const lots = isNum(row?.netLots) ? Math.abs(row.netLots) : null;
+  if (amt === null && lots === null) return null;
+  const px = isNum(close) && close > 0 ? close : null;
+  const lotsText = lots !== null ? `${fmtInt(lots)} 張` : px ? `約 ${fmtInt(amt / px)} 張` : null;
+  const amtText = amt !== null ? fmtAmtK(amt) : px ? `約 ${fmtAmtK(lots * px)}` : null;
+  return [lotsText, amtText].filter(Boolean).join('／');
 }
 
 /** 淨方向：正為買、負為賣；沒有數字或為 0 回 0。金額優先，沒有金額才看張數。 */
@@ -19,14 +27,21 @@ export function netSign(row) {
   return v === null || v === 0 ? 0 : Math.sign(v);
 }
 
+/** 金額（仟元，絕對值）：有金額用金額，只有張數且有收盤價時用「張數 × 收盤價」估；都沒有回 null。 */
+export function amountOf(row, close = row?.close) {
+  if (isNum(row?.netAmtK)) return Math.abs(row.netAmtK);
+  if (isNum(row?.netLots) && isNum(close) && close > 0) return Math.abs(row.netLots) * close;
+  return null;
+}
+
 /**
- * 依淨買賣大小排序（絕對值由大到小）。金額和張數不能直接比，
- * 所以有金額的排前面（依金額），只有張數的排後面（依張數）。
+ * 依淨買賣大小排序（由大到小）。有收盤價時一律用金額（含換算）比；
+ * 換算不了的（沒金額也沒收盤價）排後面，依張數。
  */
-export function compareNet(a, b) {
-  const aAmt = isNum(a.netAmtK), bAmt = isNum(b.netAmtK);
-  if (aAmt !== bAmt) return aAmt ? -1 : 1;
-  if (aAmt) return Math.abs(b.netAmtK) - Math.abs(a.netAmtK);
+export function compareNet(a, b, close) {
+  const aAmt = amountOf(a, close ?? a.close), bAmt = amountOf(b, close ?? b.close);
+  if ((aAmt === null) !== (bAmt === null)) return aAmt === null ? 1 : -1;
+  if (aAmt !== null) return bAmt - aAmt;
   return Math.abs(b.netLots ?? 0) - Math.abs(a.netLots ?? 0);
 }
 
@@ -40,8 +55,8 @@ export function branchSummary(signal, limit = 3) {
   const rows = (signal?.branches ?? [])
     .filter((b) => netLabel(b) !== null)
     .filter((b) => netSign(b) > 0 || (allowSell && netSign(b) < 0))
-    .sort(compareNet);
-  const items = rows.slice(0, limit).map((b) => ({ name: b.branchName, verb: netSign(b) > 0 ? '買' : '賣', amount: netLabel(b) }));
+    .sort((a, b) => compareNet(a, b, signal.close));
+  const items = rows.slice(0, limit).map((b) => ({ name: b.branchName, verb: netSign(b) > 0 ? '買' : '賣', amount: netLabel(b, signal.close) }));
   const more = Math.max(0, rows.length - limit);
   const text = items.length
     ? `分點：${items.map((i) => `${i.name} ${i.verb} ${i.amount}`).join(' · ')}${more ? ` 等 ${more} 家` : ''}`

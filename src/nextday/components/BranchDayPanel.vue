@@ -4,7 +4,7 @@
     <p v-else-if="!cards.length" class="text-sm text-mute">讀取中…</p>
     <template v-else>
       <p class="text-sm text-mute">
-        每個觀察分點這天買最多、賣最多的股票（各前 {{ TOP }} 名，有金額的依金額排，只有張數的排在後面）。
+        每個觀察分點這天買最多、賣最多的股票（各前 {{ TOP }} 名，依金額排；只有張數的用收盤價換算，標「約」）。
         有標「S1 做多／S2 放空／其他」的，代表也在這天的清單裡，點一下可以跳到那張卡片。
       </p>
       <Card v-for="c in cards" :key="c.branchId" :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
@@ -41,8 +41,11 @@
                   >
                     <Tag :value="index.get(r.code).label" :severity="TAB_SEVERITY[index.get(r.code).tab]" class="text-xs" />
                   </button>
-                  <span class="ml-auto shrink-0 font-mono" :class="col.tone">{{ netLabel(r) }}</span>
-                  <span class="w-16 shrink-0 text-right font-mono" :class="tone(r.changePct)">{{ fmtPct(r.changePct) }}</span>
+                  <span class="ml-auto shrink-0 text-right font-mono text-xs sm:text-sm" :class="col.tone">{{ netLabel(r) }}</span>
+                  <span class="w-24 shrink-0 text-right font-mono font-bold leading-tight" :class="tone(r.changePct)">
+                    <span class="block">{{ fmtPrice(r.close) }}</span>
+                    <span class="block text-xs">{{ fmtPct(r.changePct) }}</span>
+                  </span>
                 </li>
               </ul>
             </div>
@@ -59,7 +62,7 @@ import Card from 'primevue/card';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
 import FlagList from './FlagList.vue';
-import { changeTone, fmtInt, fmtPct, fmtRate } from '../lib/format.js';
+import { changeTone, fmtInt, fmtPct, fmtPrice, fmtRate } from '../lib/format.js';
 import { branchDayCards, netLabel, signalIndex } from '../lib/branches.js';
 import { buildStockViewUrl } from '../../config.js';
 

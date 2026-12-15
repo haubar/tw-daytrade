@@ -15,6 +15,11 @@ test('淨買賣顯示：金額優先，只有張數時寫張數，不帶正負�
   assert.equal(netLabel({ netAmtK: -906646 }), '9.07 億');
   assert.equal(netLabel({ netAmtK: null, netLots: -2210 }), '2,210 張');
   assert.equal(netLabel({ netAmtK: null, netLots: null }), null);
+  // 兩項都有：張數／金額
+  assert.equal(netLabel({ netAmtK: 56238, netLots: 1230 }), '1,230 張／5,624 萬');
+  // 只有一項、有收盤價：換算另一項並標「約」
+  assert.equal(netLabel({ netAmtK: 56238, netLots: null }, 45.6), '約 1,233 張／5,624 萬');
+  assert.equal(netLabel({ netAmtK: null, netLots: -2210, close: 50 }), '2,210 張／約 1.10 億');
   assert.equal(netSign({ netAmtK: -5, netLots: 9 }), -1);
   assert.equal(netSign({ netAmtK: null, netLots: 9 }), 1);
   assert.equal(netSign({ netAmtK: 0 }), 0);
@@ -64,7 +69,7 @@ test('清單索引：代號 → 分頁與 Tag 文字；卡片 id', () => {
 
 test('範例 branchDaily：欄位齊全、大買大賣都有、有些股票在當天清單裡', () => {
   const rows = mockBranchDay('2026-12-10');
-  const KEYS = ['branchId', 'branchName', 'brokerId', 'changePct', 'code', 'date', 'name', 'netAmtK', 'netLots', 'side'];
+  const KEYS = ['branchId', 'branchName', 'brokerId', 'changePct', 'close', 'code', 'date', 'name', 'netAmtK', 'netLots', 'side'];
   for (const x of rows) {
     assert.deepEqual(Object.keys(x).sort(), KEYS);
     assert.equal(x.side, netSign(x) >= 0 ? 'buy' : 'sell');

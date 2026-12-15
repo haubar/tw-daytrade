@@ -4,6 +4,7 @@ import {
   MISSING, POSITION_TAG, STRATEGY_ICON, changeTone, flagHint, scoreTone, flagTone, fmtTaipeiClock, fmtAmtK, fmtFactorScore, fmtInt, fmtPct, fmtPrice, fmtRange, fmtRate, fmtScore,
   fmtTaipeiTime, marketStateLabel, positionLabel, riskLabel, topRiskFactors,
 } from '../../src/nextday/lib/format.js';
+import { entryPrices, factorEmphasis, keyFactors, nextLimitUp, roundTick } from '../../src/nextday/lib/format.js';
 
 test('缺值一律顯示「—」，不當 0', () => {
   for (const fn of [fmtScore, fmtPct, fmtRate, fmtInt, fmtPrice, fmtAmtK, fmtRange]) {
@@ -124,4 +125,28 @@ test('部位與策略圖示：全倉不用綠色', () => {
   assert.equal(STRATEGY_ICON.S1, 'pi pi-arrow-up');
   assert.equal(STRATEGY_ICON.S2, 'pi pi-arrow-down');
   assert.equal(STRATEGY_ICON.NONE, undefined);
+});
+
+test('進場條件換成實際價格（小白看價位）', () => {
+  assert.equal(roundTick(21.0975, 'up'), 21.1);
+  assert.equal(roundTick(23.055, 'down'), 23.05);
+  assert.equal(nextLimitUp(21.75), 23.9);
+  assert.equal(nextLimitUp(64.6), 71);
+  const long = entryPrices({ close: 21.75, entry: { side: 'long', openRangePct: [-1, 3], skipIfOpenAbovePct: 6, stopLoss: '跌破當日低點或虧 3%，先到者' } });
+  assert.deepEqual(long, { side: 'long', openLo: 21.55, openHi: 22.4, skipAbove: 23.05, limitUp: 23.9, stopPct: 3, stopExample: { entry: 21.75, stop: 21.1 } });
+  const short = entryPrices({ close: 91.9, entry: { side: 'short', openRangePct: [2, 6], skipIfOpenAbovePct: 6, stopLoss: '過當日高點或虧 3%，先到者' } });
+  assert.deepEqual(short.stopExample, { entry: 91.9, stop: 94.6 });
+  assert.equal(entryPrices({ close: 10, entry: null }), null);
+});
+
+test('因子表主因：得分 ≥ 滿分一半', () => {
+  const fs = [
+    { label: 'A', score: 6, max: 30 },
+    { label: 'B', score: 20, max: 30 },
+    { label: 'C', score: 10, max: 10 },
+    { label: 'D', score: 0, max: 10 },
+    { label: 'E', score: null, max: 10, missing: true },
+  ];
+  assert.deepEqual(fs.map(factorEmphasis), [null, 'key', 'key', 'zero', null]);
+  assert.deepEqual(keyFactors(fs), ['C', 'B']);
 });

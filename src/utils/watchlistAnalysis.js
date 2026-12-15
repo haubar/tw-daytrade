@@ -50,18 +50,21 @@ export const fmtChange = (pct) => {
   return `${n > 0 ? '▲' : '▼'}${Math.abs(n).toFixed(2)}%`;
 };
 
-/** 用收盤價和漲跌幅反推「比昨天多幾元」。 */
+/**
+ * 用收盤價和漲跌幅反推「比昨天多幾元」。漲跌幅只到小數 2 位，反推有誤差，
+ * 所以 10 元以上取整數、以下取 1 位小數，畫面上標「約」。
+ */
 export const priceDiff = (close, pct) => {
   if (!isNum(close) || !isNum(pct) || Number(pct) <= -100) return null;
-  const prev = Number(close) / (1 + Number(pct) / 100);
-  return Math.round((Number(close) - prev) * 100) / 100;
+  const raw = Number(close) - Number(close) / (1 + Number(pct) / 100);
+  return Math.abs(raw) >= 10 ? Math.round(raw) : Math.round(raw * 10) / 10;
 };
 
 export const fmtPriceDiff = (diff) => {
   if (!isNum(diff)) return MISSING;
   const n = Number(diff);
   if (n === 0) return '平盤';
-  return `${n > 0 ? '漲' : '跌'} ${fmtPrice(Math.abs(n))} 元`;
+  return `${n > 0 ? '漲' : '跌'}約 ${fmtPrice(Math.abs(n))} 元`;
 };
 
 /** 買賣超：正數「買超」、負數「賣超」。 */
@@ -129,6 +132,7 @@ export const shortRatioMeaning = (pct) => {
 export const fmtShortRatio = (pct) => {
   if (!isNum(pct)) return MISSING;
   const n = Number(pct);
+  if (n < 1) return `${n.toFixed(1)}%（幾乎沒有融券）`;
   return `${n.toFixed(1)}%（每 100 張融資對 ${Math.round(n)} 張融券）`;
 };
 
@@ -177,13 +181,14 @@ export const trendLines = (trend) => {
 export const POSITION_TEXT = {
   full: { label: '可以全倉', note: '照策略設定的完整金額進場', tone: 'good' },
   half: { label: '建議半倉', note: '風險較高，只用平常一半的錢', tone: 'warn' },
-  none: { label: '不建議進場', note: '條件不夠，先觀察就好', tone: 'bad' },
+  none: { label: '不建議進場', note: '條件不夠，先觀察就好', tone: 'warn' },
 };
 
+// 風險不用紅綠：高風險用綠色會被誤看成「安全」，低風險用紅色會被看成「危險」。
 export const RISK_TEXT = {
-  low: { label: '低', tone: 'good' },
+  low: { label: '低', tone: 'info' },
   medium: { label: '中', tone: 'warn' },
-  high: { label: '高', tone: 'bad' },
+  high: { label: '高', tone: 'warn' },
 };
 
 export const DIRECTION_TEXT = {

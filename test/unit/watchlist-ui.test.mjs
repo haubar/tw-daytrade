@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WATCHLIST_ANALYSIS_LIMIT, fetchWatchlistAnalysis } from '../../src/services/api.js';
 import {
-  MISSING, badgeClass, changeClass, fmtChange, fmtNetLots, fmtPriceDiff, fmtShortDate, fmtShortRatio, fmtStreak,
+  MISSING, RISK_TEXT, badgeClass, changeClass, fmtChange, fmtNetLots, fmtPriceDiff, fmtShortDate, fmtShortRatio, fmtStreak,
   institutionMeaning, marginMeaning, netTone, nextdayCardUrl, pointsByTopic, priceDiff, shortRatioMeaning, shortRatioTone,
   toneText, trendLines, volumeMeaning,
 } from '../../src/utils/watchlistAnalysis.js';
@@ -77,8 +77,10 @@ test('漲跌與價差寫法', () => {
   assert.equal(priceDiff(110, 10), 10);
   assert.equal(priceDiff(90, -10), -10);
   assert.equal(priceDiff(null, 1), null);
-  assert.equal(fmtPriceDiff(25), '漲 25 元');
-  assert.equal(fmtPriceDiff(-5.5), '跌 5.5 元');
+  assert.equal(priceDiff(2000, -2.44), -50);
+  assert.equal(priceDiff(21.5, -3.15), -0.7);
+  assert.equal(fmtPriceDiff(25), '漲約 25 元');
+  assert.equal(fmtPriceDiff(-5.5), '跌約 5.5 元');
   assert.equal(fmtPriceDiff(0), '平盤');
 });
 
@@ -110,6 +112,7 @@ test('籌碼「這代表什麼」', () => {
   assert.equal(shortRatioTone(34.5), 'warn');
   assert.equal(shortRatioTone(3.2), 'info');
   assert.equal(fmtShortRatio(34.5), '34.5%（每 100 張融資對 35 張融券）');
+  assert.equal(fmtShortRatio(0.1), '0.1%（幾乎沒有融券）');
   assert.equal(fmtShortRatio(null), MISSING);
 });
 
@@ -122,6 +125,11 @@ test('量能與趨勢白話', () => {
   assert.deepEqual(trendLines(evergreen.trend).map((l) => l.tone), ['bad', 'bad', 'bad']);
   assert.match(trendLines(tsmc.trend)[0].text, /1,062\.4/);
   assert.deepEqual(trendLines({ above5: null, above20: null, ma20Rising: null }), []);
+});
+
+test('風險等級不用紅綠，避免和漲跌混淆', () => {
+  for (const level of Object.values(RISK_TEXT)) assert.notEqual(level.tone, 'good');
+  for (const level of Object.values(RISK_TEXT)) assert.notEqual(level.tone, 'bad');
 });
 
 test('分段、日期、隔天沖連結', () => {

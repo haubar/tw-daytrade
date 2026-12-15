@@ -203,3 +203,6 @@
 
 ## 2026-12-16 ac：自選股白話分析（後端）
 - 00:40｜ac｜克拉克要求主畫面自選股加小白看得懂的分析；確認：當沖＋短中期都看、舊資料收進「進階資料」、隔離規則只開放自選股區塊。分工：後端 ac（feature/watchlist）、畫面 tw-daytrade-22（feature/watchlist-ui）。新增 lib/nextday/watch.mjs（analyzeStock 純函式、loadWatchAnalysis 讀 Blobs＋快取 watch/{date}/{code}.json）、端點 watchlist-analysis；score.mjs 匯出 loadLite；PLAN 隔離規則與決定、SIGNAL_SCHEMA 格式同步｜test 141（新增 watch.test.mjs 7 項）；正式資料抽查 2603／2471／1303／2610 結論合理｜（本次）
+
+## 2026-12-16 tw-daytrade-22：自選股白話分析（畫面）
+- 00:34｜tw-daytrade-22｜主畫面 PersonalPanel：清單每列名稱後接粗體收盤價＋▲▼漲跌、下一行 badges；「查看資料」改為一句話結論（大字上色、資料日／明天日期／大盤）→ 警示（移到結論正下方最醒目）→ 今天表現 → 趨勢 → 籌碼（外資／投信／融資／券資比各附「這代表什麼」）→ 觀察分點 → 隔天當沖（在清單顯示部位並連 /nextday.html#nd-card-代號）→ 趨勢參考標籤（註明只供參考）；原內容整塊收進「進階資料」<details>。名詞用 Term 元件（title＋點開說明）。**顏色決定：good＝紅（surge）、bad＝綠（ebb）、warn＝金、info＝中性，和台股紅漲綠跌同向；風險等級不用紅綠（低＝中性、中／高＝金），免得高風險顯示綠色被看成安全。** 和數字列重複的 points 不重複顯示（量能／籌碼的 info、和 warnings 同句的警示、有 points 時的趨勢自算句與風險原因）。API 失敗時只在本機開發 fallback 到 sampleWatchAnalysis.json 並標示範例，正式站顯示錯誤不用舊資料。api.js 新增 fetchWatchlistAnalysis（去重、超過 30 檔分批合併）｜test 141＋watchlist-ui 12、build 通過；Playwright＋本機 Chrome 400px／1200px 截圖檢查，無橫向溢出、無 console 錯誤｜（本次）

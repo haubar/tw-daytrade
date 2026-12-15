@@ -18,12 +18,16 @@ const props = defineProps({
 });
 
 const points = (topic) => pointsByTopic(props.item.points, topic);
+// 量能、籌碼的 info 重點和上面的數字列同一件事，只留有判斷（good／bad／warn）的那幾句。
+const judgedPoints = (topic) => points(topic).filter((p) => p.tone !== 'info');
+// 警示 points 常和 warnings 同一句，去掉重複。
+const warningPoints = computed(() => points('警示').filter((p) => !(props.item.warnings ?? []).some((w) => p.text.startsWith(w.text))));
 const diff = computed(() => priceDiff(props.item.price?.close, props.item.price?.changePct));
 const chips = computed(() => props.item.chips ?? {});
 const nextday = computed(() => props.item.nextday ?? {});
 const position = computed(() => POSITION_TEXT[nextday.value.position] ?? null);
 const risk = computed(() => RISK_TEXT[nextday.value.riskLevel] ?? null);
-const hasWarnings = computed(() => (props.item.warnings?.length ?? 0) > 0 || points('警示').length > 0);
+const hasWarnings = computed(() => (props.item.warnings?.length ?? 0) > 0 || warningPoints.value.length > 0);
 const marginLine = computed(() => {
   const { marginChangeLots, margin5dPct } = chips.value;
   const parts = [];
@@ -67,7 +71,7 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
             <strong class="text-gold">{{ w.text }}</strong>
             <span v-if="w.hint" class="block text-xs leading-relaxed text-paper/85">{{ w.hint }}</span>
           </li>
-          <li v-for="p in points('警示')" :key="p.text" class="font-bold" :class="toneText(p.tone === 'info' ? 'warn' : p.tone)">{{ p.text }}</li>
+          <li v-for="p in warningPoints" :key="p.text" class="font-bold" :class="toneText(p.tone === 'info' ? 'warn' : p.tone)">{{ p.text }}</li>
         </ul>
       </section>
 
@@ -78,7 +82,7 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
           <span class="text-xs text-mute"><Term term="收盤價" /></span>
           <strong class="font-mono text-2xl" :class="changeClass(item.price?.changePct)">{{ fmtPrice(item.price?.close) }}</strong>
           <strong class="font-mono text-base" :class="changeClass(item.price?.changePct)">{{ fmtChange(item.price?.changePct) }}</strong>
-          <span class="text-sm" :class="changeClass(item.price?.changePct)">比昨天{{ fmtPriceDiff(diff) }}</span>
+          <span class="text-sm font-bold" :class="changeClass(item.price?.changePct)">比昨天{{ fmtPriceDiff(diff) }}</span>
         </p>
         <p class="m-0 mt-1 text-xs text-mute">
           開盤 <span class="font-mono text-paper">{{ fmtPrice(item.price?.open) }}</span> ·
@@ -90,8 +94,8 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
           <strong v-if="item.volume?.label" class="ml-1" :class="toneText(volumeTone(item.volume.label))">{{ item.volume.label }}</strong>：
           <span class="text-paper/90">{{ volumeMeaning(item.volume) }}</span>
         </p>
-        <ul v-if="points('量能').length" class="m-0 mt-2 list-none space-y-1 p-0 text-sm">
-          <li v-for="p in points('量能')" :key="p.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[p.tone] || 'bg-mute'" /><span :class="pointClass(p.tone)">{{ p.text }}</span></li>
+        <ul v-if="judgedPoints('量能').length" class="m-0 mt-2 list-none space-y-1 p-0 text-sm">
+          <li v-for="p in judgedPoints('量能')" :key="p.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[p.tone] || 'bg-mute'" /><span :class="pointClass(p.tone)">{{ p.text }}</span></li>
         </ul>
       </section>
 
@@ -106,7 +110,7 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
           <Term term="20 日線" /> <span class="font-mono text-paper">{{ fmtPrice(item.trend?.ma20) }}</span>
         </p>
         <ul class="m-0 mt-2 list-none space-y-1 p-0 text-sm">
-          <li v-for="line in trendLines(item.trend)" :key="line.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[line.tone]" /><span class="text-paper/90">{{ line.text }}</span></li>
+          <li v-for="line in (points('趨勢').length ? [] : trendLines(item.trend))" :key="line.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[line.tone]" /><span class="text-paper/90">{{ line.text }}</span></li>
           <li v-for="p in points('趨勢')" :key="p.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[p.tone] || 'bg-mute'" /><span :class="pointClass(p.tone)">{{ p.text }}</span></li>
         </ul>
       </section>
@@ -146,8 +150,8 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
             </dd>
           </div>
         </dl>
-        <ul v-if="points('籌碼').length" class="m-0 mt-3 list-none space-y-1 border-t border-hairline p-0 pt-2 text-sm">
-          <li v-for="p in points('籌碼')" :key="p.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[p.tone] || 'bg-mute'" /><span :class="pointClass(p.tone)">{{ p.text }}</span></li>
+        <ul v-if="judgedPoints('籌碼').length" class="m-0 mt-3 list-none space-y-1 border-t border-hairline p-0 pt-2 text-sm">
+          <li v-for="p in judgedPoints('籌碼')" :key="p.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[p.tone] || 'bg-mute'" /><span :class="pointClass(p.tone)">{{ p.text }}</span></li>
         </ul>
       </section>
 
@@ -170,30 +174,26 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
       <!-- 隔天當沖 -->
       <section :class="sectionClass">
         <h4 :class="titleClass"><Term term="隔天當沖" />（{{ fmtShortDate(tradeDate) }}）</h4>
+        <ul v-if="points('當沖').length" class="m-0 mt-2 list-none space-y-1 p-0 text-sm">
+          <li v-for="p in points('當沖')" :key="p.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[p.tone] || 'bg-mute'" /><span :class="pointClass(p.tone)">{{ p.text }}</span></li>
+        </ul>
+        <p v-else class="m-0 mt-2 text-sm text-paper/90">{{ nextday.inList ? `在明天的隔天沖清單裡${nextday.label ? `：${nextday.label}` : ''}。` : '不在明天的隔天沖清單裡。' }}</p>
         <template v-if="nextday.inList">
-          <p class="m-0 mt-2 text-sm">
-            <strong class="text-surge">在明天的隔天沖清單裡</strong>
-            <span v-if="nextday.label" class="ml-1 text-paper">· {{ nextday.label }}</span>
-          </p>
-          <p v-if="position" class="m-0 mt-1 text-sm">
+          <p v-if="position" class="m-0 mt-2 text-sm">
             <Term term="部位" />：<strong :class="toneText(position.tone)">{{ position.label }}</strong>
             <span class="text-xs text-mute">（{{ position.note }}）</span>
           </p>
           <a :href="nextdayCardUrl(item.code)" class="mt-2 inline-block text-sm font-bold text-gold underline hover:text-paper">看隔天沖卡片：進場價、停損價怎麼設 →</a>
         </template>
         <template v-else>
-          <p class="m-0 mt-2 text-sm text-paper/90">不在明天的隔天沖清單裡。</p>
-          <p v-if="risk" class="m-0 mt-1 text-sm">
-            如果硬要當沖，<Term term="風險等級" />：<strong :class="toneText(risk.tone)">{{ risk.label }}</strong>
-            <span v-if="nextday.riskScore != null" class="ml-1 font-mono text-xs text-mute">（{{ Math.round(nextday.riskScore) }} 分）</span>
+          <p v-if="risk" class="m-0 mt-2 text-sm">
+            如果要當沖，<Term term="風險等級" />：<strong class="text-base" :class="toneText(risk.tone)">{{ risk.label }}</strong>
+            <span v-if="nextday.riskScore != null" class="ml-1 font-mono text-xs text-mute">（{{ Math.round(nextday.riskScore) }} 分，越高越危險）</span>
           </p>
-          <ul v-if="nextday.riskReasons?.length" class="m-0 mt-1 list-disc space-y-0.5 pl-5 text-xs text-mute">
+          <ul v-if="nextday.riskReasons?.length && !points('當沖').length" class="m-0 mt-1 list-disc space-y-0.5 pl-5 text-xs text-mute">
             <li v-for="r in nextday.riskReasons" :key="r">{{ r }}</li>
           </ul>
         </template>
-        <ul v-if="points('當沖').length" class="m-0 mt-2 list-none space-y-1 p-0 text-sm">
-          <li v-for="p in points('當沖')" :key="p.text" class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" :class="pointDot[p.tone] || 'bg-mute'" /><span :class="pointClass(p.tone)">{{ p.text }}</span></li>
-        </ul>
       </section>
 
       <!-- 趨勢參考標籤 -->

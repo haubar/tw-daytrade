@@ -4,6 +4,7 @@ import Badge from './base/Badge.vue';
 import Term from './base/Term.vue';
 import WatchlistAnalysis from './WatchlistAnalysis.vue';
 import { formatPercent, formatPrice, formatVolume } from '../utils/format.js';
+import sampleWatchAnalysis from '../data/sampleWatchAnalysis.json';
 import { MARKET_TONE, badgeClass, changeClass, fmtChange, fmtPrice, fmtShortDate, toneText } from '../utils/watchlistAnalysis.js';
 import {
   addSharedWatchlistItem,
@@ -34,6 +35,7 @@ const detailSection = ref(null);
 const analysis = ref({ date: null, tradeDate: null, market: null, items: [] });
 const analysisLoading = ref(false);
 const analysisError = ref('');
+const analysisIsSample = ref(false);
 const analysisByCode = computed(() => Object.fromEntries(analysis.value.items.map((a) => [a.code, a])));
 const codesKey = computed(() => items.value.map((item) => item.code).join(','));
 let analysisRequest = 0;
@@ -42,6 +44,7 @@ const loadAnalysis = async () => {
   const codes = items.value.map((item) => item.code);
   const request = ++analysisRequest;
   analysisError.value = '';
+  analysisIsSample.value = false;
   if (codes.length === 0) {
     analysis.value = { date: null, tradeDate: null, market: null, items: [] };
     return;
@@ -51,7 +54,13 @@ const loadAnalysis = async () => {
     const body = await fetchWatchlistAnalysis(codes);
     if (request === analysisRequest) analysis.value = body;
   } catch (error) {
-    if (request === analysisRequest) analysisError.value = error.message;
+    if (request !== analysisRequest) return;
+    analysisError.value = error.message;
+    // 本機開發沒有跑 functions 時用範例資料看畫面；正式站不 fallback，免得把舊資料當成今天的行情。
+    if (import.meta.env.DEV) {
+      analysis.value = { ...sampleWatchAnalysis, items: sampleWatchAnalysis.items.filter((a) => codes.includes(a.code)) };
+      analysisIsSample.value = true;
+    }
   } finally {
     if (request === analysisRequest) analysisLoading.value = false;
   }
@@ -264,7 +273,8 @@ onMounted(loadWatchlist);
     </div>
 
     <p v-if="errorMessage" class="mx-4 mb-3 rounded border border-ebb/40 bg-ebb/10 px-3 py-2 text-sm text-paper">{{ errorMessage }}</p>
-    <p v-if="analysisError" class="mx-4 mb-3 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-gold sm:mx-5">白話分析暫時讀不到（{{ analysisError }}），清單與「進階資料」仍可使用。</p>
+    <p v-if="analysisIsSample" class="mx-4 mb-3 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-gold sm:mx-5">本機開發：API 讀不到（{{ analysisError }}），白話分析顯示的是 {{ analysis.date }} 的範例資料。</p>
+    <p v-else-if="analysisError" class="mx-4 mb-3 rounded border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-gold sm:mx-5">白話分析暫時讀不到（{{ analysisError }}），清單與「進階資料」仍可使用。</p>
     <p v-if="analysis.market?.reasons?.length" class="m-0 mx-4 mb-3 text-[0.72rem] leading-relaxed text-mute sm:mx-5">大盤{{ analysis.market.label }}的原因：{{ analysis.market.reasons.join('；') }}</p>
     <p v-if="isLoading" class="px-4 py-6 text-center text-mute">正在讀取共用自選股…</p>
     <div v-else-if="items.length === 0" class="mx-4 mb-4 rounded-lg border border-dashed border-hairline px-4 py-8 text-center sm:mx-5">

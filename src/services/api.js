@@ -39,3 +39,22 @@ export const fetchStockDetail = (code, days = 60) => get(`/.netlify/functions/st
 export const fetchSectorFlow = ({ days = 20, watchlistOnly = false } = {}) => get(`/.netlify/functions/sector-flow?days=${days}${watchlistOnly ? '&watchlistOnly=1' : ''}`);
 
 export const fetchSectorReplay = ({ days = 20, watchlistOnly = false } = {}) => get(`/.netlify/functions/sector-replay?days=${days}${watchlistOnly ? '&watchlistOnly=1' : ''}`);
+
+/** 白話分析一次最多 30 檔；超過就分批請求再合併，空清單不打 API。 */
+export const WATCHLIST_ANALYSIS_LIMIT = 30;
+
+export const fetchWatchlistAnalysis = async (codes = []) => {
+  const unique = [...new Set(codes.map((code) => String(code).trim()).filter(Boolean))];
+  if (unique.length === 0) return { date: null, tradeDate: null, market: null, items: [] };
+
+  const batches = [];
+  for (let i = 0; i < unique.length; i += WATCHLIST_ANALYSIS_LIMIT) batches.push(unique.slice(i, i + WATCHLIST_ANALYSIS_LIMIT));
+  const bodies = await Promise.all(batches.map((batch) => get(`/.netlify/functions/watchlist-analysis?codes=${batch.map(encodeURIComponent).join(',')}`)));
+  const [first] = bodies;
+  return {
+    date: first.date ?? null,
+    tradeDate: first.tradeDate ?? null,
+    market: first.market ?? null,
+    items: bodies.flatMap((body) => (Array.isArray(body.items) ? body.items : [])),
+  };
+};

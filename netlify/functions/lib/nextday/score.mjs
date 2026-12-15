@@ -74,7 +74,7 @@ async function concentrationN({ store, date, code, n, datesN, volLotsN, fetchImp
 }
 
 /** 精簡行情：缺 lite 時由 stocks 轉換並補寫（舊資料自動補齊）。 */
-async function loadLite(store, dates, date, stocks) {
+export async function loadLite(store, dates, date, stocks) {
   return Promise.all(
     dates.map(async (d) => {
       if (d === date) return { date: d, lite: toLite(stocks) };

@@ -21,6 +21,7 @@ export const keys = {
   signals: (date) => `day/${date}/signals.json`,
   outcomes: (date) => `day/${date}/outcomes.json`,
   holdings: (date) => `day/${date}/holdings.json`,
+  watch: (date, code) => `watch/${date}/${code}.json`,
 };
 
 /**

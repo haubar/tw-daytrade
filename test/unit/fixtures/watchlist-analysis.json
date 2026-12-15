@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-15",
+  "tradeDate": "2026-12-16",
+  "market": { "state": "bullish", "label": "偏多", "reasons": ["加權指數站上 20 日線", "上漲家數多於下跌"] },
+  "items": [
+    {
+      "code": "2330", "name": "台積電", "market": "TWSE", "industry": "半導體業", "found": true,
+      "price": { "close": 1085, "changePct": 2.36, "open": 1065, "high": 1090, "low": 1060 },
+      "volume": { "lots": 48210, "avg5Lots": 30120, "ratio": 1.6, "label": "量增" },
+      "trend": { "ma5": 1062.4, "ma20": 1031.8, "above5": true, "above20": true, "ma20Rising": true, "label": "多頭排列", "tone": "good" },
+      "chips": { "foreign5Lots": 18230, "trust5Lots": 2140, "foreignStreak": 4, "trustStreak": 2, "marginChangeLots": -312, "margin5dPct": -1.8, "shortRatioPct": 3.2 },
+      "branches": [{ "name": "凱基台北", "verb": "買", "label": "1,230 張／13.35 億" }],
+      "nextday": { "inList": true, "strategy": "S1", "label": "S1 量價突破", "position": "full", "riskScore": 32, "riskLevel": "low", "riskReasons": [] },
+      "trendTags": [{ "id": "breakout-20", "name": "突破整理區", "direction": "bullish", "horizon": "1～2 週", "reasons": ["收盤創 20 日新高", "量比 1.6 倍"], "flags": [] }],
+      "warnings": [{ "text": "千金股", "hint": "一張要價超過 100 萬元，資金需求大，當沖虧損金額也會放大。" }],
+      "points": [
+        { "topic": "趨勢", "tone": "good", "text": "股價連 3 天收高，短中期都偏多。" },
+        { "topic": "量能", "tone": "good", "text": "今天量比平常多 6 成，上漲有量支撐。" },
+        { "topic": "籌碼", "tone": "good", "text": "外資已連買 4 天，近一週買超 1.8 萬張。" },
+        { "topic": "分點", "tone": "warn", "text": "凱基台北今天大買 1,230 張，這個分點常隔天就賣，明天開高要小心賣壓。" },
+        { "topic": "當沖", "tone": "info", "text": "明天開盤若在 1,080～1,095 之間可以照卡片進場。" }
+      ],
+      "summary": { "tone": "good", "text": "量增上漲、外資連買，明天偏多，可照隔天沖卡片操作。" },
+      "badges": [{ "tone": "good", "text": "隔天沖 S1" }, { "tone": "good", "text": "外資連買 4 天" }, { "tone": "warn", "text": "千金股" }]
+    },
+    {
+      "code": "2603", "name": "長榮", "market": "TWSE", "industry": "航運業", "found": true,
+      "price": { "close": 182.5, "changePct": -3.18, "open": 188, "high": 189, "low": 181.5 },
+      "volume": { "lots": 61230, "avg5Lots": 25110, "ratio": 2.44, "label": "爆量" },
+      "trend": { "ma5": 187.3, "ma20": 190.1, "above5": false, "above20": false, "ma20Rising": false, "label": "跌破月線、偏弱", "tone": "bad" },
+      "chips": { "foreign5Lots": -9120, "trust5Lots": null, "foreignStreak": -3, "trustStreak": null, "marginChangeLots": 2210, "margin5dPct": 12.4, "shortRatioPct": 34.5 },
+      "branches": [],
+      "nextday": { "inList": false, "strategy": "NONE", "label": null, "position": null, "riskScore": 78, "riskLevel": "high", "riskReasons": ["爆量下跌", "融資 5 天增加 12%"] },
+      "trendTags": [{ "id": "weak-ma20", "name": "跌破月線", "direction": "weakening", "horizon": "2～4 週", "reasons": ["收盤低於 20 日線且 20 日線下彎"], "flags": ["融資追高"] }],
+      "warnings": [{ "text": "注意股", "hint": "近期漲跌或成交異常，被交易所列入注意，波動通常較大。" }, { "text": "暫停先賣後買", "hint": "明天不能先賣再買回，只能先買後賣。" }],
+      "points": [
+        { "topic": "趨勢", "tone": "bad", "text": "跌破 5 日線和 20 日線，短中期都轉弱。" },
+        { "topic": "籌碼", "tone": "bad", "text": "外資連賣 3 天、散戶融資卻在增加，籌碼變亂。" },
+        { "topic": "警示", "tone": "warn", "text": "爆量下跌，隔天常有續跌或反彈的劇烈波動。" }
+      ],
+      "summary": { "tone": "bad", "text": "爆量下跌、外資在賣，明天不建議當沖。" },
+      "badges": [{ "tone": "bad", "text": "跌破月線" }, { "tone": "bad", "text": "外資連賣 3 天" }, { "tone": "warn", "text": "注意股" }]
+    },
+    { "code": "6488", "found": false, "reason": "今天沒有這檔的行情" }
+  ]
+}

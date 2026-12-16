@@ -214,4 +214,4 @@
 - 01:55｜ac｜克拉克：加入自選時沒有資料就去補齊 → 選「加入時驗證找不到就即時補查」。lib/market-quotes.mjs 新增 verifyStock（隔日沖 stocks.json → 即時單查 MI_INDEX／TPEx dailyQuotes，含 ETF）、shared-watchlist POST 改用。正式資料實測 8234、0050、006201、00981A 都找得到，9999 正確擋下｜test 全過（新增 verify 3 項）、build 通過｜cc9df45
 
 ## 2026-12-16 ac：上一次預測的結果
-- ｜ac｜克拉克：每日清單隔天就換新，看不到驗證結果與預測結果。查明資料都在（下拉可選舊日、卡片有「隔天」、報表有「最近的結果」），但預設日永遠是還沒結果的最新清單。新增 PrevOutcomes.vue（最上面列前一個已有結果訊號日的 S1／S2 結果與小結，可切過去）；dates.js hasOutcomes／prevOutcomeDate，下拉標「已有結果（進場 N）／等待結果」；outcome.js summarizeOutcomes；範例索引補 outcomes；USER_GUIDE 4.1、PLAN §6 同步｜test:nextday 146 通過、build 通過（nextday js gzip 118.9 kB）；正式資料截 390 淺色／1280 深色，無 JS 錯誤｜（本次）
+- ｜ac｜克拉克：每日清單隔天就換新，看不到驗證結果與預測結果。查明資料都在（下拉可選舊日、卡片有「隔天」、報表有「最近的結果」），但預設日永遠是還沒結果的最新清單。新增 PrevOutcomes.vue（最上面列前一個已有結果訊號日的 S1／S2 結果與小結，可切過去）；dates.js hasOutcomes／prevOutcomeDate，下拉標「已有結果（進場 N）／等待結果」；outcome.js summarizeOutcomes；範例索引補 outcomes；USER_GUIDE 4.1、PLAN §6 同步｜test:nextday 146 通過、build 通過（nextday js gzip 118.9 kB）；正式資料截 390 淺色／1280 深色，無 JS 錯誤｜31f049c

@@ -1,11 +1,15 @@
 import { addToSharedWatchlist, getSharedWatchlist, removeFromSharedWatchlist } from './lib/watchlist.mjs';
 import { verifyStock } from './lib/market-quotes.mjs';
 import { jsonResponse } from './lib/http.mjs';
+import { rejectCrossSite } from './lib/origin-guard.mjs';
 
 export default async (req) => {
   try {
     if (req.method === 'GET') return jsonResponse(await getSharedWatchlist());
     if (req.method !== 'POST' && req.method !== 'DELETE') return jsonResponse({ error: '只支援 GET、POST、DELETE' }, 405);
+    // 新增／刪除只接受本站頁面發出的請求（見 lib/origin-guard.mjs）
+    const blocked = rejectCrossSite(req);
+    if (blocked) return blocked;
 
     const body = await req.json();
     if (req.method === 'POST') {

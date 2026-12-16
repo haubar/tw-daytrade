@@ -28,7 +28,8 @@ const backfillHandler = (await import('../../netlify/functions/backfill-history.
 
 let response, body;
 try {
-  response = await backfillHandler(new Request('http://localhost/backfill-history'));
+  // 模擬自己在瀏覽器網址列打開（Sec-Fetch-Site: none），才會通過 lib/origin-guard.mjs 的來源檢查
+  response = await backfillHandler(new Request('http://localhost/backfill-history', { headers: { 'sec-fetch-site': 'none' } }));
   body = await response.json();
 } catch (e) {
   console.log('❌ backfill-history.mjs 執行時拋出未被捕捉的例外，這是嚴重問題（應該要優雅降級）');

@@ -4,6 +4,7 @@ import { getExchangeHolidaysForYears } from './lib/trading-calendar-cache.mjs';
 import { formatIsoDate, getPastTradingDayCandidates } from './lib/trading-day.mjs';
 import { getArchivedInstitutionalDates, mergeArchivedInstitutionalDates, saveInstitutionalSnapshot } from './lib/institutional-archive.mjs';
 import { errorResponse, jsonResponse } from './lib/http.mjs';
+import { rejectCrossSite } from './lib/origin-guard.mjs';
 
 const MAX_DAYS = 20;
 const MAX_CANDIDATES = 45;
@@ -32,6 +33,9 @@ const buildRecords = (institutional, quotes) => {
 };
 
 export default async (req) => {
+  // 回補只接受本站頁面發出或自己在網址列打開（見 lib/origin-guard.mjs）
+  const blocked = rejectCrossSite(req);
+  if (blocked) return blocked;
   if (req.method !== 'GET') return jsonResponse({ error: '只支援 GET' }, 405);
 
   try {

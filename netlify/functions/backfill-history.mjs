@@ -24,6 +24,7 @@ import { getPastTradingDayCandidates, formatDateParam } from './lib/trading-day.
 import { appendDailySnapshot, getArchivedDates, DEFAULT_HISTORY_WINDOW_DAYS } from './lib/volume-archive.mjs';
 import { computeChangePercent, computeMarketChangeProxy } from './lib/factors.mjs';
 import { getExchangeHolidaysForYears } from './lib/trading-calendar-cache.mjs';
+import { rejectCrossSite } from './lib/origin-guard.mjs';
 
 // 補資料的目標天數，跟 scan.mjs 實際使用的窗口天數保持一致（見 volume-archive.mjs 的
 // DEFAULT_HISTORY_WINDOW_DAYS 說明：原本 3 天拉長到 5 天，降低單一天異常量能的干擾）。
@@ -73,6 +74,9 @@ export function chunk(items, size) {
 }
 
 export default async (req) => {
+  // 回補只接受本站頁面發出或自己在網址列打開（見 lib/origin-guard.mjs）
+  const blocked = rejectCrossSite(req);
+  if (blocked) return blocked;
   try {
     const archivedDates = await getArchivedDates();
 

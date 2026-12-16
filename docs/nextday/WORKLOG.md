@@ -218,3 +218,6 @@
 
 ## 2026-12-16 ac：stock_view 標出隔日沖訊號
 - ｜ac｜克拉克選改進項目 4（stock_view）與 5（整理）。stock_view（分支 feature/nextday-overlay 717224c）：讀 nd／side／lo／hi／stop，K 線標「訊號」「T+1」、進場區間虛線、停損線（用 T+1 開盤價算），上方寫 T+1 結果（日線近似）；新增 node --test 8 個測試、.gitignore 補 node_modules／dist／.env。tw-daytrade：buildStockViewUrl 可帶訊號，卡片（含進場區間、停損 %）、上一次預測的結果、最近的結果（只帶日期與方向）都改用。整理：移除已 merge 的 worktree tw-daytrade-strategy、tw-daytrade-watchlist 與 7 個本機分支（遠端分支未動）｜test:config 6、test:nextday 146、build 通過；正式資料確認卡片連結參數；stock_view 用假資料截 1280／390 與 T+1 未到三種畫面｜（本次）
+
+## 2026-12-16 ac：寫入端點來源檢查
+- ｜ac｜克拉克選「只檢查 Origin」（不加 token、不加流量限制、不關回補）。新增 lib/origin-guard.mjs：有 Origin 須同網域或 tw-daytrade.netlify.app（localhost 只在 netlify dev）；沒有 Origin 看 Sec-Fetch-Site，same-origin／none（網址列打開，README 的回補用法）放行，其餘與 curl 回 403。套用 shared-watchlist 的 POST／DELETE（GET 不變）與 backfill-history／backtest／institutional；backfill-status 唯讀不動。_test-integration-backfill 改帶 sec-fetch-site: none。README、PLAN §8 同步｜npm test 全部通過（新增 test:origin-guard 6 個）、build 通過｜（本次）

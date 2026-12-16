@@ -13,6 +13,7 @@ import { saveBacktestResult } from './lib/backtest-storage.mjs';
 import { buildHistoricalBacktestWindows, parseBacktestDays, parseCursorDate, computeNextEndDate } from './lib/backtest-history.mjs';
 import { DEFAULT_HISTORY_WINDOW_DAYS } from './lib/volume-archive.mjs';
 import { getExchangeHolidaysForYears } from './lib/trading-calendar-cache.mjs';
+import { rejectCrossSite } from './lib/origin-guard.mjs';
 
 // 改成依序（不並行）打 TWSE，避免觸發併發請求限制；代價是單次呼叫的總耗時變長，
 // 所以把單次最多回填的訊號日數從 3 調降到 1，讓每次呼叫需要循序抓取的候選天數
@@ -40,6 +41,9 @@ const buildVolumeHistory = (historyDays) => {
 }
 
 export default async (req) => {
+  // 回補只接受本站頁面發出或自己在網址列打開（見 lib/origin-guard.mjs）
+  const blocked = rejectCrossSite(req);
+  if (blocked) return blocked;
   const url = new URL(req.url);
 
   // dynamicHolidays 是 sync-trading-calendar.mjs 自動同步下來的官方休市日（見

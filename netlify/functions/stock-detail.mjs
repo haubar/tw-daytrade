@@ -2,6 +2,7 @@ import { getBacktestIndex, getBacktestResultByDate } from './lib/backtest-storag
 import { getLatestScan } from './lib/storage.mjs';
 import { getSharedWatchlist } from './lib/watchlist.mjs';
 import { buildStockDetail } from './lib/stock-detail.mjs';
+import { getMonthlyRevenue } from './lib/monthly-revenue.mjs';
 import { errorResponse, jsonResponse } from './lib/http.mjs';
 
 const clampInt = (raw, fallback, min, max) => {
@@ -23,14 +24,19 @@ export default async (req) => {
       getBacktestIndex(),
     ]);
     const dates = index.slice().sort((a, b) => String(b).localeCompare(String(a))).slice(0, days);
-    const results = await Promise.all(dates.map((date) => getBacktestResultByDate(date)));
     const sharedItem = sharedWatchlist.items.find((item) => item.code === code) ?? null;
+    // 月營收：官方 openapi，每個市場逾時 5 秒（Netlify 函式預設 10 秒上限）；失敗回 status 'unknown'，不影響其他欄位。
+    const [results, monthlyRevenue] = await Promise.all([
+      Promise.all(dates.map((date) => getBacktestResultByDate(date))),
+      getMonthlyRevenue(code, sharedItem?.market ?? null),
+    ]);
 
     return jsonResponse(buildStockDetail({
       code,
       latestScan,
       sharedItem,
       results,
+      monthlyRevenue,
       daysRequested: days,
     }));
   } catch (error) {

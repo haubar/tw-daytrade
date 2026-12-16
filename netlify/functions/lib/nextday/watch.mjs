@@ -25,6 +25,55 @@ const lotsText = (n) => (Math.abs(n) >= 10000 ? `${(Math.abs(n) / 10000).toFixed
 const amtText = (k) => (Math.abs(k) >= 100000 ? `${(Math.abs(k) / 100000).toFixed(2)} 億` : `${int(Math.abs(k) / 10)} 萬`);
 
 export const MARKET_LABEL = { bullish: '偏多', neutral: '中性', bearish: '偏空' };
+
+/** 白話分析的計算版本。分析內容或格式改了就加一（也會讓 watch/{date}/{code}.json 快取失效）。 */
+export const WATCH_VERSION = 'watch.v2';
+/** ATR 參考停損停利（從 sss 收進來）：停損＝收盤 − 1.5×ATR14、停利＝收盤 + 3×ATR14，風險報酬 1：2。 */
+export const ATR_FORMULA_VERSION = 'atr14-1.5x-3x.v1';
+const ATR_DAYS = 14;
+const ATR_STOP_MULT = 1.5;
+const ATR_TARGET_MULT = 3;
+
+/**
+ * ATR14（平均真實波動幅度）：最近 14 天「真實波動」的平均。
+ * 真實波動＝max(最高−最低, |最高−前一天收盤|, |最低−前一天收盤|)。
+ * 需要 15 天完整的最高、最低、收盤；缺任何一天就回 null（不拿殘缺資料硬算）。
+ */
+export function atr(series, days = ATR_DAYS) {
+  if (series.length < days + 1) return null;
+  const xs = series.slice(-(days + 1));
+  const ranges = [];
+  for (let k = 1; k < xs.length; k++) {
+    const { high, low, close } = xs[k];
+    const prev = xs[k - 1].close;
+    if (![high, low, close, prev].every(isNum)) return null;
+    ranges.push(Math.max(high - low, Math.abs(high - prev), Math.abs(low - prev)));
+  }
+  return ranges.reduce((a, b) => a + b, 0) / ranges.length;
+}
+
+/** ATR 參考停損停利。資料不足回 { available: false, reason }，不猜價格。 */
+export function atrPlan(series, close) {
+  const base = { formulaVersion: ATR_FORMULA_VERSION, days: ATR_DAYS, stopMultiple: ATR_STOP_MULT, targetMultiple: ATR_TARGET_MULT, priceBasis: '未還原收盤價' };
+  const value = atr(series);
+  if (!isNum(value) || !isNum(close) || close <= 0) {
+    return { ...base, available: false, reason: `需要最近 ${ATR_DAYS + 1} 個交易日完整的最高、最低、收盤價，目前資料不足，不提供參考價。` };
+  }
+  const stop = close - ATR_STOP_MULT * value;
+  const target = close + ATR_TARGET_MULT * value;
+  return {
+    ...base,
+    available: true,
+    atr14: r2(value),
+    atrPct: r1((value / close) * 100),
+    reference: close,
+    stopLoss: stop > 0 ? r2(stop) : null,
+    takeProfit: r2(target),
+    riskPerShare: r2(ATR_STOP_MULT * value),
+    rewardPerShare: r2(ATR_TARGET_MULT * value),
+    riskReward: ATR_TARGET_MULT / ATR_STOP_MULT,
+  };
+}
 const POSITION = { full: '全倉', half: '半倉', none: '不做' };
 const RISK = { low: '低', medium: '中', high: '高' };
 
@@ -203,6 +252,24 @@ export function analyzeStock({ stock, series, branchRows = [], signal = null, ma
   if (stock.suspendShortFirst) warnings.push({ text: '暫停先賣後買', hint: '明天不能先賣後買（當沖放空）。' });
   if (config.pool?.maxClose && isNum(close) && close >= config.pool.maxClose) warnings.push({ text: '千金股', hint: `股價 ${price(close)} 元，一張就要上百萬，隔日沖清單不列。` });
   for (const w of warnings) add('警示', 'warn', `${w.text}：${w.hint}`, w.text, 0);
+  // 注意／處置來源失敗時是 null：要講「不知道」，不能當成「沒有」。
+  const riskData = {
+    attention: typeof stock.attention === 'boolean' ? stock.attention : null,
+    disposal: disposed === null ? null : Boolean(disposed),
+  };
+  const riskUnknown = [riskData.attention === null ? '注意股' : null, riskData.disposal === null ? '處置股' : null].filter(Boolean);
+  if (riskUnknown.length) {
+    add('警示', 'info', `${riskUnknown.join('、')}資料今天沒抓到，狀態未知（不代表沒有）；交易前請到證交所或櫃買中心網站確認。`, null, 0);
+  }
+
+  // ---------- ATR 參考停損停利（只是參考，不是建議） ----------
+  const plan = atrPlan(series, close);
+  if (plan.available) {
+    const notes = [];
+    if (market.state === 'bearish') notes.push('大盤偏空');
+    if (warnings.some((w) => w.text === '處置股' || w.text === '注意股')) notes.push('注意／處置股波動常比平常大，ATR 可能低估');
+    plan.note = notes.length ? notes.join('；') : null;
+  }
 
   // ---------- 結論 ----------
   const good = points.filter((p) => p.tone === 'good');
@@ -224,6 +291,27 @@ export function analyzeStock({ stock, series, branchRows = [], signal = null, ma
     ...[...good, ...bad].sort((x, y) => y.weight - x.weight).filter((p) => p.short).map((p) => ({ tone: p.tone, text: p.short })),
   ].slice(0, 3);
 
+  // ---------- 資料狀態（每個結論都要能回答：用哪天的資料、哪一版算法、缺了什麼） ----------
+  const unknowns = [
+    ...riskUnknown.map((t) => `${t}資料`),
+    vLabel === null ? '量能（缺成交量或前 5 天資料）' : null,
+    above20 === null ? '月線（不足 20 天）' : null,
+    fStreak === null ? '外資買賣超' : null,
+    tStreak === null ? '投信買賣超' : null,
+    !isNum(stock.marginBal) ? '融資餘額' : null,
+    stock.dayTradeEligible === null || stock.dayTradeEligible === undefined ? '能不能當沖' : null,
+    plan.available ? null : 'ATR 參考價（資料不足）',
+  ].filter(Boolean);
+  const dataStatus = {
+    asOf: stock.date ?? series.at(-1)?.date ?? null,
+    analysisVersion: WATCH_VERSION,
+    configVersion: config.version ?? null,
+    priceBasis: '未還原收盤價（除權息當天均線、ATR 可能失真）',
+    historyDays: series.length,
+    quality: unknowns.length === 0 ? 'complete' : 'partial',
+    unknowns,
+  };
+
   return {
     code: stock.code, name: stock.name, market: stock.market, industry: stock.industry ?? null, found: true,
     price: { close, changePct: chg, open: stock.open, high: stock.high, low: stock.low },
@@ -234,6 +322,9 @@ export function analyzeStock({ stock, series, branchRows = [], signal = null, ma
     nextday,
     trendTags: tags,
     warnings,
+    riskData,
+    atrPlan: plan,
+    dataStatus,
     points: points.map(({ topic, tone, text }) => ({ topic, tone, text })),
     summary,
     badges,
@@ -253,7 +344,7 @@ export async function loadWatchAnalysis(codes, { store, config }) {
     store.get(keys.signals(date), { type: 'json' }),
   ]);
   // 快取：同一資料日、同一版訊號與設定，算過的就直接用（讀 31 天歷史較慢）
-  const stamp = [index.dates[date]?.updatedAt, signalsDay?.filledAt ?? signalsDay?.computedAt, config.version].join('|');
+  const stamp = [index.dates[date]?.updatedAt, signalsDay?.filledAt ?? signalsDay?.computedAt, config.version, WATCH_VERSION].join('|');
   const cached = await Promise.all(codes.map((c) => store.get(keys.watch(date, c), { type: 'json' })));
   const fresh = cached.map((c) => (c?.stamp === stamp ? c.item : null));
   const byCode = new Map((stocks || []).map((s) => [s.code, s]));

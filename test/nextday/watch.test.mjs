@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeStock, branchLabel, streak } from '../../netlify/functions/lib/nextday/watch.mjs';
+import { ATR_FORMULA_VERSION, WATCH_VERSION, analyzeStock, atr, atrPlan, branchLabel, streak } from '../../netlify/functions/lib/nextday/watch.mjs';
 import config from '../../config/nextday.json' with { type: 'json' };
 
 // 產生 25 日序列：收盤由 start 每日 +step，最後一日可覆寫
@@ -77,4 +77,67 @@ test('分點：只點名買進的分點會有隔天賣壓', () => {
   const p = r.points.find((x) => x.topic === '分點');
   assert.equal(p.tone, 'warn');
   assert.match(p.text, /其中買進的美林習慣隔天就賣出/);
+});
+
+// ---------- 2026-12-17 從 sss 收進來：ATR 參考價、注意／處置未知、資料狀態 ----------
+
+test('atr：每天最高−最低＝2、無跳空 → ATR14＝2；不足 15 天回 null', () => {
+  const s = series(20);
+  assert.equal(atr(s), 2);
+  assert.equal(atr(s.slice(-14)), null);
+});
+
+test('atr：跳空時用「和前一天收盤的距離」算真實波動', () => {
+  const s = series(15, { step: 0 }); // 每天收盤 100、高 101、低 99
+  s[14] = { ...s[14], close: 110, high: 111, low: 109 }; // 最後一天跳空 10 元
+  // 前 13 天真實波動 2，最後一天 max(2, |111−100|, |109−100|) = 11
+  assert.equal(atr(s), (13 * 2 + 11) / 14);
+});
+
+test('atr：中間缺一天最高價 → null（不拿殘缺資料硬算）', () => {
+  const s = series(20);
+  s[15] = { ...s[15], high: null };
+  assert.equal(atr(s), null);
+});
+
+test('atrPlan：停損＝收盤−1.5×ATR、停利＝收盤+3×ATR、風險報酬 1：2，並帶公式版本', () => {
+  const s = series(20);
+  const close = s.at(-1).close; // 119
+  const p = atrPlan(s, close);
+  assert.equal(p.available, true);
+  assert.equal(p.atr14, 2);
+  assert.equal(p.stopLoss, close - 3);
+  assert.equal(p.takeProfit, close + 6);
+  assert.equal(p.riskReward, 2);
+  assert.equal(p.formulaVersion, ATR_FORMULA_VERSION);
+  const short = atrPlan(s.slice(-10), close);
+  assert.equal(short.available, false);
+  assert.match(short.reason, /資料不足/);
+});
+
+test('注意／處置來源失敗（null）→ 標示未知，不當成「沒有」，也不列入警示標籤', () => {
+  const s = series(25);
+  const r = analyzeStock({ stock: stockFrom(s, { attention: null, disposal: null }), series: s, market: {}, tradeDate: '2026-11-26' }, config);
+  assert.deepEqual(r.riskData, { attention: null, disposal: null });
+  assert.ok(r.points.some((p) => p.topic === '警示' && /狀態未知（不代表沒有）/.test(p.text)));
+  assert.ok(!r.badges.some((b) => /注意股|處置股/.test(b.text)));
+  assert.ok(r.dataStatus.unknowns.includes('注意股資料'));
+  assert.ok(r.dataStatus.unknowns.includes('處置股資料'));
+  assert.equal(r.dataStatus.quality, 'partial');
+});
+
+test('處置股：T+1 在處置期間 → 警示；資料齊全時 dataStatus 為 complete 並帶版本與日期', () => {
+  const s = series(25);
+  const r = analyzeStock({ stock: stockFrom(s, { date: '2026-11-25', disposal: [{ from: '2026-11-20', to: '2026-12-03' }] }), series: s, market: {}, tradeDate: '2026-11-26' }, config);
+  assert.deepEqual(r.riskData, { attention: false, disposal: true });
+  assert.ok(r.warnings.some((w) => w.text === '處置股'));
+  assert.match(r.atrPlan.note, /處置/);
+
+  const ok = analyzeStock({ stock: stockFrom(s, { date: '2026-11-25' }), series: s, market: {}, tradeDate: '2026-11-26' }, config);
+  assert.deepEqual(ok.riskData, { attention: false, disposal: false });
+  assert.equal(ok.dataStatus.asOf, '2026-11-25');
+  assert.equal(ok.dataStatus.analysisVersion, WATCH_VERSION);
+  assert.equal(ok.dataStatus.configVersion, config.version);
+  assert.equal(ok.dataStatus.quality, 'complete');
+  assert.deepEqual(ok.dataStatus.unknowns, []);
 });

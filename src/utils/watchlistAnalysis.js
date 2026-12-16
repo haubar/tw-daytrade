@@ -240,4 +240,47 @@ export const GLOSSARY = {
   風險等級: '綜合波動、籌碼等因素估計這檔明天當沖的風險，不是保證。',
   趨勢參考標籤: '系統依過去走勢自動貼的標籤，看的是未來幾天到幾週，只供參考，不是買賣建議。',
   大盤: '整體台股市場（加權指數）的狀況。大盤偏空時，個股也比較難漲。',
+  注意股: '交易所發現最近漲跌、成交量或週轉率異常而公布的股票。只是提醒，但常代表波動很大。',
+  處置股: '注意股情況持續或更嚴重時，交易所會限制交易一段時間（例如要先付錢才能買、每 5 或 20 分鐘才撮合一次）。',
+  ATR: '平均真實波動幅度：最近 14 個交易日，每天「最高到最低（含跳空）」的平均。數字越大代表這檔每天晃得越兇。',
+  停損: '事先決定「跌到這裡就認賠賣出」的價格，避免小賠變大賠。',
+  停利: '事先決定「漲到這裡就先賣出賺到的部分」的價格。',
+  風險報酬比: '可能賺的 ÷ 可能賠的。1：2 代表冒 1 塊錢的風險去賺 2 塊錢，不代表一定會賺。',
+  月營收: '公司每個月公布的營業收入（賣東西收到的錢），每月 10 日前公布上個月的數字。',
+  月增率: '這個月營收比上個月多或少幾 %。容易受工作天數、淡旺季影響。',
+  年增率: '這個月營收比去年同一個月多或少幾 %。可以排除淡旺季，比月增率更能看出成長。',
+};
+
+/** 營收（仟元）→「138.55 億」／「2,612 萬」。 */
+export const fmtRevenueK = (k) => {
+  if (!isNum(k)) return MISSING;
+  const yuan = Number(k) * 1000;
+  if (Math.abs(yuan) >= 1e8) return `${(yuan / 1e8).toLocaleString('zh-TW', { maximumFractionDigits: 2 })} 億元`;
+  return `${Math.round(yuan / 1e4).toLocaleString('zh-TW')} 萬元`;
+};
+
+/** 增減率：+6.35%／−14.68%。 */
+export const fmtSignedPct = (pct) => {
+  if (!isNum(pct)) return MISSING;
+  const n = Number(pct);
+  return `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}%`;
+};
+
+/** 月營收的白話說明（以年增率為主，月增率容易受工作天數影響）。 */
+export const revenueMeaning = (rev) => {
+  if (!rev || rev.status !== 'ok') return rev?.reason || '月營收狀態未知。';
+  const yoy = isNum(rev.yoyPct) ? Number(rev.yoyPct) : null;
+  if (yoy === null) return '缺年增率，無法和去年同月比較。';
+  if (yoy >= 20) return '比去年同月明顯成長，生意變好。';
+  if (yoy > 0) return '比去年同月小幅成長。';
+  if (yoy > -20) return '比去年同月小幅衰退。';
+  return '比去年同月明顯衰退，要留意生意是否轉差。';
+};
+
+/** ATR 參考價的白話說明。 */
+export const atrMeaning = (plan) => {
+  if (!plan?.available) return plan?.reason || 'ATR 參考價目前無法計算。';
+  return `這檔最近平均一天上下晃動約 ${fmtPrice(plan.atr14)} 元（收盤價的 ${plan.atrPct}%）。`
+    + `假設用今天收盤 ${fmtPrice(plan.reference)} 元買進：跌到 ${fmtPrice(plan.stopLoss)} 元（往下 ${plan.stopMultiple} 倍的每日平均波動）可以考慮停損，`
+    + `漲到 ${fmtPrice(plan.takeProfit)} 元（往上 ${plan.targetMultiple} 倍）可以考慮停利，每股可能賠 ${fmtPrice(plan.riskPerShare)} 元、可能賺 ${fmtPrice(plan.rewardPerShare)} 元。`;
 };

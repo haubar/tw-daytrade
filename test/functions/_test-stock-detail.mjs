@@ -52,5 +52,12 @@ assertEqual(detail.strategies.adv.avgNetReturnPercent, 0.75, '高級策略平均
 assertEqual(detail.strategies.shortBase.winRatePercent, 100, '空方基準策略應正確計算');
 assertEqual(detail.disclaimer.includes('不代表未來上漲機率'), true, '個股明細應帶有勝率限制說明');
 
+// 月營收：有傳就原樣帶出；沒傳時是 unknown，不是 0
+const withRevenue = buildStockDetail({ code: '2330', monthlyRevenue: { status: 'ok', revenueK: 1, yoyPct: 2 } });
+assertEqual(withRevenue.monthlyRevenue.status, 'ok', '月營收有資料時原樣帶出');
+const noRevenue = buildStockDetail({ code: '2330' });
+assertEqual(noRevenue.monthlyRevenue.status, 'unknown', '沒查月營收時標示 unknown');
+assertEqual(noRevenue.monthlyRevenue.revenueK, undefined, '沒查月營收時不補 0');
+
 console.log(`\n測試結果：${passed} 通過, ${failed} 失敗`);
 process.exit(failed > 0 ? 1 : 0);

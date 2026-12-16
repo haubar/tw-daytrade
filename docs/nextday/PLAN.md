@@ -264,6 +264,7 @@
 - 2026-12-16 調整（克拉克同意）：開放**主畫面自選股區塊**做白話分析——可改 `src/components/PersonalPanel.vue`（及其新子元件）、`src/services/api.js`（只加函式），新增端點 `watchlist-analysis`（讀 nextday store，結果快取在 `watch/{date}/{code}.json`）。主畫面其他部分（掃描榜、類股、歷史）仍不動。分支：後端 `feature/watchlist`、畫面 `feature/watchlist-ui`。
 - 2026-12-16 調整（克拉克回報自選股搜尋出現「部分行情來源無法讀取：timeout」）：修改既有端點 `stock-search`——Netlify 主機連櫃買 openapi 常逾時，即時來源失敗的市場改用 nextday store 最近交易日的 stocks.json 補上（補到就不顯示錯誤）；有來源失敗時快取只留 30 秒（原本 5 分鐘）。
 - 2026-12-16 同一問題也出現在加入自選（`shared-watchlist` POST 驗證行情時上櫃股被判「找不到有效行情」）：行情讀取抽成 `lib/market-quotes.mjs`，搜尋與加入共用同一套備援。
+- 2026-12-17 克拉克決定把 sss 收進 tw-daytrade（sss 退役）：自選股白話分析加 ATR 參考停損停利、注意／處置「狀態未知」、資料狀態（`lib/nextday/watch.mjs`，`WATCH_VERSION` 放進快取戳記）；修改既有端點 `stock-detail`，加月營收（新 `lib/monthly-revenue.mjs`，官方 openapi、每市場逾時 5 秒、失敗回 unknown）；新增 `src/components/MonthlyRevenueCard.vue`。共用資料原則寫在 `docs/DATA_PRINCIPLES.md`。分支 `feature/sss-merge`。
 - 2026-12-16 克拉克決定：加入自選時找不到就即時補查。加入驗證改為 `verifyStock`：① 隔日沖最近交易日 stocks.json（快，普通股）→ ② 找不到再即時單獨查證交所 MI_INDEX／櫃買 dailyQuotes 原始回應（含 ETF，各 5 秒）。不再先等即時 openapi，避免超過函式時限；兩邊都失敗才回 503「暫時無法確認」。
 
 目錄：

@@ -114,7 +114,7 @@ https://你的站台.netlify.app/.netlify/functions/backfill-backtest
 
 **代價**：剛部署（或 Blobs 累積庫是空的）的前幾天，累積天數不夠 10 天，量能異常因子會先是中性值，其他三個因子仍正常運作。可以執行以下步驟加速暖機：
 
-1. 部署完成後，打開一次 `https://你的站台.netlify.app/.netlify/functions/backfill-history`
+1. 部署完成後，用瀏覽器打開一次 `https://你的站台.netlify.app/.netlify/functions/backfill-history`（回補端點只接受瀏覽器直接打開或本站頁面發出的請求，curl 會得到 403，見 `netlify/functions/lib/origin-guard.mjs`）
 2. 這支 function 會自動跳過週六日，找最近的交易日補進 Blobs 累積庫，並且**只補「還沒存過」的新日期**——重複打開幾次也不會補到重複的天，而是自動往更早的交易日繼續補
 3. 因為它一樣要現場抓多天資料，一樣有機會逼近執行時間上限——如果逾時了不用緊張，讓 `scan.mjs` 每天自然執行個 2-3 次就會自己累積齊全，這支只是「加速」用，不是必需品
 

@@ -369,7 +369,7 @@ outcome     { signalKey, gapPct, toHighPct, toLowPct, o2cPct, netPct }
 | `scan.mjs` 441 行，多種職責 | 端點只串接流程，邏輯移到 lib |
 | `DashboardView.vue` 集中掛載各面板 | 一個策略一個分頁與資料夾 |
 | `npm test` 串接三十多支指令 | 改用 `node --test` |
-| backfill 與共用自選寫入端點未見身分驗證 | 加管理用 token（先確認前端呼叫方式） |
+| backfill 與共用自選寫入端點未見身分驗證 | 2026-12-16 先做來源檢查（`lib/origin-guard.mjs`：只接受本站頁面或自己在網址列打開，擋跨站與 curl；擋不住偽造標頭）。要防有心人再加管理用 token |
 | `backfill-institutional` 找不到引用 | 使用者確認前不刪 |
 | `docs/PROGRESS.md` 超過 1,300 行 | 舊紀錄歸檔 |
 

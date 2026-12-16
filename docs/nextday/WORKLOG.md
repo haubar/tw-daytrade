@@ -221,3 +221,7 @@
 
 ## 2026-12-16 ac：寫入端點來源檢查
 - ｜ac｜克拉克選「只檢查 Origin」（不加 token、不加流量限制、不關回補）。新增 lib/origin-guard.mjs：有 Origin 須同網域或 tw-daytrade.netlify.app（localhost 只在 netlify dev）；沒有 Origin 看 Sec-Fetch-Site，same-origin／none（網址列打開，README 的回補用法）放行，其餘與 curl 回 403。套用 shared-watchlist 的 POST／DELETE（GET 不變）與 backfill-history／backtest／institutional；backfill-status 唯讀不動。_test-integration-backfill 改帶 sec-fetch-site: none。README、PLAN §8 同步｜npm test 全部通過（新增 test:origin-guard 6 個）、build 通過｜（本次）
+
+## 2026-12-17 ac：進場區間與大盤濾網檢查
+- ｜ac｜克拉克選 1（開盤區間是否太窄）、2（偏空不做多）。用正式站 31 天 outcomes 與 computeOutcome 模擬：現行 [−1, 3] 最好，放寬都變差，不改；偏空不做多已是現行規則、資料支持；中性半倉約打平列入觀察。結果寫入 PROGRESS。另修 stock_view 均線位置卡片數字重疊（459eb56），刪除已 merge 的本機分支｜—｜（本次）
+

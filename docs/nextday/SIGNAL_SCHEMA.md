@@ -229,7 +229,7 @@ Blobs key：`day/{date}/signals.json`
 
 ## 自選股分析（2026-12-16）
 
-`GET /.netlify/functions/watchlist-analysis?codes=2330,2603`（最多 30 檔）。資料日為最近一個已收集的交易日；同一資料日、同版訊號與設定的結果快取在 Blobs `watch/{date}/{code}.json`。
+`GET /.netlify/functions/watchlist-analysis?codes=2330,2603`（最多 30 檔）。資料日為最近一個已收集的交易日；同一資料日、同版訊號、設定與分析版本（`WATCH_VERSION`）的結果快取在 Blobs `watch/{date}/{code}.json`。
 
 ```js
 {
@@ -248,6 +248,16 @@ Blobs key：`day/{date}/signals.json`
                                        // 不在清單時用 scoreRisk（做多方向）即時算當沖風險
     trendTags: [TrendTag],             // 在清單沿用訊號；不在清單即時算（S4 需集中度，不會出現）
     warnings: [{ text, hint }],        // 注意股、處置股（T+1）、不能當沖、暫停先賣後買、千金股
+    riskData: { attention, disposal },  // 2026-12-17：true／false＝已確認；null＝來源失敗、狀態未知（不是「沒有」）
+    atrPlan: {                         // 2026-12-17 從 sss 收進來：ATR 參考停損停利，只是參考
+      available, formulaVersion: 'atr14-1.5x-3x.v1', days: 14, stopMultiple: 1.5, targetMultiple: 3, priceBasis,
+      atr14, atrPct, reference, stopLoss, takeProfit, riskPerShare, rewardPerShare, riskReward: 2, note,
+      reason,                          // available=false 時：資料不足的原因（不給價格）
+    },
+    dataStatus: {                      // 2026-12-17：資料原則（docs/DATA_PRINCIPLES.md）
+      asOf, analysisVersion: 'watch.v2', configVersion, priceBasis, historyDays,
+      quality: 'complete'|'partial', unknowns: [string],   // 這次缺的資料
+    },
     points: [{ topic: '趨勢'|'量能'|'籌碼'|'分點'|'當沖'|'警示', tone: 'good'|'bad'|'warn'|'info', text }],
     summary: { tone: 'good'|'bad'|'neutral', text },
     badges: [{ tone, text }],          // 最多 3 個：警示優先，再來隔日沖清單、權重高的好壞項目
@@ -256,3 +266,18 @@ Blobs key：`day/{date}/signals.json`
 ```
 
 判斷規則：月線（20 日）上且往上＝好（權重 2）、月線下＝壞（2）；5 日線上下（1）；外資／投信連買賣 ≥3 天（2）；爆量上漲／下跌（1）；融資今天與 5 日同方向且 5 日變動 ≥5%，搭配股價反向（1）；趨勢參考標籤偏多／轉弱（1）。好壞權重相差 ≥2 判偏強／偏弱，否則多空互見。
+
+ATR 參考價不影響結論與標籤。注意／處置來源失敗時，在「警示」重點加一句「狀態未知（不代表沒有）」，但不放進標籤與結論。
+
+### 自選股詳細資料的月營收（2026-12-17）
+
+`GET /.netlify/functions/stock-detail?code=2330` 多一個 `monthlyRevenue`（`lib/monthly-revenue.mjs`）：
+
+```js
+// 有資料
+{ status: 'ok', code, name, market, period: '2026-11', publishedOn: '2026-12-15',
+  revenueK, prevMonthRevenueK, lastYearRevenueK, momPct, yoyPct, ytdRevenueK, ytdYoyPct, note,
+  unit: '仟元', source, formulaVersion: 'revenue-official.v1', unknowns: [string] }
+// 讀不到、逾時、清單裡沒有
+{ status: 'unknown', code, reason, formulaVersion }
+```

@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import Badge from './base/Badge.vue';
 import Term from './base/Term.vue';
 import WatchlistAnalysis from './WatchlistAnalysis.vue';
+import MonthlyRevenueCard from './MonthlyRevenueCard.vue';
 import { formatPercent, formatPrice, formatVolume } from '../utils/format.js';
 import sampleWatchAnalysis from '../data/sampleWatchAnalysis.json';
 import { MARKET_TONE, badgeClass, changeClass, fmtChange, fmtPrice, fmtShortDate, toneText } from '../utils/watchlistAnalysis.js';
@@ -181,13 +182,6 @@ const factorBarWidth = (value) => {
   return `${Math.max(0, Math.min(100, Number(value) * 4))}%`;
 }
 
-const stockPointRecords = () => detail.value?.stockPoint?.records ?? [];
-
-const stockPointValue = (value, suffix = '%') => {
-  if (value == null || !Number.isFinite(Number(value))) return '—';
-  return `${Number(value) >= 0 ? '+' : ''}${Number(value).toFixed(1)}${suffix}`;
-}
-
 const detailItem = computed(() => items.value.find((item) => item.code === detailCode.value) ?? null);
 const detailAnalysis = computed(() => analysisByCode.value[detailCode.value] ?? null);
 
@@ -317,8 +311,10 @@ onMounted(loadWatchlist);
       <p v-else-if="analysisLoading" class="m-0 text-sm text-mute">正在讀取白話分析…</p>
       <p v-else class="m-0 rounded border border-hairline bg-ink/30 px-3 py-2 text-sm text-mute">這檔目前沒有白話分析，可以展開下方「進階資料」看原始數據。</p>
 
+      <MonthlyRevenueCard :revenue="detail?.monthlyRevenue ?? null" :loading="detailLoading" />
+
       <details class="group mt-4 rounded-lg border border-hairline bg-ink/20">
-        <summary class="cursor-pointer select-none px-3 py-2.5 text-sm font-bold text-mute hover:text-paper">進階資料<span class="ml-2 text-[0.7rem] font-normal">綜合分數、訊號構成、STOCK POINT、回測勝率（給熟悉的人看）</span></summary>
+        <summary class="cursor-pointer select-none px-3 py-2.5 text-sm font-bold text-mute hover:text-paper">進階資料<span class="ml-2 text-[0.7rem] font-normal">綜合分數、訊號構成、回測勝率（給熟悉的人看）</span></summary>
         <div class="border-t border-hairline p-3 sm:p-4">
           <p v-if="detailLoading" class="m-0 text-sm text-mute">正在讀取 {{ detail?.code || '個股' }} 詳細資料…</p>
           <p v-if="detailError" class="m-0 rounded border border-ebb/40 bg-ebb/10 px-3 py-2 text-sm text-paper">{{ detailError }}</p>
@@ -347,37 +343,6 @@ onMounted(loadWatchlist);
                 </div>
               </div>
             </div>
-
-            <div v-if="detail.stockPoint?.records?.length" class="mt-4 rounded-lg border border-hairline bg-ink/40 p-3">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 class="m-0 text-sm font-bold text-paper">STOCK POINT 技術分析</h4>
-                <span class="text-[0.68rem] text-mute">最近 {{ detail.stockPoint.records.length }} 筆掃描資料</span>
-              </div>
-              <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                <div><span class="block text-[0.65rem] text-mute">波動率</span><span class="font-mono text-xs">{{ stockPointValue(detail.stockPoint.records[0].volatilityPercent) }}</span></div>
-                <div><span class="block text-[0.65rem] text-mute">布林帶寬</span><span class="font-mono text-xs">{{ stockPointValue(detail.stockPoint.records[0].bollingerWidthPercent) }}</span></div>
-                <div><span class="block text-[0.65rem] text-mute">乖離 MA60</span><span class="font-mono text-xs" :class="detail.stockPoint.records[0].priceToMa60Percent >= 0 ? 'text-surge' : 'text-ebb'">{{ stockPointValue(detail.stockPoint.records[0].priceToMa60Percent) }}</span></div>
-                <div><span class="block text-[0.65rem] text-mute">10 日 ROC</span><span class="font-mono text-xs" :class="detail.stockPoint.records[0].roc10Percent >= 0 ? 'text-surge' : 'text-ebb'">{{ stockPointValue(detail.stockPoint.records[0].roc10Percent) }}</span></div>
-                <div><span class="block text-[0.65rem] text-mute">POINT 分數</span><span class="font-mono text-xs text-gold">{{ displayScore(detail.stockPoint.records[0].score) }}</span></div>
-              </div>
-              <div class="mt-3 overflow-x-auto">
-                <table class="w-full min-w-[520px] border-collapse text-xs">
-                  <thead class="border-b border-hairline text-left text-mute">
-                    <tr><th class="py-2 font-normal">日期</th><th class="py-2 text-right font-normal">收盤</th><th class="py-2 text-right font-normal">MA60 乖離</th><th class="py-2 text-right font-normal">10 日 ROC</th><th class="py-2 text-right font-normal">分數</th></tr>
-                  </thead>
-                  <tbody class="divide-y divide-hairline">
-                    <tr v-for="record in detail.stockPoint.records" :key="record.date">
-                      <td class="py-2 font-mono text-mute">{{ record.date }}</td>
-                      <td class="py-2 text-right font-mono">{{ displayPrice(record.close) }}</td>
-                      <td class="py-2 text-right font-mono" :class="record.priceToMa60Percent >= 0 ? 'text-surge' : 'text-ebb'">{{ stockPointValue(record.priceToMa60Percent) }}</td>
-                      <td class="py-2 text-right font-mono" :class="record.roc10Percent >= 0 ? 'text-surge' : 'text-ebb'">{{ stockPointValue(record.roc10Percent) }}</td>
-                      <td class="py-2 text-right font-mono text-gold">{{ displayScore(record.score) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <p v-else-if="detail.stockPoint?.reason" class="mt-4 rounded-lg border border-hairline bg-ink/30 px-3 py-2 text-xs text-mute">STOCK POINT 技術分析目前無法取得：{{ detail.stockPoint.reason }}</p>
 
             <div class="mt-4 grid gap-2 sm:grid-cols-2">
               <div v-for="strategy in Object.values(detail.strategies)" :key="strategy.label" class="rounded border border-hairline bg-ink p-3">

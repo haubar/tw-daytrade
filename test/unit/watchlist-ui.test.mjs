@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WATCHLIST_ANALYSIS_LIMIT, fetchWatchlistAnalysis } from '../../src/services/api.js';
 import {
-  MISSING, RISK_TEXT, badgeClass, changeClass, fmtChange, fmtNetLots, fmtPriceDiff, fmtShortDate, fmtShortRatio, fmtStreak,
+  MISSING, RISK_TEXT, atrMeaning, fmtRevenueK, fmtSignedPct, revenueMeaning, badgeClass, changeClass, fmtChange, fmtNetLots, fmtPriceDiff, fmtShortDate, fmtShortRatio, fmtStreak,
   institutionMeaning, marginMeaning, netTone, nextdayCardUrl, pointsByTopic, priceDiff, shortRatioMeaning, shortRatioTone,
   toneText, trendLines, volumeMeaning,
 } from '../../src/utils/watchlistAnalysis.js';
@@ -141,4 +141,34 @@ test('分段、日期、隔天沖連結', () => {
   assert.equal(fmtShortDate('2026-12-16'), '12/16（三）');
   assert.equal(fmtShortDate(null), MISSING);
   assert.equal(nextdayCardUrl('2330'), '/nextday.html#nd-card-2330');
+});
+
+// ---------- 2026-12-17 從 sss 收進來：月營收、ATR 參考價的顯示 ----------
+
+test('fmtRevenueK：仟元換成億／萬，缺值顯示 —（不顯示 0）', () => {
+  assert.equal(fmtRevenueK(13955298), '139.55 億元');
+  assert.equal(fmtRevenueK(261171), '2.61 億元');
+  assert.equal(fmtRevenueK(26117), '2,612 萬元');
+  assert.equal(fmtRevenueK(null), MISSING);
+});
+
+test('fmtSignedPct：正數加 +、負數用 −', () => {
+  assert.equal(fmtSignedPct(6.352), '+6.35%');
+  assert.equal(fmtSignedPct(-14.68), '−14.68%');
+  assert.equal(fmtSignedPct(null), MISSING);
+});
+
+test('revenueMeaning：以年增率說明；未知時顯示原因', () => {
+  assert.match(revenueMeaning({ status: 'ok', yoyPct: 25 }), /明顯成長/);
+  assert.match(revenueMeaning({ status: 'ok', yoyPct: -30 }), /明顯衰退/);
+  assert.match(revenueMeaning({ status: 'ok', yoyPct: null }), /缺年增率/);
+  assert.equal(revenueMeaning({ status: 'unknown', reason: '逾時' }), '逾時');
+});
+
+test('atrMeaning：寫出平均波動、停損停利價；資料不足時顯示原因', () => {
+  const text = atrMeaning({ available: true, atr14: 2, atrPct: 1.7, reference: 119, stopLoss: 116, takeProfit: 125, stopMultiple: 1.5, targetMultiple: 3, riskPerShare: 3, rewardPerShare: 6 });
+  assert.match(text, /約 2 元/);
+  assert.match(text, /116 元/);
+  assert.match(text, /125 元/);
+  assert.equal(atrMeaning({ available: false, reason: '資料不足' }), '資料不足');
 });

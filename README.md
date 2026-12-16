@@ -167,6 +167,9 @@ https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=YYYYMMDD&type=ALLBUT09
 > 後來另外做了一個獨立模組，以低頻、個人用途的方式讀取富邦網站的分點進出頁（伺服器端 Big5 解碼，不需要 JavaScript 渲染），並加上快取。它追蹤 5 個隔日沖分點，每天收盤後產生隔天當沖的觀察清單，再隔天回填實際結果做驗證，另外附趨勢參考標籤。這個模組不影響上面的現有掃描與畫面。
 > - 使用教學：[`docs/nextday/USER_GUIDE.md`](docs/nextday/USER_GUIDE.md)
 > - 規格與決策：[`docs/nextday/PLAN.md`](docs/nextday/PLAN.md)；資料格式：[`docs/nextday/SIGNAL_SCHEMA.md`](docs/nextday/SIGNAL_SCHEMA.md)
+>
+> **2026-12-17 更新：收進 sss（台股策略研究系統）**
+> 原本放在 Cloudflare Workers 的 sss 已退役，有用的部分收進這裡：自選股「查看資料」新增**最近月營收**（證交所／櫃買官方 openapi）、**參考停損／停利（ATR，只是參考）**，注意股／處置股資料沒抓到時改寫「狀態未知」，不當成「沒有」。共用的資料原則（缺資料不填零、標資料日期、狀態、公式版本與未知項目）見 [`docs/DATA_PRINCIPLES.md`](docs/DATA_PRINCIPLES.md)。
 
 ### 重要修正：T86 端點改用 JSON 版本（原本的 HTML 版本幾乎每天都抓失敗）
 

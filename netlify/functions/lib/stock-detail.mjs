@@ -36,7 +36,7 @@ const summarizeBucket = (bucket) => {
  * 組合自選股詳細資料。計算沿用 stock-win-rate 的 buildStockStats，避免個股頁
  * 與既有排行 API 使用不同的勝率定義。
  */
-export function buildStockDetail({ code: rawCode, latestScan = null, sharedItem = null, results = [], stockPoint = null, daysRequested = 60 }) {
+export function buildStockDetail({ code: rawCode, latestScan = null, sharedItem = null, results = [], monthlyRevenue = null, daysRequested = 60 }) {
   const code = normalizeCode(rawCode);
   const stats = buildStockStats(results).get(code);
   const latestQuote = findLatestQuote(latestScan, code);
@@ -69,7 +69,8 @@ export function buildStockDetail({ code: rawCode, latestScan = null, sharedItem 
           institutionalDataMissing: latestQuote.institutionalDataMissing ?? null,
         }
       : null,
-    stockPoint,
+    // 月營收（lib/monthly-revenue.mjs）。沒查或查不到時是 { status: 'unknown', reason }，不是 0。
+    monthlyRevenue: monthlyRevenue ?? { status: 'unknown', reason: '這次沒有查詢月營收。' },
     strategies: Object.fromEntries(STRATEGIES.map(({ key, label }) => [key, { label, ...summarizeBucket(stats?.[key]) }])),
     lastSeenDate: stats?.lastSeenDate ?? null,
     daysRequested,

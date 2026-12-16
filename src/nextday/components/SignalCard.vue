@@ -92,7 +92,7 @@
       <span v-else></span>
       <span class="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
         <a
-          :href="buildStockViewUrl(signal.code)"
+          :href="stockViewUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="text-sm text-(--nd-accent) underline"
@@ -190,7 +190,7 @@ import { isHighRisk } from '../lib/sort.js';
 import { branchSummary, cardId } from '../lib/branches.js';
 import { buildStockViewUrl } from '../../config.js';
 
-const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String });
+const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String, signalDate: String });
 const open = ref(false);
 
 const TONE = { up: 'text-surge', down: 'text-ebb', flat: 'text-mute' };
@@ -201,6 +201,16 @@ const changeArrow = (v) => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '');
 const high = computed(() => isHighRisk(props.signal));
 const isShort = computed(() => props.signal.entry?.side === 'short');
 const px = computed(() => entryPrices(props.signal));
+// K 線圖連結帶上訊號：stock_view 會標出訊號日、T+1、進場區間與停損線（只有 S1／S2 有方向）
+const stockViewUrl = computed(() =>
+  buildStockViewUrl(props.signal.code, {
+    date: props.signalDate,
+    side: px.value?.side,
+    lo: px.value?.openLo,
+    hi: px.value?.openHi,
+    stopPct: px.value?.stopPct,
+  }),
+);
 // 分數塊上色：門檻來自設定檔（App 用 provide 傳下來）
 const config = inject('ndConfig', ref(null));
 const tones = computed(() => {

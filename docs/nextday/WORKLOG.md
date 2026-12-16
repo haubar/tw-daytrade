@@ -212,3 +212,6 @@
 - 01:20｜ac｜克拉克回報自選股搜尋「部分行情來源無法讀取：The operation was aborted due to timeout」。查明：正式站每次搜尋上櫃 openapi 都逾時（本機 0.5 秒正常，Netlify 主機在國外），而且失敗結果被快取 5 分鐘，搜尋不到任何上櫃股。stock-search 改為：失敗的市場用 nextday 最近交易日 stocks.json 補上，補到就不顯示錯誤；有失敗時快取 30 秒。分支 fix/stock-search-fallback；PLAN 隔離規則記錄修改既有端點｜test 144＋11＋新增 fallback 1 項、build 通過｜e8532cd
 - 01:35｜ac｜克拉克回報加入自選出現「找不到這檔股票的有效行情」：shared-watchlist POST 也直接抓兩個 openapi，上櫃逾時就驗證失敗。行情讀取抽成 lib/market-quotes.mjs（含 nextday 備援與快取），stock-search 與 shared-watchlist 共用；全部來源都沒有資料才回 503。分支 fix/watchlist-add-fallback｜test 全過、build 通過｜9798743
 - 01:55｜ac｜克拉克：加入自選時沒有資料就去補齊 → 選「加入時驗證找不到就即時補查」。lib/market-quotes.mjs 新增 verifyStock（隔日沖 stocks.json → 即時單查 MI_INDEX／TPEx dailyQuotes，含 ETF）、shared-watchlist POST 改用。正式資料實測 8234、0050、006201、00981A 都找得到，9999 正確擋下｜test 全過（新增 verify 3 項）、build 通過｜cc9df45
+
+## 2026-12-16 ac：上一次預測的結果
+- ｜ac｜克拉克：每日清單隔天就換新，看不到驗證結果與預測結果。查明資料都在（下拉可選舊日、卡片有「隔天」、報表有「最近的結果」），但預設日永遠是還沒結果的最新清單。新增 PrevOutcomes.vue（最上面列前一個已有結果訊號日的 S1／S2 結果與小結，可切過去）；dates.js hasOutcomes／prevOutcomeDate，下拉標「已有結果（進場 N）／等待結果」；outcome.js summarizeOutcomes；範例索引補 outcomes；USER_GUIDE 4.1、PLAN §6 同步｜test:nextday 146 通過、build 通過（nextday js gzip 118.9 kB）；正式資料截 390 淺色／1280 深色，無 JS 錯誤｜（本次）

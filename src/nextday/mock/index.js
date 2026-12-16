@@ -332,6 +332,8 @@ export const MOCK_INDEX = {
           backfilled: false,
           historical: d.historical,
         },
+        // 範例結果只有 12/10（mock/outcomes.js）
+        outcomes: d.date === '2026-12-10' ? { computedAt: '2026-12-11T10:50:00.000Z', count: 6, entered: 3 } : null,
       },
     ]),
   ),

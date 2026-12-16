@@ -36,6 +36,9 @@
     <!-- 每日清單 -->
     <section v-if="view === 'LIST'">
 
+      <!-- 選定的訊號日還沒有隔天結果時，先看上一次預測準不準 -->
+      <PrevOutcomes v-if="!loading && prev.data" class="mt-4" :outcomes="prev.data" @open="openDate" />
+
       <p v-if="loading" class="mt-6 text-mute">讀取中…</p>
       <p v-else-if="!dates.length" class="mt-6 text-mute">還沒有收集到任何交易日。</p>
       <Card v-else-if="empty" class="mt-6">
@@ -116,6 +119,7 @@ import ExcludedList from './components/ExcludedList.vue';
 import ReportPanel from './components/ReportPanel.vue';
 import BranchStatsPanel from './components/BranchStatsPanel.vue';
 import BranchDayPanel from './components/BranchDayPanel.vue';
+import PrevOutcomes from './components/PrevOutcomes.vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Checkbox from 'primevue/checkbox';
@@ -130,7 +134,7 @@ import {
   loadBranchDay, loadBranchStats, loadConfig, loadIndex, loadOutcomes, loadReport, loadSignals, sampleBranchDay, sampleOutcomes,
 } from './lib/api.js';
 import { mockDay } from './mock/index.js';
-import { availableDates, dateOptionLabel, defaultDate } from './lib/dates.js';
+import { availableDates, dateOptionLabel, defaultDate, prevOutcomeDate } from './lib/dates.js';
 import { TABS, splitByTab, tabOf } from './lib/sort.js';
 import { cardId } from './lib/branches.js';
 import { outcomeMap } from './lib/outcome.js';
@@ -161,6 +165,7 @@ const showOther = ref(false);
 const report = reactive({ data: null, empty: false, sample: false, loaded: false });
 const branchStats = reactive({ data: null, empty: false, sample: false, loaded: false });
 const branchDay = reactive({ data: null, empty: false, sample: false, date: null });
+const prev = reactive({ date: null, data: null });
 
 const dates = computed(() => availableDates(index.value));
 const replayAggregate = computed(() => (configSample.value ? 'mean' : config.value?.pressure?.replay?.aggregate ?? 'mean'));
@@ -202,6 +207,23 @@ async function loadDay(d) {
     if (o.error) errors.value.push(`結果：${o.error}`);
   }
   loading.value = false;
+}
+
+// 上一次預測的結果：選定日期還沒有結果時，讀前一個已有結果的訊號日
+async function loadPrev(d) {
+  const target = outcomes.value ? null : prevOutcomeDate(index.value, d);
+  if (prev.date === target && (prev.data || !target)) return;
+  Object.assign(prev, { date: target, data: null });
+  if (!target) return;
+  // 索引或訊號是範例資料時，結果也用範例，避免混用真實與虛構資料
+  const o = indexSample.value || signalsSample.value ? { data: sampleOutcomes(target), sample: true } : await loadOutcomes(target);
+  if (prev.date !== target) return; // 讀取期間又換了日期
+  prev.data = o.sample && !indexSample.value && !signalsSample.value ? null : o.data;
+}
+
+function openDate(d) {
+  date.value = d;
+  window.scrollTo({ top: 0 });
 }
 
 async function ensureLoaded(target, loader, label) {
@@ -266,6 +288,7 @@ let pendingCard = /^#nd-card-([0-9A-Z]+)$/i.exec(window.location.hash)?.[1] ?? n
 watch(date, async (d) => {
   showOther.value = false;
   await loadDay(d);
+  loadPrev(d);
   if (pendingCard) {
     const code = pendingCard;
     pendingCard = null;

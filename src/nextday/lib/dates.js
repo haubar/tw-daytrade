@@ -7,6 +7,11 @@ export function hasSignals(entry) {
   return entry?.signals != null && typeof entry.signals === 'object';
 }
 
+/** 這天的隔天結果已經算好（索引的 outcomes 有值）。 */
+export function hasOutcomes(entry) {
+  return entry?.outcomes != null && typeof entry.outcomes === 'object';
+}
+
 /** 有效交易日，新到舊。 */
 export function availableDates(index) {
   const dates = index?.dates ?? {};
@@ -22,10 +27,20 @@ export function defaultDate(index) {
   return list.find((d) => hasSignals(index.dates[d])) ?? list[0] ?? null;
 }
 
-/** 下拉選單文字，例如 "2026-12-10 · S1 3／S2 1" 或 "2026-12-09 · 尚無訊號"。 */
+/** 選定日期之前（不含當天）最新一個已有隔天結果的訊號日；沒有回 null。 */
+export function prevOutcomeDate(index, date) {
+  if (!date) return null;
+  return availableDates(index).find((d) => d < date && hasOutcomes(index.dates[d])) ?? null;
+}
+
+/**
+ * 下拉選單文字，例如 "2026-12-10 · S1 3／S2 1 · 已有結果（進場 2）"、
+ * "2026-12-11 · S1 1／S2 0 · 等待結果" 或 "2026-12-09 · 尚無訊號"。
+ */
 export function dateOptionLabel(date, entry) {
   if (!hasSignals(entry)) return `${date} · 尚無訊號`;
   const s = entry.signals;
   const parts = [`S1 ${s.s1 ?? 0}`, `S2 ${s.s2 ?? 0}`];
-  return `${date} · ${parts.join('／')}${s.backfilled ? ' · 補算' : ''}`;
+  const result = hasOutcomes(entry) ? ` · 已有結果（進場 ${entry.outcomes.entered ?? 0}）` : ' · 等待結果';
+  return `${date} · ${parts.join('／')}${s.backfilled ? ' · 補算' : ''}${result}`;
 }

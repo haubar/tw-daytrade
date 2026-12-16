@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UNCLASSIFIED, groupByIndustry } from '../../src/nextday/lib/group.js';
-import { availableDates, dateOptionLabel, defaultDate, hasSignals } from '../../src/nextday/lib/dates.js';
+import { availableDates, dateOptionLabel, defaultDate, hasOutcomes, hasSignals, prevOutcomeDate } from '../../src/nextday/lib/dates.js';
 
 test('依類股分組：組順序依組內第一檔，組內維持原排序', () => {
   const sorted = [
@@ -44,10 +44,31 @@ test('defaultDate：最新有訊號的日期；都沒有就選最新；空索引
 });
 
 test('dateOptionLabel', () => {
-  assert.equal(dateOptionLabel('2026-12-10', index.dates['2026-12-10']), '2026-12-10 · S1 3／S2 1');
+  assert.equal(dateOptionLabel('2026-12-10', index.dates['2026-12-10']), '2026-12-10 · S1 3／S2 1 · 等待結果');
   assert.equal(dateOptionLabel('2026-12-09', {}), '2026-12-09 · 尚無訊號');
   assert.equal(
     dateOptionLabel('2026-12-08', { signals: { s1: 1, s2: 0, backfilled: true } }),
-    '2026-12-08 · S1 1／S2 0 · 補算',
+    '2026-12-08 · S1 1／S2 0 · 補算 · 等待結果',
   );
+  assert.equal(
+    dateOptionLabel('2026-12-07', { signals: { s1: 2, s2: 1 }, outcomes: { count: 3, entered: 2 } }),
+    '2026-12-07 · S1 2／S2 1 · 已有結果（進場 2）',
+  );
+});
+
+test('prevOutcomeDate：選定日期之前最新一個已有結果的訊號日', () => {
+  const idx = {
+    dates: {
+      '2026-12-16': { tradingDay: true, signals: { s1: 9 }, outcomes: null },
+      '2026-12-15': { tradingDay: true, signals: { s1: 4 }, outcomes: { entered: 2 } },
+      '2026-12-14': { tradingDay: true, signals: { s1: 2 }, outcomes: { entered: 0 } },
+      '2026-12-13': { tradingDay: false, outcomes: { entered: 0 } },
+    },
+  };
+  assert.equal(hasOutcomes(idx.dates['2026-12-16']), false);
+  assert.equal(hasOutcomes(idx.dates['2026-12-15']), true);
+  assert.equal(prevOutcomeDate(idx, '2026-12-16'), '2026-12-15');
+  assert.equal(prevOutcomeDate(idx, '2026-12-15'), '2026-12-14');
+  assert.equal(prevOutcomeDate(idx, '2026-12-14'), null);
+  assert.equal(prevOutcomeDate(idx, null), null);
 });

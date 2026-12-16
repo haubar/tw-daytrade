@@ -3,7 +3,7 @@ import { GROUP_TABS } from '../../src/nextday/lib/outcome.js';
 import assert from 'node:assert/strict';
 import {
   availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, isSecondaryRow, outcomeBadge, outcomeMap,
-  perCapital, plainSkipReason, replayRateLabel, rowsFor, summarizeNotes,
+  perCapital, plainSkipReason, replayRateLabel, rowsFor, summarizeNotes, summarizeOutcomes,
 } from '../../src/nextday/lib/outcome.js';
 import { GLOSSARY } from '../../src/nextday/lib/glossary.js';
 import { MOCK_BRANCHSTATS, MOCK_OUTCOMES, MOCK_REPORT } from '../../src/nextday/mock/outcomes.js';
@@ -183,4 +183,26 @@ test('M3 讀取：404＝尚無資料；出錯改用範例；格式不符也改�
   const offline = await loadOutcomes('2026-12-09', async () => { throw new Error('offline'); });
   assert.equal(offline.sample, true);
   assert.equal(offline.data, null, '沒有該日範例時回 null，不顯示結果');
+});
+
+test('上一次預測的結果：只列 S1／S2，小結白話', () => {
+  const day = {
+    outcomes: [
+      { code: '8234', strategy: 'S1', position: 'none', entered: true, netPct: -3.44, stopped: true },
+      { code: '2471', strategy: 'S1', position: 'half', entered: true, netPct: 1.2, stopped: false },
+      { code: '5314', strategy: 'S1', position: 'none', entered: false },
+      { code: '1101', strategy: 'S2', position: 'full', entered: false },
+      { code: '7717', strategy: 'NONE', position: 'none', entered: false },
+    ],
+  };
+  const r = summarizeOutcomes(day);
+  assert.deepEqual(r.rows.map((o) => o.code), ['2471', '5314', '8234', '1101']);
+  assert.equal(r.others, 1);
+  assert.equal(r.text, '4 檔做多／放空訊號（系統建議要做 2 檔），隔天進場 2 檔：賺 1、賠 1（其中停損 1）。');
+  assert.equal(
+    summarizeOutcomes({ outcomes: [{ code: '1', strategy: 'S1', position: 'none', entered: false }] }).text,
+    '1 檔做多／放空訊號（系統建議要做 0 檔），隔天都沒有符合條件進場。',
+  );
+  assert.equal(summarizeOutcomes({ outcomes: [{ code: '1', strategy: 'NONE' }] }).text, '這天沒有做多或放空的訊號。');
+  assert.equal(summarizeOutcomes(null).rows.length, 0);
 });

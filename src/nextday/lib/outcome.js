@@ -53,6 +53,34 @@ export function outcomeMap(day) {
   return m;
 }
 
+const isTraded = (o) => o?.strategy === 'S1' || o?.strategy === 'S2';
+
+/**
+ * 「上一次預測的結果」：只看 S1／S2，回傳要列出的結果（S1 在前、同策略依代號）與一句白話小結。
+ * 賺＝扣成本後 > 0；打平算賠（與結果徽章一致）。
+ */
+export function summarizeOutcomes(day) {
+  const rows = (day?.outcomes ?? [])
+    .filter(isTraded)
+    .sort((a, b) => a.strategy.localeCompare(b.strategy) || String(a.code).localeCompare(String(b.code)));
+  const entered = rows.filter((o) => o.entered && isNum(o.netPct));
+  const wins = entered.filter((o) => o.netPct > 0).length;
+  const stopped = entered.filter((o) => o.stopped).length;
+  const actionable = rows.filter((o) => o.position && o.position !== 'none').length;
+  const others = (day?.outcomes ?? []).length - rows.length;
+  let text;
+  if (!rows.length) text = '這天沒有做多或放空的訊號。';
+  else {
+    text = `${rows.length} 檔做多／放空訊號（系統建議要做 ${actionable} 檔）`;
+    if (!entered.length) text += '，隔天都沒有符合條件進場。';
+    else {
+      text += `，隔天進場 ${entered.length} 檔：賺 ${wins}、賠 ${entered.length - wins}`;
+      text += stopped ? `（其中停損 ${stopped}）。` : '。';
+    }
+  }
+  return { rows, entered: entered.length, wins, losses: entered.length - wins, stopped, actionable, others, text };
+}
+
 // ---- 報表 ----
 
 // 第一個分頁是預設：2026-12-14 決定以「建議要做的 S1」對對照組為主要比較

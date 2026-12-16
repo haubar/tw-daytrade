@@ -35,5 +35,21 @@ assertEqual(
   '代碼含有網址特殊字元時應該正確編碼（防呆，理論上股票代碼不會有這種字元，但函式本身要正確）'
 );
 
+assertEqual(
+  buildStockViewUrl('2451', { date: '2026-12-16', side: 'long', lo: 238.5, hi: 247.5, stopPct: 3 }),
+  `${STOCK_VIEW_BASE_URL}/?code=2451&nd=2026-12-16&side=long&lo=238.5&hi=247.5&stop=3`,
+  '隔日沖卡片連過去時帶訊號日、方向、進場區間、停損 %'
+);
+assertEqual(
+  buildStockViewUrl('2451', { date: '2026-12-16', side: 'short', lo: null, hi: undefined }),
+  `${STOCK_VIEW_BASE_URL}/?code=2451&nd=2026-12-16&side=short`,
+  '缺的價格不帶'
+);
+assertEqual(
+  buildStockViewUrl('2451', { date: '2026-12-16', side: undefined, lo: 1 }),
+  `${STOCK_VIEW_BASE_URL}/?code=2451`,
+  '沒有方向（不建議操作的股票）只帶代號'
+);
+
 console.log(`\n測試結果：${passed} 通過, ${failed} 失敗`);
 process.exit(failed > 0 ? 1 : 0);

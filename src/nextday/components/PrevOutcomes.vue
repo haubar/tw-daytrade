@@ -10,9 +10,14 @@
 
       <ul v-if="summary.rows.length" class="mt-3 divide-y divide-(--p-content-border-color) text-sm">
         <li v-for="o in summary.rows" :key="o.code" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-          <span class="min-w-0 whitespace-nowrap">
-            <span class="font-mono">{{ o.code }}</span> {{ o.name }}
-          </span>
+          <a
+            :href="buildStockViewUrl(o.code, { date: outcomes.date, side: o.side })"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="min-w-0 whitespace-nowrap text-(--nd-accent) underline-offset-2 hover:underline"
+            :title="`在 stock_view 看 ${o.code} ${o.name ?? ''} 的K線，標出訊號日與隔天`"
+            ><span class="font-mono">{{ o.code }}</span> {{ o.name }} <i class="pi pi-chart-line text-xs" aria-hidden="true"></i
+          ></a>
           <span class="text-xs text-mute whitespace-nowrap">
             <i :class="STRATEGY_ICON[o.strategy]" class="text-[0.65rem]" aria-hidden="true" />
             {{ o.strategy === 'S1' ? '做多' : '放空' }} · {{ positionLabel(o.position) }}
@@ -42,6 +47,8 @@ import Card from 'primevue/card';
 import OutcomeBadge from './OutcomeBadge.vue';
 import { STRATEGY_ICON, positionLabel } from '../lib/format.js';
 import { summarizeOutcomes } from '../lib/outcome.js';
+// 連到 stock_view（另一個專案的K線圖），帶上訊號日與方向
+import { buildStockViewUrl } from '../../config.js';
 
 const props = defineProps({ outcomes: Object });
 defineEmits(['open']);

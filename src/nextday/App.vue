@@ -87,6 +87,7 @@
           :grouped="grouped"
           :outcomes="outcomeByCode"
           :trade-date="day.tradeDate"
+          :signal-date="day.date"
         />
         <ExcludedList v-if="tab === 'OTHER'" class="mt-5" :excluded="day.excluded" />
       </template>

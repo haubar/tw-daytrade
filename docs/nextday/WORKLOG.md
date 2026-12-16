@@ -215,3 +215,6 @@
 
 ## 2026-12-16 ac：上一次預測的結果
 - ｜ac｜克拉克：每日清單隔天就換新，看不到驗證結果與預測結果。查明資料都在（下拉可選舊日、卡片有「隔天」、報表有「最近的結果」），但預設日永遠是還沒結果的最新清單。新增 PrevOutcomes.vue（最上面列前一個已有結果訊號日的 S1／S2 結果與小結，可切過去）；dates.js hasOutcomes／prevOutcomeDate，下拉標「已有結果（進場 N）／等待結果」；outcome.js summarizeOutcomes；範例索引補 outcomes；USER_GUIDE 4.1、PLAN §6 同步｜test:nextday 146 通過、build 通過（nextday js gzip 118.9 kB）；正式資料截 390 淺色／1280 深色，無 JS 錯誤｜31f049c
+
+## 2026-12-16 ac：stock_view 標出隔日沖訊號
+- ｜ac｜克拉克選改進項目 4（stock_view）與 5（整理）。stock_view（分支 feature/nextday-overlay 717224c）：讀 nd／side／lo／hi／stop，K 線標「訊號」「T+1」、進場區間虛線、停損線（用 T+1 開盤價算），上方寫 T+1 結果（日線近似）；新增 node --test 8 個測試、.gitignore 補 node_modules／dist／.env。tw-daytrade：buildStockViewUrl 可帶訊號，卡片（含進場區間、停損 %）、上一次預測的結果、最近的結果（只帶日期與方向）都改用。整理：移除已 merge 的 worktree tw-daytrade-strategy、tw-daytrade-watchlist 與 7 個本機分支（遠端分支未動）｜test:config 6、test:nextday 146、build 通過；正式資料確認卡片連結參數；stock_view 用假資料截 1280／390 與 T+1 未到三種畫面｜（本次）

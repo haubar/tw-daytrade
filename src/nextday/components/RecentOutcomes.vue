@@ -6,7 +6,7 @@
       <SimpleTable :columns="COLUMNS" :rows="shown" :row-key="rowKey" min-width="34rem" label="最近的結果" class="mt-2 text-sm">
         <template #stock="{ row: o }">
           <a
-            :href="buildStockViewUrl(o.code)"
+            :href="buildStockViewUrl(o.code, { date: o.date, side: o.side })"
             target="_blank"
             rel="noopener noreferrer"
             class="text-(--nd-accent) underline-offset-2 hover:underline"

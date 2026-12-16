@@ -90,3 +90,42 @@ test('getMonthlyRevenue：回應不是清單 → unknown；成功結果會快取
   await getMonthlyRevenue('1101', 'TWSE', { fetchImpl: good.impl, now: 2 });
   assert.equal(good.calls.length, 1);
 });
+
+// 假 Blobs store
+const fakeStore = () => {
+  const data = new Map();
+  return { data, setJSON: async (k, v) => data.set(k, JSON.parse(JSON.stringify(v))), get: async (k) => data.get(k) ?? null };
+};
+
+test('備援：抓成功會存進 Blobs；之後官方逾時改用存下的清單並註明', async () => {
+  const store = fakeStore();
+  const ok = fakeFetch({ [REVENUE_SOURCES.TWSE.url]: [row('1101')], [REVENUE_SOURCES.TPEx.url]: [] });
+  const first = await getMonthlyRevenue('1101', 'TWSE', { fetchImpl: ok.impl, store, now: Date.parse('2026-12-16T10:00:00Z') });
+  assert.equal(first.status, 'ok');
+  assert.equal(first.fromBackup, false);
+  assert.ok(store.data.has('latest-TWSE'));
+
+  clearRevenueCache();
+  const down = fakeFetch({ [REVENUE_SOURCES.TWSE.url]: 'timeout', [REVENUE_SOURCES.TPEx.url]: 'timeout' });
+  const r = await getMonthlyRevenue('1101', 'TWSE', { fetchImpl: down.impl, store, now: Date.parse('2026-12-17T10:00:00Z') });
+  assert.equal(r.status, 'ok');
+  assert.equal(r.fromBackup, true);
+  assert.equal(r.revenueK, 13955298);
+  assert.match(r.source, /官方暫時讀不到，改用 2026-12-16 存下的清單/);
+});
+
+test('備援：沒有存過的清單時，官方失敗仍是 unknown，不補 0', async () => {
+  const down = fakeFetch({ [REVENUE_SOURCES.TWSE.url]: 'timeout', [REVENUE_SOURCES.TPEx.url]: 'timeout' });
+  const r = await getMonthlyRevenue('1101', 'TWSE', { fetchImpl: down.impl, store: fakeStore() });
+  assert.equal(r.status, 'unknown');
+  assert.match(r.reason, /不代表沒有營收/);
+});
+
+test('備援：Blobs 本身出錯也不影響查詢', async () => {
+  const broken = { setJSON: async () => { throw new Error('blobs down'); }, get: async () => { throw new Error('blobs down'); } };
+  const ok = fakeFetch({ [REVENUE_SOURCES.TWSE.url]: [row('1101')], [REVENUE_SOURCES.TPEx.url]: [] });
+  assert.equal((await getMonthlyRevenue('1101', 'TWSE', { fetchImpl: ok.impl, store: broken })).status, 'ok');
+  clearRevenueCache();
+  const down = fakeFetch({ [REVENUE_SOURCES.TWSE.url]: 'timeout', [REVENUE_SOURCES.TPEx.url]: 'timeout' });
+  assert.equal((await getMonthlyRevenue('1101', 'TWSE', { fetchImpl: down.impl, store: broken })).status, 'unknown');
+});

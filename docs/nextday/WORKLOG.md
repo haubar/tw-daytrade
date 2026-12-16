@@ -238,3 +238,7 @@
   - 文件：README、STRATEGY_GUIDE §4、PLAN 隔離規則、SIGNAL_SCHEMA、USER_GUIDE 7.1 同步。
   - 已知限制：Netlify 主機連櫃買 openapi 常逾時（12/16 已知），上櫃股的月營收在正式站可能常顯示「未知」；之後可考慮用 Blobs 保存最近一次成功的清單。
   ｜npm test 全部通過（test:nextday 152、新增 test:monthly-revenue 7、watchlist-ui 15、stock-detail 12）、build 通過；Playwright＋本機 Chrome 對 vite preview 截 390／1280px：其他 API 讀正式站，白話分析用本機新程式讀正式站 nextday-data 計算、月營收即時讀官方 openapi（只讀），1303、2330、2603、8069 數字合理；另截「來源全部失敗」畫面確認顯示「未知」不顯示 0；無橫向溢出、無 console 錯誤｜（本次）
+
+## 2026-12-17 ac：月營收 Blobs 備援
+- ｜ac｜克拉克同意。lib/monthly-revenue.mjs：官方清單抓成功就存 Blobs（monthly-revenue／latest-TWSE、latest-TPEx）；官方失敗改用存下的清單，回傳 fromBackup 並在來源註明日期，備援結果只快取 1 分鐘以便官方恢復後換回；沒有備援才回 unknown。Blobs 出錯不影響查詢。DATA_PRINCIPLES 同步｜test:monthly-revenue 10、npm test、build 通過｜（本次）
+

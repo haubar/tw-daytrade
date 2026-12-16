@@ -10,6 +10,7 @@
 // - 欄位是空的就回 null，不補 0。
 // - 每筆都帶資料年月、官方出表日、來源與公式版本。
 
+import { getStore } from '@netlify/blobs';
 import { fetchJson, num } from './nextday/sources/http.mjs';
 
 export const REVENUE_FORMULA_VERSION = 'revenue-official.v1';
@@ -21,7 +22,39 @@ export const REVENUE_SOURCES = {
 
 const CACHE_MS = 6 * 60 * 60 * 1000; // 月營收一個月才更新一次，同一台函式主機 6 小時內共用
 const FAILED_CACHE_MS = 60 * 1000; // 失敗只記 1 分鐘，避免短時間重打，但很快會再試
-const cache = new Map(); // market → { at, ok, rows, error }
+const cache = new Map(); // market → { at, ok, rows, error, savedAt? }
+
+// 備援（2026-12-17）：每次官方清單抓成功就存一份到 Blobs；官方讀不到（例如 Netlify 主機連櫃買常逾時）
+// 時改用最近一次存下的清單。月營收一個月才更新一次，存下的清單通常就是最新的；畫面的來源會註明是備援。
+export const REVENUE_STORE = 'monthly-revenue';
+const blobKey = (market) => `latest-${market}`;
+function defaultStore() {
+  try {
+    return getStore(REVENUE_STORE);
+  } catch {
+    return null; // 本機測試等沒有 Blobs 環境
+  }
+}
+
+async function saveBackup(store, market, rows, now) {
+  if (!store) return;
+  try {
+    await store.setJSON(blobKey(market), { savedAt: new Date(now).toISOString(), items: [...rows.values()] });
+  } catch {
+    // 存備援失敗不影響這次查詢
+  }
+}
+
+async function loadBackup(store, market) {
+  if (!store) return null;
+  try {
+    const data = await store.get(blobKey(market), { type: 'json' });
+    if (!data || !Array.isArray(data.items) || !data.items.length) return null;
+    return { rows: new Map(data.items.map((item) => [item.code, item])), savedAt: data.savedAt ?? null };
+  } catch {
+    return null;
+  }
+}
 
 /** 民國年月 "11511" → "2026-11"；格式不對回 null。 */
 export function parsePeriod(value) {
@@ -78,15 +111,19 @@ export function parseRevenueList(rows, market) {
   return map;
 }
 
-async function loadMarket(market, { fetchImpl, timeoutMs, now }) {
+async function loadMarket(market, { fetchImpl, timeoutMs, now, store }) {
   const hit = cache.get(market);
-  if (hit && now - hit.at < (hit.ok ? CACHE_MS : FAILED_CACHE_MS)) return hit;
+  if (hit && now - hit.at < (hit.ok && !hit.savedAt ? CACHE_MS : FAILED_CACHE_MS)) return hit;
   let entry;
   try {
-    const rows = await fetchJson(REVENUE_SOURCES[market].url, { fetchImpl, timeoutMs });
-    entry = { at: now, ok: true, rows: parseRevenueList(rows, market) };
+    const rows = parseRevenueList(await fetchJson(REVENUE_SOURCES[market].url, { fetchImpl, timeoutMs }), market);
+    entry = { at: now, ok: true, rows };
+    await saveBackup(store, market, rows, now);
   } catch (error) {
-    entry = { at: now, ok: false, error: String(error?.message || error) };
+    const message = String(error?.message || error);
+    const backup = await loadBackup(store, market);
+    // 用備援時只快取 1 分鐘，讓官方恢復後很快換回即時清單
+    entry = backup ? { at: now, ok: true, rows: backup.rows, savedAt: backup.savedAt, error: message } : { at: now, ok: false, error: message };
   }
   cache.set(market, entry);
   return entry;
@@ -105,11 +142,11 @@ const unknown = (code, reason, extra = {}) => ({
  * @param {string} code
  * @param {'TWSE'|'TPEx'|null} market 已知市場先查那邊；找不到再查另一邊（自選清單的市場欄位預設上市，可能不準）
  */
-export async function getMonthlyRevenue(code, market = null, { fetchImpl = fetch, timeoutMs = 5000, now = Date.now() } = {}) {
+export async function getMonthlyRevenue(code, market = null, { fetchImpl = fetch, timeoutMs = 5000, now = Date.now(), store = defaultStore() } = {}) {
   const markets = market === 'TPEx' ? ['TPEx', 'TWSE'] : ['TWSE', 'TPEx'];
   const failures = [];
   for (const m of markets) {
-    const entry = await loadMarket(m, { fetchImpl, timeoutMs, now });
+    const entry = await loadMarket(m, { fetchImpl, timeoutMs, now, store });
     if (!entry.ok) {
       failures.push(`${m === 'TWSE' ? '上市' : '上櫃'}清單讀取失敗（${entry.error}）`);
       continue;
@@ -120,7 +157,10 @@ export async function getMonthlyRevenue(code, market = null, { fetchImpl = fetch
         status: 'ok',
         ...item,
         unit: '仟元',
-        source: REVENUE_SOURCES[m].label,
+        source: entry.savedAt
+          ? `${REVENUE_SOURCES[m].label}；官方暫時讀不到，改用 ${String(entry.savedAt).slice(0, 10)} 存下的清單`
+          : REVENUE_SOURCES[m].label,
+        fromBackup: Boolean(entry.savedAt),
         formulaVersion: REVENUE_FORMULA_VERSION,
         unknowns: [
           item.revenueK === null ? '當月營收' : null,

@@ -47,7 +47,7 @@ sss 最有價值的不是程式，而是這幾條「資料不夠就老實說不�
 | sss 功能 | tw-daytrade 位置 | 資料來源 | 失敗時 |
 |---|---|---|---|
 | 注意股、處置股提醒 | 自選股白話分析「警示」區（`lib/nextday/watch.mjs`）。隔日沖原本就有（上市＋上櫃都有，sss 只有上市） | 證交所 `announcement/notice`、`announcement/punish`；櫃買注意股與處置資訊（隔日沖每日收集，含逾時） | 寫「注意股／處置股資料今天沒抓到，狀態未知（不代表沒有）」 |
-| 月營收 | 自選股「查看資料」的「最近月營收」卡（`lib/monthly-revenue.mjs`、`stock-detail`、`MonthlyRevenueCard.vue`） | 證交所 openapi `t187ap05_L`、櫃買 openapi `mopsfin_t187ap05_O`（免費，每市場逾時 5 秒） | 顯示「月營收狀態未知」與原因。注意：Netlify 主機連櫃買 openapi 常逾時（見 nextday PLAN 隔離規則 2026-12-16），上櫃股可能常常顯示未知 |
+| 月營收 | 自選股「查看資料」的「最近月營收」卡（`lib/monthly-revenue.mjs`、`stock-detail`、`MonthlyRevenueCard.vue`） | 證交所 openapi `t187ap05_L`、櫃買 openapi `mopsfin_t187ap05_O`（免費，每市場逾時 5 秒） | 每次抓成功就存一份到 Blobs（store `monthly-revenue`）；官方讀不到時改用最近一次存下的清單，來源註明「改用 YYYY-MM-DD 存下的清單」。從沒存過才顯示「月營收狀態未知」與原因（Netlify 主機連櫃買 openapi 常逾時，見 nextday PLAN 隔離規則 2026-12-16） |
 | ATR14 參考停損停利 | 自選股白話分析「參考停損／停利（ATR）」區（`lib/nextday/watch.mjs` 的 `atrPlan`） | 隔日沖每日收集的最高、最低、收盤 | 不足 15 個交易日完整資料就不給價格 |
 
 ATR 參考價公式（版本 `atr14-1.5x-3x.v1`，沿用 sss）：

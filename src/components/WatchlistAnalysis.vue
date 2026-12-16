@@ -1,11 +1,11 @@
 <script setup>
 // WatchlistAnalysis.vue — 自選股「查看資料」最上方的白話分析。
-// 資料來自 /.netlify/functions/watchlist-analysis 的單一 item；順序：結論 → 警示 → 今天表現 → 趨勢 → 籌碼 → 觀察分點 → 隔天當沖 → 趨勢參考標籤。
+// 資料來自 /.netlify/functions/watchlist-analysis 的單一 item；順序：結論 → 警示 → 今天表現 → 趨勢 → 籌碼 → 觀察分點 → 隔天當沖 → 參考停損停利（ATR）→ 趨勢參考標籤 → 資料狀態。
 import { computed } from 'vue';
 import Term from './base/Term.vue';
 import {
   DIRECTION_TEXT, MARKET_TONE, POSITION_TEXT, RISK_TEXT,
-  changeClass, fmtChange, fmtInt, fmtNetLots, fmtPrice, fmtPriceDiff, fmtShortDate, fmtShortRatio, fmtStreak,
+  atrMeaning, changeClass, fmtChange, fmtInt, fmtNetLots, fmtPrice, fmtPriceDiff, fmtShortDate, fmtShortRatio, fmtStreak,
   institutionMeaning, marginMeaning, netTone, nextdayCardUrl, pointsByTopic, priceDiff, shortRatioMeaning, shortRatioTone,
   toneText, trendLines, volumeMeaning, volumeTone,
 } from '../utils/watchlistAnalysis.js';
@@ -35,6 +35,9 @@ const marginLine = computed(() => {
   if (margin5dPct != null) parts.push(`近 5 天${margin5dPct >= 0 ? '增加' : '減少'} ${Math.abs(margin5dPct).toFixed(1)}%`);
   return parts.length ? parts.join('，') : '—';
 });
+
+const atrPlan = computed(() => props.item.atrPlan ?? null);
+const dataStatus = computed(() => props.item.dataStatus ?? null);
 
 const sectionClass = 'mt-3 rounded-lg border border-hairline bg-ink/40 p-3 sm:p-4';
 const titleClass = 'm-0 text-[0.95rem] font-bold text-paper';
@@ -196,6 +199,27 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
         </template>
       </section>
 
+      <!-- 參考停損停利（ATR）：從 sss 收進來；只是參考，不是買賣建議 -->
+      <section v-if="atrPlan" :class="sectionClass" aria-label="參考停損停利">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h4 :class="titleClass">參考停損／停利（<Term term="ATR" />）</h4>
+          <span class="text-[0.7rem] font-bold text-gold">只是參考，不是買賣建議</span>
+        </div>
+        <template v-if="atrPlan.available">
+          <dl class="m-0 mt-2 grid grid-cols-3 gap-2 text-sm">
+            <div><dt class="text-xs text-mute"><Term term="停損" />參考</dt><dd class="m-0 font-mono text-base font-bold text-ebb">{{ fmtPrice(atrPlan.stopLoss) }}</dd></div>
+            <div><dt class="text-xs text-mute">今天收盤</dt><dd class="m-0 font-mono text-base text-paper">{{ fmtPrice(atrPlan.reference) }}</dd></div>
+            <div><dt class="text-xs text-mute"><Term term="停利" />參考</dt><dd class="m-0 font-mono text-base font-bold text-surge">{{ fmtPrice(atrPlan.takeProfit) }}</dd></div>
+          </dl>
+          <p class="m-0 mt-2 text-xs leading-relaxed text-paper/90">{{ atrMeaning(atrPlan) }}</p>
+          <p class="m-0 mt-1 text-xs leading-relaxed text-mute">
+            <Term term="風險報酬比" /> 1：{{ atrPlan.riskReward }}。這組價位只用「最近波動多大」去算，沒有看趨勢、籌碼或消息，所以不代表現在適合買；結論偏弱時更不該照著買。
+          </p>
+          <p v-if="atrPlan.note" class="m-0 mt-1 text-xs font-bold text-gold">要留意：{{ atrPlan.note }}。</p>
+        </template>
+        <p v-else class="m-0 mt-2 text-sm text-mute">{{ atrPlan.reason }}</p>
+      </section>
+
       <!-- 趨勢參考標籤 -->
       <section v-if="item.trendTags?.length" :class="sectionClass">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -212,6 +236,14 @@ const pointDot = { good: 'bg-surge', bad: 'bg-ebb', warn: 'bg-gold', info: 'bg-m
           </li>
         </ul>
       </section>
+
+      <!-- 資料狀態：資料日、算法版本、缺了哪些資料（docs/DATA_PRINCIPLES.md） -->
+      <p v-if="dataStatus" class="m-0 mt-3 text-[0.7rem] leading-relaxed text-mute">
+        資料日 <span class="font-mono">{{ dataStatus.asOf || '—' }}</span> · 分析版本 <span class="font-mono">{{ dataStatus.analysisVersion }}</span>
+        <template v-if="atrPlan?.formulaVersion"> · ATR 公式 <span class="font-mono">{{ atrPlan.formulaVersion }}</span></template>
+        · 價格用{{ dataStatus.priceBasis }}
+        <template v-if="dataStatus.unknowns?.length"><br><span class="text-gold">這次缺的資料（以「不知道」處理，不當成 0）：{{ dataStatus.unknowns.join('、') }}</span></template>
+      </p>
     </template>
   </div>
 </template>

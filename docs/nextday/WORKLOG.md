@@ -225,3 +225,13 @@
 ## 2026-12-17 ac：進場區間與大盤濾網檢查
 - ｜ac｜克拉克選 1（開盤區間是否太窄）、2（偏空不做多）。用正式站 31 天 outcomes 與 computeOutcome 模擬：現行 [−1, 3] 最好，放寬都變差，不改；偏空不做多已是現行規則、資料支持；中性半倉約打平列入觀察。結果寫入 PROGRESS。另修 stock_view 均線位置卡片數字重疊（459eb56），刪除已 merge 的本機分支｜—｜（本次）
 
+
+## 2026-12-17 ac：把 sss 收進 tw-daytrade（sss 退役）
+- ｜ac｜克拉克決定採「收進系列」：sss（Cloudflare Workers + D1，2026-09 後沒動，workers.dev 回 1042）退役，有用的部分收進來，避免重複。比對結果：注意股／處置股隔日沖早就有（上市＋上櫃，sss 只有上市），缺的是「來源失敗要寫未知」；月營收、ATR 參考停損停利 tw-daytrade 沒有。分支 feature/sss-merge：
+  - 資料原則：新增 docs/DATA_PRINCIPLES.md（缺資料不填零、標資料日期、狀態、公式版本與未知項目），對照首頁、自選股、隔日沖目前做到哪裡，列出刻意不收的 sss 內容與原因。
+  - 自選股白話分析（lib/nextday/watch.mjs）：新增 `atrPlan`（ATR14，停損＝收盤−1.5×ATR、停利＝收盤+3×ATR，風險報酬 1：2，公式 atr14-1.5x-3x.v1，不足 15 天完整資料就不給價格）、`riskData`（注意／處置 true／false／null）、`dataStatus`（資料日、分析版本 watch.v2、設定版本、缺的資料）。注意／處置來源失敗時在警示區寫「狀態未知（不代表沒有）」，不進標籤與結論。`WATCH_VERSION` 加進快取戳記，舊快取自動失效。
+  - 月營收：新增 lib/monthly-revenue.mjs（證交所 t187ap05_L、櫃買 mopsfin_t187ap05_O，每市場逾時 5 秒、成功快取 6 小時、失敗回 unknown＋原因）；修改既有端點 stock-detail 加 `monthlyRevenue`；新增 MonthlyRevenueCard.vue，放在「查看資料」白話分析下方、進階資料上方。
+  - 畫面：WatchlistAnalysis.vue 加「參考停損／停利（ATR）」區（標「只是參考，不是買賣建議」）與資料狀態列；名詞解釋加注意股、處置股、ATR、停損、停利、風險報酬比、月營收、月增率、年增率。
+  - 文件：README、STRATEGY_GUIDE §4、PLAN 隔離規則、SIGNAL_SCHEMA、USER_GUIDE 7.1 同步。
+  - 已知限制：Netlify 主機連櫃買 openapi 常逾時（12/16 已知），上櫃股的月營收在正式站可能常顯示「未知」；之後可考慮用 Blobs 保存最近一次成功的清單。
+  ｜npm test 全部通過（test:nextday 152、新增 test:monthly-revenue 7、watchlist-ui 15、stock-detail 12）、build 通過；Playwright＋本機 Chrome 對 vite preview 截 390／1280px：其他 API 讀正式站，白話分析用本機新程式讀正式站 nextday-data 計算、月營收即時讀官方 openapi（只讀），1303、2330、2603、8069 數字合理；另截「來源全部失敗」畫面確認顯示「未知」不顯示 0；無橫向溢出、無 console 錯誤｜（本次）

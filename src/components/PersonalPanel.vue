@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import Badge from './base/Badge.vue';
 import Term from './base/Term.vue';
 import WatchlistAnalysis from './WatchlistAnalysis.vue';
+import MonthlyRevenueCard from './MonthlyRevenueCard.vue';
 import { formatPercent, formatPrice, formatVolume } from '../utils/format.js';
 import sampleWatchAnalysis from '../data/sampleWatchAnalysis.json';
 import { MARKET_TONE, badgeClass, changeClass, fmtChange, fmtPrice, fmtShortDate, toneText } from '../utils/watchlistAnalysis.js';
@@ -316,6 +317,8 @@ onMounted(loadWatchlist);
       <WatchlistAnalysis v-if="detailAnalysis" :item="detailAnalysis" :date="analysis.date" :trade-date="analysis.tradeDate" :market="analysis.market" />
       <p v-else-if="analysisLoading" class="m-0 text-sm text-mute">正在讀取白話分析…</p>
       <p v-else class="m-0 rounded border border-hairline bg-ink/30 px-3 py-2 text-sm text-mute">這檔目前沒有白話分析，可以展開下方「進階資料」看原始數據。</p>
+
+      <MonthlyRevenueCard :revenue="detail?.monthlyRevenue ?? null" :loading="detailLoading" />
 
       <details class="group mt-4 rounded-lg border border-hairline bg-ink/20">
         <summary class="cursor-pointer select-none px-3 py-2.5 text-sm font-bold text-mute hover:text-paper">進階資料<span class="ml-2 text-[0.7rem] font-normal">綜合分數、訊號構成、STOCK POINT、回測勝率（給熟悉的人看）</span></summary>

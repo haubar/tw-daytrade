@@ -225,3 +225,6 @@
 ## 2026-12-17 ac：進場區間與大盤濾網檢查
 - ｜ac｜克拉克選 1（開盤區間是否太窄）、2（偏空不做多）。用正式站 31 天 outcomes 與 computeOutcome 模擬：現行 [−1, 3] 最好，放寬都變差，不改；偏空不做多已是現行規則、資料支持；中性半倉約打平列入觀察。結果寫入 PROGRESS。另修 stock_view 均線位置卡片數字重疊（459eb56），刪除已 merge 的本機分支｜—｜（本次）
 
+
+## 2026-12-17 ac：移除 stock-point 整合
+- ｜ac｜克拉克決定拿掉 stock-point：POINT 分數驗證沒有預測力、方向相反（前 20 名之後 20 日 −4.52%，股票池 −2.55%，最低分組 +0.60%；見 stock-point 分支 fix/remove-public-save 的 docs/分數驗證.md），且 stock-point 的 /api/save-scan 沒有保護，任何人可覆蓋本專案讀取的資料。刪除 lib/stock-point.mjs 與 docs/stock-point-blob-integration.md；stock-detail 不再讀取、不再回傳 stockPoint；PersonalPanel「進階資料」拿掉 STOCK POINT 技術分析區塊與說明文字；USER_GUIDE 同步。stock-point 專案本身不改；Netlify 上 4 個 STOCK_POINT_* 環境變數未動，由克拉克決定是否刪除｜npm test、build 通過；Playwright＋本機 Chrome 400／1200px 截自選股詳細資料（攔截 API 用假資料），無橫向溢出、無 JS 錯誤｜（本次）

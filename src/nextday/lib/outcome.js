@@ -84,6 +84,27 @@ export function summarizeOutcomes(day) {
 // ---- 報表 ----
 
 // 第一個分頁是預設：2026-12-14 決定以「建議要做的 S1」對對照組為主要比較
+/** 長期警示至少要這麼多次進場才顯示，避免樣本太少時誤導。 */
+export const WARNING_MIN_ENTERED = 100;
+
+/**
+ * 長期成績警示：「建議要做的 S1 做多」全部期間扣成本後平均為負、且進場次數夠多時回傳白話說明，否則回傳 null。
+ * 數字都從報表讀，報表更新後警示跟著變；轉正就自動消失。
+ */
+export function longRunWarning(report, minEntered = WARNING_MIN_ENTERED) {
+  const r = (report?.groups?.control ?? []).find((x) => x.key === 'S1_ACTIONABLE' && segOf(x) === 'all');
+  if (!r || !(r.entered >= minEntered) || r.avgNetPct === null || r.avgNetPct === undefined || r.avgNetPct >= 0) return null;
+  const avg = Math.abs(r.avgNetPct).toFixed(2);
+  const lossPer10k = Math.round(Math.abs(r.avgNetPct) * 100);
+  return {
+    title: '長期驗證：照著清單做是賠錢的',
+    text:
+      `${report.from} 到 ${report.to}，系統「建議要做的做多」實際進場 ${r.entered.toLocaleString('en-US')} 次，` +
+      `扣掉手續費和稅後平均每次賠 ${avg}%（每投入 1 萬元約賠 ${lossPer10k} 元），只有 ${r.winRate}% 的次數是賺的。` +
+      '這份清單請當成觀察和學習用，不要當成買賣建議。',
+  };
+}
+
 export const GROUP_TABS = [
   { id: 'control', label: '建議要做的做多 vs 對照組' },
   { id: 'position', label: '依部位建議' },

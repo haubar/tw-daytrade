@@ -242,3 +242,6 @@
 ## 2026-12-17 ac：月營收 Blobs 備援
 - ｜ac｜克拉克同意。lib/monthly-revenue.mjs：官方清單抓成功就存 Blobs（monthly-revenue／latest-TWSE、latest-TPEx）；官方失敗改用存下的清單，回傳 fromBackup 並在來源註明日期，備援結果只快取 1 分鐘以便官方恢復後換回；沒有備援才回 unknown。Blobs 出錯不影響查詢。DATA_PRINCIPLES 同步｜test:monthly-revenue 10、npm test、build 通過｜（本次）
 
+
+## 2026-12-17 ac：回補 2026 全年與長期警示
+- ｜ac｜克拉克要求回補到一年，後改為補完 2026。本機 backfill 01/02–10/29（197 個交易日；15 天來源逾時，重跑後全部完整）→ gapfill 4 段＋補漏（約 1,170 筆）→ score 重建歷史訊號（10/30 以後不動）→ outcome 算 T+1 與報表。結果「建議要做的做多」全年 986 筆、平均 −0.41%，先前 11～12 月的 +0.37% 是短期現象。趨勢標籤對大盤：平均有超額，但中位數沒有，下半年為負。結果寫入 PROGRESS。克拉克同意加警示：outcome.js `longRunWarning`（報表 S1_ACTIONABLE all，進場 ≥100 且平均為負才顯示）；App 開頁即讀報表，在每日清單、驗證報表顯示｜npm test 全部通過（ui-outcome 新增 1 項）、build 通過；Playwright＋本機 Chrome 讀正式資料截 390／1280px，無橫向溢出，唯一 404 為 12/17 結果尚未產生（既有行為）｜（本次）

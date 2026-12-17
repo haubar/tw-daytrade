@@ -19,6 +19,14 @@
     <Message v-if="viewSample" class="mt-3" severity="warn" size="small" variant="simple">
       資料來源暫時無法使用，這一頁顯示的是虛構的範例資料。
     </Message>
+    <!-- 長期成績為負時的警示（數字來自驗證報表；範例資料不顯示） -->
+    <Message v-if="warning && (view === 'LIST' || view === 'REPORT')" class="mt-3" severity="warn" icon="pi pi-exclamation-triangle">
+      <p class="font-semibold">{{ warning.title }}</p>
+      <p class="mt-1 text-sm">
+        {{ warning.text }}
+        <a v-if="view !== 'REPORT'" href="#" class="ml-1 underline" @click.prevent="view = 'REPORT'">看驗證報表</a>
+      </p>
+    </Message>
 
     <!-- 訊號日：每日清單與觀察分點共用 -->
     <div v-if="view === 'LIST' || view === 'BRANCHES'" class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -138,7 +146,7 @@ import { mockDay } from './mock/index.js';
 import { availableDates, dateOptionLabel, defaultDate, prevOutcomeDate } from './lib/dates.js';
 import { TABS, splitByTab, tabOf } from './lib/sort.js';
 import { cardId } from './lib/branches.js';
-import { outcomeMap } from './lib/outcome.js';
+import { longRunWarning, outcomeMap } from './lib/outcome.js';
 
 const VIEWS = [
   { id: 'LIST', label: '每日清單' },
@@ -185,6 +193,7 @@ const viewSample = computed(() => {
   return indexSample.value || signalsSample.value;
 });
 const sampleReason = computed(() => errors.value.join('；'));
+const warning = computed(() => (report.sample ? null : longRunWarning(report.data)));
 
 async function loadDay(d) {
   if (!d) return;
@@ -249,6 +258,8 @@ onMounted(async () => {
   configSample.value = cr.sample;
   date.value = defaultDate(ir.index);
   if (!date.value) loading.value = false;
+  // 長期警示要用報表數字，開頁就讀（不等切到報表頁）
+  ensureLoaded(report, loadReport, '報表');
 });
 
 // 觀察分點頁：某天各分點的大買、大賣（切到這頁或換日期時才讀）

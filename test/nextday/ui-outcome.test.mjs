@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { GROUP_TABS } from '../../src/nextday/lib/outcome.js';
 import assert from 'node:assert/strict';
 import {
-  availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, isSecondaryRow, outcomeBadge, outcomeMap,
+  availableSegments, describeBranch, describeRow, fmtYuan, groupKeyLabel, isSampleShort, isSecondaryRow, longRunWarning, outcomeBadge, outcomeMap,
   perCapital, plainSkipReason, replayRateLabel, rowsFor, summarizeNotes, summarizeOutcomes,
 } from '../../src/nextday/lib/outcome.js';
 import { GLOSSARY } from '../../src/nextday/lib/glossary.js';
@@ -205,4 +205,22 @@ test('上一次預測的結果：只列 S1／S2，小結白話', () => {
   );
   assert.equal(summarizeOutcomes({ outcomes: [{ code: '1', strategy: 'NONE' }] }).text, '這天沒有做多或放空的訊號。');
   assert.equal(summarizeOutcomes(null).rows.length, 0);
+});
+
+test('長期警示：建議要做的做多長期為負且樣本夠才顯示', () => {
+  const rep = (entered, avgNetPct, winRate = 37) => ({
+    from: '2026-01-02',
+    to: '2026-12-15',
+    groups: { control: [{ key: 'S1_ACTIONABLE', segment: 'all', entered, avgNetPct, winRate }, { key: 'S1_ACTIONABLE', segment: 'live', entered: 5, avgNetPct: 2 }] },
+  });
+  const w = longRunWarning(rep(986, -0.41));
+  assert.equal(w.title, '長期驗證：照著清單做是賠錢的');
+  assert.match(w.text, /2026-01-02 到 2026-12-15/);
+  assert.match(w.text, /進場 986 次/);
+  assert.match(w.text, /平均每次賠 0\.41%（每投入 1 萬元約賠 41 元），只有 37% /);
+  assert.equal(longRunWarning(rep(986, 0.12)), null, '轉正就不顯示');
+  assert.equal(longRunWarning(rep(52, -1)), null, '樣本太少不顯示');
+  assert.equal(longRunWarning(rep(986, null)), null);
+  assert.equal(longRunWarning(null), null);
+  assert.equal(longRunWarning(MOCK_REPORT), null, '範例報表只有 33 次進場');
 });

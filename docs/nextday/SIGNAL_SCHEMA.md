@@ -96,7 +96,7 @@ Blobs key：`day/{date}/signals.json`
 ## 排序與顯示建議
 
 - 策略分頁：S1（做多）、S2（放空）、其他（多空拉鋸、無優勢，預設收合）。
-- 各分頁預設依 S1 `support − risk`、S2 `pressure − risk` 由高到低排序；`riskLevel=high` 一律排在最後並標紅。
+- 各分頁先依 `position` 排：全倉 → 半倉 → 不做（2026-12-17 起，系統建議要做的排最前面）；同一組內再依 S1 `support − risk`、S2 `pressure − risk` 由高到低排序；`riskLevel=high` 一律排在最後並標紅。
 - `position` 綜合大盤狀態與風險，取較保守者。
 - `trendTags` 是 M4 的趨勢參考標籤（見下方 M4 段）；沒有標籤時為空陣列。
 

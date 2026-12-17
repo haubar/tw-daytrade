@@ -60,3 +60,17 @@ test('splitByTab 分頁並各自排序', () => {
   assert.deepEqual(out.OTHER.map((x) => x.code), ['C']);
   assert.deepEqual(splitByTab(undefined), { S1: [], S2: [], OTHER: [] });
 });
+
+test('建議要做的排最前面：全倉 → 半倉 → 不做，同組內才看高風險與分數', () => {
+  const out = sortSignals(
+    [
+      s('A', { position: 'none', support: 90, risk: 5 }),
+      s('B', { position: 'half', support: 40, risk: 10 }),
+      s('C', { position: 'full', support: 30, risk: 10 }),
+      s('D', { position: 'half', support: 70, risk: 10, riskLevel: 'high' }),
+      s('E', { position: 'half', support: 60, risk: 10 }),
+    ],
+    'S1',
+  );
+  assert.deepEqual(out.map((x) => x.code), ['C', 'E', 'B', 'D', 'A']);
+});

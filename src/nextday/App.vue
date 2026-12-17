@@ -19,14 +19,6 @@
     <Message v-if="viewSample" class="mt-3" severity="warn" size="small" variant="simple">
       資料來源暫時無法使用，這一頁顯示的是虛構的範例資料。
     </Message>
-    <!-- 長期成績為負時的警示（數字來自驗證報表；範例資料不顯示） -->
-    <Message v-if="warning && (view === 'LIST' || view === 'REPORT')" class="mt-3" severity="warn" icon="pi pi-exclamation-triangle">
-      <p class="font-semibold">{{ warning.title }}</p>
-      <p class="mt-1 text-sm">
-        {{ warning.text }}
-        <a v-if="view !== 'REPORT'" href="#" class="ml-1 underline" @click.prevent="view = 'REPORT'">看驗證報表</a>
-      </p>
-    </Message>
 
     <!-- 訊號日：每日清單與觀察分點共用 -->
     <div v-if="view === 'LIST' || view === 'BRANCHES'" class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -99,9 +91,15 @@
         />
         <ExcludedList v-if="tab === 'OTHER'" class="mt-5" :excluded="day.excluded" />
       </template>
+
+      <!-- 長期成績提醒：放在清單最下面（2026-12-17 克拉克要求不要放最上面） -->
+      <LongRunWarning v-if="warning && !loading" class="mt-8" :warning="warning" show-link @open-report="openReport" />
     </section>
 
-    <ReportPanel v-else-if="view === 'REPORT'" class="mt-5" :report="report.data" :empty="report.empty" />
+    <div v-else-if="view === 'REPORT'">
+      <ReportPanel class="mt-5" :report="report.data" :empty="report.empty" />
+      <LongRunWarning v-if="warning" class="mt-8" :warning="warning" />
+    </div>
     <section v-else-if="view === 'BRANCHES'" class="mt-5 space-y-8">
       <BranchDayPanel
         :rows="branchDay.data"
@@ -129,6 +127,7 @@ import ReportPanel from './components/ReportPanel.vue';
 import BranchStatsPanel from './components/BranchStatsPanel.vue';
 import BranchDayPanel from './components/BranchDayPanel.vue';
 import PrevOutcomes from './components/PrevOutcomes.vue';
+import LongRunWarning from './components/LongRunWarning.vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Checkbox from 'primevue/checkbox';
@@ -229,6 +228,11 @@ async function loadPrev(d) {
   const o = indexSample.value || signalsSample.value ? { data: sampleOutcomes(target), sample: true } : await loadOutcomes(target);
   if (prev.date !== target) return; // 讀取期間又換了日期
   prev.data = o.sample && !indexSample.value && !signalsSample.value ? null : o.data;
+}
+
+function openReport() {
+  view.value = 'REPORT';
+  window.scrollTo({ top: 0 });
 }
 
 function openDate(d) {

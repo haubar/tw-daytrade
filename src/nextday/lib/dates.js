@@ -34,13 +34,17 @@ export function prevOutcomeDate(index, date) {
 }
 
 /**
- * 下拉選單文字，例如 "2026-12-10 · S1 3／S2 1 · 已有結果（進場 2）"、
- * "2026-12-11 · S1 1／S2 0 · 等待結果" 或 "2026-12-09 · 尚無訊號"。
+ * 下拉選單文字，例如 "2026-12-10 · 做多 3／放空 1 · 已對答案：進場 2 檔"、
+ * "2026-12-11 · 做多 1／放空 0 · 還沒對答案" 或 "2026-12-09 · 尚無訊號"。
+ * 2026-12-17 克拉克：原本「等待結果」像清單還沒好、「已有結果（進場 N）」像賺了 N 檔，改成白話。
  */
 export function dateOptionLabel(date, entry) {
   if (!hasSignals(entry)) return `${date} · 尚無訊號`;
   const s = entry.signals;
-  const parts = [`S1 ${s.s1 ?? 0}`, `S2 ${s.s2 ?? 0}`];
-  const result = hasOutcomes(entry) ? ` · 已有結果（進場 ${entry.outcomes.entered ?? 0}）` : ' · 等待結果';
+  const parts = [`做多 ${s.s1 ?? 0}`, `放空 ${s.s2 ?? 0}`];
+  const entered = entry.outcomes?.entered ?? 0;
+  const result = hasOutcomes(entry)
+    ? ` · 已對答案：${entered ? `進場 ${entered} 檔` : '沒有進場'}`
+    : ' · 還沒對答案';
   return `${date} · ${parts.join('／')}${s.backfilled ? ' · 補算' : ''}${result}`;
 }

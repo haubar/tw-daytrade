@@ -44,15 +44,19 @@ test('defaultDate：最新有訊號的日期；都沒有就選最新；空索引
 });
 
 test('dateOptionLabel', () => {
-  assert.equal(dateOptionLabel('2026-12-10', index.dates['2026-12-10']), '2026-12-10 · S1 3／S2 1 · 等待結果');
+  assert.equal(dateOptionLabel('2026-12-10', index.dates['2026-12-10']), '2026-12-10 · 做多 3／放空 1 · 還沒對答案');
   assert.equal(dateOptionLabel('2026-12-09', {}), '2026-12-09 · 尚無訊號');
   assert.equal(
     dateOptionLabel('2026-12-08', { signals: { s1: 1, s2: 0, backfilled: true } }),
-    '2026-12-08 · S1 1／S2 0 · 補算 · 等待結果',
+    '2026-12-08 · 做多 1／放空 0 · 補算 · 還沒對答案',
   );
   assert.equal(
     dateOptionLabel('2026-12-07', { signals: { s1: 2, s2: 1 }, outcomes: { count: 3, entered: 2 } }),
-    '2026-12-07 · S1 2／S2 1 · 已有結果（進場 2）',
+    '2026-12-07 · 做多 2／放空 1 · 已對答案：進場 2 檔',
+  );
+  assert.equal(
+    dateOptionLabel('2026-12-06', { signals: { s1: 1, s2: 0 }, outcomes: { count: 1, entered: 0 } }),
+    '2026-12-06 · 做多 1／放空 0 · 已對答案：沒有進場',
   );
 });
 

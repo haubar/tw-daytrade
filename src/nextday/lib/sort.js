@@ -1,5 +1,6 @@
 // src/nextday/lib/sort.js
 // 策略分頁與排序（純函式）。規則見 docs/nextday/SIGNAL_SCHEMA.md「排序與顯示建議」：
+// - 系統建議要做的排最前面：全倉 → 半倉 → 不做（2026-12-17 克拉克要求）
 // - S1 依 support − risk、S2 依 pressure − risk、其他依 pressure，由高到低
 // - riskLevel = high 一律排最後
 // - 同分依股票代號，確保同輸入同結果
@@ -36,7 +37,16 @@ export function isHighRisk(signal) {
   return signal?.riskLevel === 'high';
 }
 
+// 部位建議的排序：要做的在前；沒有部位資料的排在「不做」前面、和半倉之後
+const POSITION_RANK = { full: 0, half: 1, none: 3 };
+export function positionRank(signal) {
+  return POSITION_RANK[signal?.position] ?? 2;
+}
+
 export function compareSignals(a, b, tab) {
+  const pa = positionRank(a);
+  const pb = positionRank(b);
+  if (pa !== pb) return pa - pb;
   const ha = isHighRisk(a) ? 1 : 0;
   const hb = isHighRisk(b) ? 1 : 0;
   if (ha !== hb) return ha - hb;

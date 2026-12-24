@@ -270,4 +270,4 @@
   - 前端：PriceLevels.vue（SVG 時間 × 價格，dataviz 預設色、hover／Tab、看數字表格）、PoolChecks.vue；前一晚／隔天預測直接用 SignalCard。
   - 用正式 Blobs 唯讀實測一天實際成交，內容合理（個人交易細節不寫進 repo）；本機約 10 秒（本機連線延遲），上線後要看正式站耗時。
   - USER_GUIDE 5.2 同步。
-  ｜npm test 全部通過（新增 predict 2、my-trades 1）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜
+  ｜npm test 全部通過（新增 predict 2、my-trades 1）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜691e3ed

@@ -104,6 +104,8 @@
     <section v-else-if="view === 'BRANCHES'" class="mt-5 space-y-8">
       <BranchDayPanel
         :rows="branchDay.data"
+        :date="branchDay.date"
+        :sample="branchDay.sample"
         :stats="branchStats.data"
         :signals="day?.signals"
         :empty="branchDay.empty"

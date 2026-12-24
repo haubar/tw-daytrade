@@ -84,6 +84,21 @@ export function loadBranchStats(fetchImpl = fetch) {
   return loadOrSample('type=branchstats', (d) => Array.isArray(d), () => MOCK_BRANCHSTATS, fetchImpl);
 }
 
+/**
+ * 指定個股的承接力／倒貨壓力／當沖風險（清單上的用原訊號，其他自選試算）。
+ * 失敗回 { error }，畫面只是不顯示分數。
+ */
+export async function fetchScores(date, codes, fetchImpl = fetch) {
+  if (!date || !codes?.length) return { data: [] };
+  try {
+    const { data, notFound } = await getJson(`${BASE}?date=${encodeURIComponent(date)}&type=scores&codes=${codes.slice(0, 40).join(',')}`, fetchImpl);
+    if (notFound || !Array.isArray(data)) return { data: [] };
+    return { data };
+  } catch (err) {
+    return { error: String(err?.message ?? err) };
+  }
+}
+
 /** 某天的觀察分點進出（branchDaily rows）。404＝這天沒有資料。 */
 export function loadBranchDay(date, fetchImpl = fetch) {
   return loadOrSample(`date=${encodeURIComponent(date)}&type=branches`, (d) => Array.isArray(d), () => mockBranchDay(date), fetchImpl);

@@ -109,41 +109,40 @@ export function branchDayCards(rows, stats, top = 10) {
 export const cardId = (code) => `nd-card-${code}`;
 
 /**
- * 個股分點整理（2026-12-25 克拉克要求）：同一檔股票在幾家觀察分點的「大買／大賣前 top 名」裡出現。
- * 出現 ≥ minCount 家的列出來，附每家是買還是賣、多少。依家數多到少，再依合計金額大到小。
+ * 個股分點整理（2026-12-25 克拉克要求，同日改成只看同方向）：
+ * 同一檔股票有 ≥ minCount 家觀察分點「一起大買」或「一起大賣」（各分點大買／大賣前 top 名）。
+ * 回傳兩組：buys（一起買）、sells（一起賣），各依家數多到少、再依同方向合計金額大到小。
+ * 另一個方向有出現的分點記在 others（例如 3 家買、1 家賣）。
  * @param {ReturnType<typeof branchDayCards>} cards
- * @returns {{ code, name, close, changePct, count, buyCount, sellCount, netAmtK: number|null, items: {name, verb:'買'|'賣', amount:string}[] }[]}
+ * @returns {{ buys: Item[], sells: Item[] }}
+ *   Item = { code, name, close, changePct, side:'buy'|'sell', count, amountK: number|null, items: {name, amount}[], others: {name, amount}[] }
  */
-export function overlapStocks(cards, minCount = 3) {
+export function sameSideStocks(cards, minCount = 3) {
   const byCode = new Map();
   for (const c of cards ?? []) {
-    for (const [list, verb] of [[c.buys, '買'], [c.sells, '賣']]) {
+    for (const [list, side] of [[c.buys, 'buy'], [c.sells, 'sell']]) {
       for (const r of list ?? []) {
-        if (!byCode.has(r.code)) byCode.set(r.code, { code: r.code, name: r.name, close: r.close ?? null, changePct: r.changePct ?? null, rows: [] });
-        byCode.get(r.code).rows.push({ branch: c.name, verb, row: r });
+        if (!byCode.has(r.code)) byCode.set(r.code, { code: r.code, name: r.name, close: r.close ?? null, changePct: r.changePct ?? null, buy: [], sell: [] });
+        byCode.get(r.code)[side].push({ branch: c.name, row: r });
       }
     }
   }
-  const out = [];
-  for (const s of byCode.values()) {
-    const branches = new Set(s.rows.map((x) => x.branch));
-    if (branches.size < minCount) continue;
-    const amounts = s.rows.map((x) => amountOf(x.row, s.close));
-    const netAmtK = amounts.every((a) => a !== null) ? s.rows.reduce((t, x, i) => t + (x.verb === '買' ? 1 : -1) * amounts[i], 0) : null;
-    out.push({
-      code: s.code,
-      name: s.name,
-      close: s.close,
-      changePct: s.changePct,
-      count: branches.size,
-      buyCount: s.rows.filter((x) => x.verb === '買').length,
-      sellCount: s.rows.filter((x) => x.verb === '賣').length,
-      netAmtK,
-      items: s.rows
-        .sort((a, b) => (a.verb === b.verb ? compareNet(a.row, b.row, s.close) : a.verb === '買' ? -1 : 1))
-        .map((x) => ({ name: x.branch, verb: x.verb, amount: netLabel(x.row, s.close) })),
-    });
-  }
-  const size = (x) => (x.netAmtK === null ? -1 : Math.abs(x.netAmtK));
-  return out.sort((a, b) => b.count - a.count || size(b) - size(a));
+  const pick = (s, side) => {
+    const mine = s[side].sort((a, b) => compareNet(a.row, b.row, s.close));
+    const amounts = mine.map((x) => amountOf(x.row, s.close));
+    const fmt = (x) => ({ name: x.branch, amount: netLabel(x.row, s.close) });
+    return {
+      code: s.code, name: s.name, close: s.close, changePct: s.changePct, side,
+      count: mine.length,
+      amountK: amounts.every((a) => a !== null) ? amounts.reduce((t, a) => t + a, 0) : null,
+      items: mine.map(fmt),
+      others: s[side === 'buy' ? 'sell' : 'buy'].map(fmt),
+    };
+  };
+  const order = (a, b) => b.count - a.count || (b.amountK ?? -1) - (a.amountK ?? -1);
+  const all = [...byCode.values()];
+  return {
+    buys: all.filter((s) => s.buy.length >= minCount).map((s) => pick(s, 'buy')).sort(order),
+    sells: all.filter((s) => s.sell.length >= minCount).map((s) => pick(s, 'sell')).sort(order),
+  };
 }

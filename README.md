@@ -174,6 +174,9 @@ https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=YYYYMMDD&type=ALLBUT09
 > **2026-12-25 更新：驗證中心（`/validation.html`）**
 > 把隔日沖驗證報表、首頁觀察榜回測、趨勢參考標籤的長期成績放在同一頁，用同一種格式（次數、平均、中位數、賺的比例、對照組）比較，附逐月圖。獨立建置（`vite build --mode validation`），不載入 PrimeVue 與 Tailwind，不影響另外兩頁的檔案大小；只讀既有 API，沒有新增端點。說明見 [`docs/nextday/USER_GUIDE.md`](docs/nextday/USER_GUIDE.md) 5.1。
 
+> **2026-12-25 更新：我的交易（`/nextday.html` 的「我的交易」分頁）**
+> 貼上券商的成交回報、選交易日，跟前一晚的清單與系統規則比較，附白話說明與後續參考。端點 `POST /.netlify/functions/my-trades` 只分析、不保存（不寫 Blobs、不記錄內容），套用來源檢查。說明見 USER_GUIDE 5.2。
+
 ### 重要修正：T86 端點改用 JSON 版本（原本的 HTML 版本幾乎每天都抓失敗）
 
 部署後用 `data-source-stats.mjs` 統計工具實際算過去20個交易日的資料，發現法人買賣超**失敗率高達 100%**——20天全部失敗，其中17天的錯誤訊息是不正常的「失敗: null」。追查後確認根因：原本用的端點 `https://www.twse.com.tw/fund/T86?response=html`（少了 `/rwd/zh/` 路徑前綴）配 cheerio 解析 HTML 表格，實際上這不是 TWSE 目前正確服務的路徑，導致解析邏輯抓不到欄位、靜靜地回傳空結果，又沒有丟出明確例外，讓 `scan.mjs` 的錯誤分類邏輯把「解析出來是空的」誤判成「失敗: null」這種看起來像網路問題、實際上是格式問題的訊息。

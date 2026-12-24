@@ -253,3 +253,12 @@
 
 ## 2026-12-25 ac：驗證中心
 - ｜ac｜克拉克選「一頁總覽」（不改各自的計算），可加圖表。新增獨立頁 /validation.html（vite --mode validation，不載入 PrimeVue／Tailwind，gzip 31.7 kB）：隔日沖「建議要做的做多」與對照組、首頁觀察榜四種回測，同一種卡片（次數、平均、中位數、賺的比例、每 1 萬元、停損次數、白話結論，不到 100 次不下結論），最上面一句總結；逐月長條圖兩張（dataviz 預設色、hover／Tab 看數字、表格檢視）；趨勢標籤 20 日平均與中位數（未扣成本、不下結論）。來源讀不到寫「不代表是 0」。報表 summarize 加 medianNetPct、buildReport 加 monthly（S1_ACTIONABLE、CONTROL），正式站要等下一次 outcome 排程才有逐月資料。首頁導覽、隔日沖頁加入口；nextday.html#report 直接開驗證報表。新發現：建議要做的做多 1,004 次有 494 次（49%）打到停損，中位數 −2.77%。可下結論的 5 項全部長期賠錢。SIGNAL_SCHEMA、USER_GUIDE 5.1、README 同步。另：tw-daytrade-cd 對話完成盤中分鐘資料評估（research/intraday 3c0c933，未 merge）｜npm test 全部通過（新增 test:validation 8、outcome 1）、build 通過；本機用正式 outcomes 229 天重建報表（與正式站 1,004 筆／−0.40% 一致），Playwright＋本機 Chrome 截 390 淺色／1280 深淺色，無橫向溢出、無 JS 錯誤｜a90fad2
+
+## 2026-12-25 ac：我的交易
+- ｜ac｜克拉克想用券商每天寄的成交回報，跟前一晚的預測比較並做後續推測。券商查不到個人 API，所以用貼上的方式。先做了本機版，克拉克改要伺服器版，而且「不用當個人資料的庫存，只針對貼上的資料和選的日期分析」，本機版已經收掉。
+  - lib/mytrades.mjs：parseFills（tab 或多個空白）、summarizeDay（均價、當沖損益、手續費折扣與最低 20 元、當沖稅）、compareWithList（用同一套 computeOutcome；清單外假設做多）、diffWithSystem（進出場比較、停損以下加碼、持有時間）、explain（白話說明）、stockHistory、analyzeTrades（只讀 Blobs）。
+  - 新增端點 my-trades（POST、來源檢查、長度上限 50 KB、不寫入、不記錄內容）。
+  - 隔日沖頁新增「我的交易」分頁 MyTradesPanel.vue：總結、每檔你 vs 系統規則的長條、比較表、白話說明、接下來（最新清單、過去 60 個訊號日的紀錄）。手續費折扣只存在瀏覽器。
+  - 用克拉克提供的一天實際成交、正式 Blobs 唯讀實測，結果跟手算一致（個人交易細節不寫進 repo）。本機跑約 5～8 秒，主要是本機連線延遲；歷史從 120 天降為 60 天。
+  - USER_GUIDE 5.2、README 同步。
+  ｜npm test 全部通過（新增 test:my-trades 8）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜（本次）

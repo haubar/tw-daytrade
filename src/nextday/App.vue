@@ -114,6 +114,13 @@
         <BranchStatsPanel :stats="branchStats.data" :empty="branchStats.empty" :aggregate="replayAggregate" />
       </div>
     </section>
+    <MyTradesPanel
+      v-else-if="view === 'MINE'"
+      class="mt-5"
+      :index="index"
+      :stop-pct="config?.outcome?.stopLossPct ?? 3"
+      @open-card="openCardFromMine"
+    />
     <ParamsPanel v-else class="mt-5" :config="config" :config-sample="configSample" :day="day" />
   </main>
 </template>
@@ -129,6 +136,7 @@ import BranchStatsPanel from './components/BranchStatsPanel.vue';
 import BranchDayPanel from './components/BranchDayPanel.vue';
 import PrevOutcomes from './components/PrevOutcomes.vue';
 import LongRunWarning from './components/LongRunWarning.vue';
+import MyTradesPanel from './components/MyTradesPanel.vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Checkbox from 'primevue/checkbox';
@@ -152,6 +160,7 @@ const VIEWS = [
   { id: 'LIST', label: '每日清單' },
   { id: 'REPORT', label: '驗證報表' },
   { id: 'BRANCHES', label: '觀察分點' },
+  { id: 'MINE', label: '我的交易' },
   { id: 'PARAMS', label: '參數' },
 ];
 
@@ -298,6 +307,15 @@ async function jumpToSignal(code) {
   el.focus({ preventScroll: true });
   el.classList.add('nd-flash');
   setTimeout(() => el.classList.remove('nd-flash'), 2000);
+}
+
+/** 我的交易「看卡片」：切到那個訊號日的清單，載入後跳到卡片。 */
+function openCardFromMine(code, signalDate) {
+  if (signalDate && signalDate !== date.value) {
+    pendingCard = code;
+    view.value = 'LIST';
+    date.value = signalDate;
+  } else jumpToSignal(code);
 }
 
 // 從外部連進來的 #nd-card-代號（例如主畫面自選股的「看隔日沖卡片」）：第一次載入清單後跳到那張卡片

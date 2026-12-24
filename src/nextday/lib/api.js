@@ -92,3 +92,31 @@ export function loadBranchDay(date, fetchImpl = fetch) {
 export function sampleBranchDay(date) {
   return mockBranchDay(date);
 }
+
+/**
+ * 我的交易比對：把貼上的成交回報送去分析（伺服器只分析、不保存）。
+ * 這裡不改用範例資料：出錯就回 error，畫面直接顯示。
+ */
+export async function analyzeMyTrades({ date, text, feeDiscount }, fetchImpl = fetch) {
+  try {
+    const res = await fetchImpl('/.netlify/functions/my-trades', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ date, text, feeDiscount }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: body.error || `HTTP ${res.status}` };
+    return { data: body };
+  } catch (err) {
+    return { error: `連不上伺服器（${String(err?.message ?? err)}）` };
+  }
+}
+
+/** 可以選的交易日（有收盤資料的），新到舊。 */
+export function tradeDateOptions(index) {
+  return Object.entries(index?.dates ?? {})
+    .filter(([, v]) => v.tradingDay && v.stocks)
+    .map(([d]) => d)
+    .sort()
+    .reverse();
+}

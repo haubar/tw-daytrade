@@ -278,4 +278,4 @@
   - positionReason 移到 lib/nextday/predict.mjs，prediction／nextPrediction 帶 positionReason。
   - MyTradesPanel：總結剩 3 格；每檔一張卡（結論、比較表、重點、可展開的詳細說明與完整卡片）。刪除 PriceLevels.vue、PoolChecks.vue、你 vs 系統規則長條與比較表。
   - USER_GUIDE 5.2 改寫。
-  ｜npm test 全部通過（my-trades 新增 buildCompare 1）、build 通過；用正式 Blobs 唯讀實測一天實際成交，Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜
+  ｜npm test 全部通過（my-trades 新增 buildCompare 1）、build 通過；用正式 Blobs 唯讀實測一天實際成交，Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜2cac069

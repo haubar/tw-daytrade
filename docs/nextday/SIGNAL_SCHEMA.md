@@ -168,18 +168,28 @@ Blobs key：`day/{date}/signals.json`
     "label":       [GroupRow],
     "control":     [GroupRow]
   },
+  "monthly": {
+    "S1_ACTIONABLE": [MonthRow],
+    "CONTROL":       [MonthRow]
+  },
   "recent": [Outcome & { "date": "..." }]
 }
+```
+
+`MonthRow`（2026-12-25 新增，給驗證中心 `/validation.html` 畫逐月圖；只算進場的）：
+
+```json
+{ "month": "2026-11", "entered": 37, "wins": 18, "winRate": 48.65, "avgNetPct": 1.45, "medianNetPct": 0.2 }
 ```
 
 ### GroupRow
 
 ```json
 { "key": "S1", "segment": "all | live | historical", "count": 40, "entered": 25, "wins": 13,
-  "winRate": 52.0, "avgNetPct": 0.31, "maxLossPct": -3.44, "sumNetPct": 7.75, "sample": "不足" }
+  "winRate": 52.0, "avgNetPct": 0.31, "medianNetPct": 0.12, "maxLossPct": -3.44, "sumNetPct": 7.75, "sample": "不足" }
 ```
 
-- 統計只算 `entered=true` 的結果。`winRate`、`avgNetPct`（期望值）以 % 表示。
+- 統計只算 `entered=true` 的結果。`winRate`、`avgNetPct`（期望值）、`medianNetPct`（中位數，2026-12-25 新增；舊報表沒有這個欄位）以 % 表示。
 - `position`：S1／S2 依部位建議（full／half／none）分組。
 - `control` 有三種 key：`CONTROL`（對照組）、`S1`（全部 S1）、`S1_ACTIONABLE`（只算部位 ≠ none，也就是系統建議要做的 S1）。2026-12-14 決定：比較成效時以 `S1_ACTIONABLE` 對 `CONTROL` 為主。
 - Signal `flags` 的「試行門檻」：S2 的壓力在 `labels.s2PressureMin`～`pressureHigh` 之間（目前 60–69）。

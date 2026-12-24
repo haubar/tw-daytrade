@@ -136,14 +136,18 @@ test('候選池：T+1 處置、不在當沖名單、千金股要排除', () => {
     baseStock,
     { ...baseStock, code: '2222', disposal: [{ from: '2026-12-11', to: '2026-12-17' }] },
     { ...baseStock, code: '3333', dayTradeEligible: false },
-    { ...baseStock, code: '4444', changePct: 3 },
+    { ...baseStock, code: '4444', changePct: 2.9 },
+    { ...baseStock, code: '7777', changePct: 3 },
     { ...baseStock, code: '5555', dayTradeEligible: null },
     { ...baseStock, code: '6666', close: 1000 },
   ];
-  const branches = ['1111', '2222', '3333', '4444', '5555', '6666', '0050'].map((code) => ({ branchId: 'A', code, side: 'buy', netLots: 600, netAmtK: null }));
+  const branches = ['1111', '2222', '3333', '4444', '5555', '6666', '7777', '0050'].map((code) => ({ branchId: 'A', code, side: 'buy', netLots: 600, netAmtK: null }));
   const { pool, excluded } = selectPool({ stocks, branches, tradeDate: '2026-12-11' }, config.pool);
-  assert.deepEqual(pool.map((p) => p.stock.code).sort(), ['1111', '5555']);
+  // 漲 3%～6% 只看放空（2026-12-25 起）；不到 3% 不進池
+  assert.deepEqual(pool.map((p) => p.stock.code).sort(), ['1111', '5555', '7777']);
   assert.deepEqual(pool.find((p) => p.stock.code === '5555').flags, ['當沖資格未知']);
+  assert.deepEqual([pool.find((p) => p.stock.code === '7777').shortOnly, pool.find((p) => p.stock.code === '1111').shortOnly], [true, false]);
+  assert.deepEqual(pool.find((p) => p.stock.code === '7777').flags, ['只看放空']);
   assert.deepEqual(excluded.map((e) => e.code).sort(), ['2222', '3333', '6666']);
   assert.match(excluded.find((e) => e.code === '6666').reason, /千金股/);
 });
@@ -154,10 +158,10 @@ test('標籤與部位', () => {
   assert.equal(labelOf(80, 60, L), '多空拉鋸');
   assert.equal(labelOf(40, 60, L), '偏多觀察');
   assert.equal(labelOf(40, 30, L), '無優勢');
-  // 放空試行門檻 60：60–69 且承接低 → 倒貨風險高；承接高仍是偏多觀察（S1 不受影響）
-  assert.equal(labelOf(62, 30, L), '倒貨風險高');
+  // 放空門檻 50（2026-12-25 起）：50–69 且承接低 → 倒貨風險高；承接高仍是偏多觀察（S1 不受影響）
+  assert.equal(labelOf(50, 30, L), '倒貨風險高');
   assert.equal(labelOf(62, 60, L), '偏多觀察');
-  assert.equal(labelOf(59, 30, L), '無優勢');
+  assert.equal(labelOf(49.9, 30, L), '無優勢');
   assert.equal(positionOf({ side: 'long', marketState: 'bullish', riskLevel: 'low' }), 'full');
   assert.equal(positionOf({ side: 'long', marketState: 'neutral', riskLevel: 'low' }), 'half');
   assert.equal(positionOf({ side: 'long', marketState: 'bearish', riskLevel: 'low' }), 'none');
@@ -273,4 +277,11 @@ test('scoreDay fill：只重算「資料不足」的訊號並標「更新」，�
   const again = await scoreDay(D, { store, config: cfg, fetchImpl: zcoFetch, mode: 'fill', now: new Date('2026-12-11T14:45:00Z') });
   assert.deepEqual([again.updated, again.added], [0, 0]);
   assert.deepEqual((await store.get(keys.signals(D), { type: 'json' })).signals, after.signals);
+});
+
+test('只看放空（漲 3%～6%）：判斷偏多也不列做多', () => {
+  const stock = { ...baseStock, changePct: 4, trustNet: 500_000, foreignNet: 500_000 };
+  const sig = buildSignal({ stock, history: [stock], branchRows: [], replayRates: new Map(), concentration5dPct: 10, market: { state: 'bullish' }, shortOnly: true, poolFlags: ['只看放空'] }, config);
+  assert.notEqual(sig.strategy, 'S1');
+  assert.ok(sig.flags.includes('只看放空'));
 });

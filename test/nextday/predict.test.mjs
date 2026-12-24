@@ -4,13 +4,13 @@ import { loadPredictContext, poolCheck, predictStock } from '../../netlify/funct
 import { keys, memoryStore } from '../../netlify/functions/lib/nextday/store.mjs';
 import config from '../../config/nextday.json' with { type: 'json' };
 
-const stock = (o) => ({ code: '1234', name: '測試', market: 'TWSE', industry: '電子', open: 100, high: 104, low: 99, close: 103, prevClose: 100, changePct: 3, volume: 5_000_000, dayTradeEligible: true, disposal: [], ...o });
+const stock = (o) => ({ code: '1234', name: '測試', market: 'TWSE', industry: '電子', open: 100, high: 104, low: 99, close: 102, prevClose: 100, changePct: 2, volume: 5_000_000, dayTradeEligible: true, disposal: [], ...o });
 
 test('poolCheck：逐項回報候選池條件，漲幅不夠就不在池內', () => {
   const r = poolCheck({ stock: stock(), branchRows: [{ code: '1234', side: 'buy', netLots: 800, netAmtK: 80_000 }], tradeDate: '2026-01-06' }, config.pool);
   assert.equal(r.inPool, false);
   const failed = r.checks.filter((c) => c.pass === false).map((c) => c.label);
-  assert.deepEqual(failed, [`當天漲幅 ≥ ${config.pool.minChangePct}%`]);
+  assert.deepEqual(failed, [`當天漲幅 ≥ ${config.pool.s2MinChangePct}%（≥ ${config.pool.minChangePct}% 才看做多）`]);
   const noBranch = poolCheck({ stock: stock({ changePct: 8 }), branchRows: [], tradeDate: '2026-01-06' }, config.pool);
   assert.equal(noBranch.checks[0].pass, false);
   assert.match(noBranch.checks[0].detail, /都沒有買超/);

@@ -23,6 +23,14 @@
             （試行中：{{ labels.s2PressureMin }}–{{ labels.pressureHigh - 1 }} 分會標「試行門檻」，樣本還少，請保守看待）
           </span>
         </dd>
+        <dt class="text-mute">候選池要求的當天漲幅</dt>
+        <dd>
+          做多 <span class="font-mono">{{ config?.pool?.minChangePct ?? '—' }}%</span> 以上；放空
+          <span class="font-mono">{{ config?.pool?.s2MinChangePct ?? config?.pool?.minChangePct ?? '—' }}%</span> 以上
+          <span class="text-mute">（漲 {{ config?.pool?.s2MinChangePct }}%～{{ config?.pool?.minChangePct }}% 的只看放空）</span>
+        </dd>
+        <dt class="text-mute">放空的完整條件</dt>
+        <dd>隔日沖分點大買、當天漲幅 ≥ {{ config?.pool?.s2MinChangePct ?? config?.pool?.minChangePct }}%、倒貨壓力 ≥ {{ labels.s2PressureMin ?? labels.pressureHigh }}、承接力 &lt; {{ labels.supportHigh }}；隔天開盤漲 +2%～+6% 才放空</dd>
         <dt class="text-mute">「壓力高」的分界</dt>
         <dd class="font-mono">{{ labels.pressureHigh ?? '—' }} 分</dd>
       </template>

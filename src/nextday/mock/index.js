@@ -97,7 +97,7 @@ const MOCK_TREND = {
   s5b: { marginDays: 5, marginDropPct: 8, noNewLowDays: 10, instTurnDays: 3 },
 };
 
-const MOCK_LABELS = { pressureHigh: 70, s2PressureMin: 60, supportHigh: 50 };
+const MOCK_LABELS = { pressureHigh: 70, s2PressureMin: 50, supportHigh: 50 };
 
 function signal(base) {
   const factors = {
@@ -339,7 +339,7 @@ export const MOCK_INDEX = {
   ),
 };
 
-export const MOCK_CONFIG = { version: '2026-12-15.1', _note: '範例資料', labels: MOCK_LABELS, trend: MOCK_TREND };
+export const MOCK_CONFIG = { version: '2026-12-25.1', _note: '範例資料', labels: MOCK_LABELS, pool: { minChangePct: 6, s2MinChangePct: 3 }, trend: MOCK_TREND };
 
 /** 指定日期沒有假資料時，用最新一天。 */
 export function mockDay(date) {

@@ -92,7 +92,7 @@ export function fmtRange(r) {
 export const DATA_FLAGS = new Set(['資料不足', '樣本不足', '補算']);
 
 /** 純資訊、不代表風險或資料問題的旗標。 */
-export const INFO_FLAGS = new Set(['更新']);
+export const INFO_FLAGS = new Set(['更新', '只看放空']);
 
 export function flagTone(flag) {
   if (INFO_FLAGS.has(flag)) return 'info';
@@ -102,7 +102,8 @@ export function flagTone(flag) {
 
 /** 旗標的白話說明（滑鼠移上去或旁邊顯示）。沒有說明的旗標回 null。 */
 export const FLAG_HINTS = {
-  試行門檻: '放空門檻試行中，樣本還少，請保守看待（倒貨壓力 60–69 分，原本要 70 分以上）。',
+  試行門檻: '放空門檻試行中，樣本還少，請保守看待（倒貨壓力 50–69 分，原本要 70 分以上）。',
+  只看放空: '當天漲 3%～6%（不到做多要的 6%），這種股票只列放空：倒貨壓力 ≥ 50、承接力 < 50 才會出現。',
   樣本不足: '紀錄還太少，數字可能只是運氣。',
   資料不足: '有部分資料沒抓到，分數可能偏低或偏高。',
   補算: '18:45 之後才出現的候選股（20:45 或 22:45 加入）。',
@@ -236,4 +237,23 @@ export function keyFactors(factors) {
     .filter((f) => factorEmphasis(f) === 'key')
     .sort((a, b) => b.score / b.max - a.score / a.max || b.score - a.score)
     .map((f) => f.label);
+}
+
+/**
+ * 放空條件逐項對照，白話一行（卡片「為什麼列放空」）。設定檔還沒載入回空字串。
+ * 條件：隔日沖分點大買、當天漲 ≥ pool.s2MinChangePct、倒貨壓力 ≥ labels.s2PressureMin、承接力 < labels.supportHigh。
+ */
+export function shortRuleText(signal, config) {
+  const pool = config?.pool;
+  const labels = config?.labels;
+  if (!pool || !labels || !signal) return '';
+  const minChg = pool.s2MinChangePct ?? pool.minChangePct;
+  const pMin = labels.s2PressureMin ?? labels.pressureHigh;
+  const n = (v) => (isNum(v) ? (Math.round(v * 10) / 10).toString() : '—');
+  return [
+    '隔日沖分點大買',
+    `當天漲幅 ≥ ${minChg}%（這檔 ${fmtPct(signal.changePct)}）`,
+    `倒貨壓力 ≥ ${pMin}（這檔 ${n(signal.pressure)}）`,
+    `承接力 < ${labels.supportHigh}（這檔 ${n(signal.support)}）`,
+  ].join('、') + '，四項都符合。';
 }

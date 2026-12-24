@@ -295,4 +295,4 @@
   - branches.js 新增 overlapStocks(cards, minCount)：依股票彙整出現的分點家數、買／賣家數、每家金額、合計淨買賣（金額缺時用收盤價換算，換算不了不寫合計）；依家數、再依合計金額排序。
   - BranchDayPanel 最上面加「個股分點整理」卡片（MIN_OVERLAP = 3），每檔可連到 stock_view，清單內的標分頁並可跳到卡片。
   - 正式資料 12/18～12/24 每天 8～14 檔符合。USER_GUIDE 6 同步。
-  ｜npm test 全部通過（ui-branches 新增 1）、build 通過；Playwright＋本機 Chrome 用正式資料截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜
+  ｜npm test 全部通過（ui-branches 新增 1）、build 通過；Playwright＋本機 Chrome 用正式資料截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜86ce564

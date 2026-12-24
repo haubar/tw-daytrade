@@ -6,7 +6,9 @@
 // 手續費與稅是估算：手續費＝成交金額 × 0.1425% × 折扣（每天每檔每邊合計、無條件捨去、最低 20 元），
 // 當沖證交稅 0.15%，非當沖賣出 0.3%。日對帳單的實際金額才準。
 
-import { loadPredictContext, predictStock } from './nextday/predict.mjs';
+import { loadPredictContext, positionReason, predictStock } from './nextday/predict.mjs';
+
+export { positionReason };
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const num = (s) => Number(String(s).replace(/,/g, ''));
@@ -158,19 +160,6 @@ export function systemYuan(row) {
 }
 
 const SIDE = { S1: '做多', S2: '放空', NONE: '不操作' };
-
-const MARKET_STATES = new Set(['bullish', 'neutral', 'bearish']);
-/** 部位建議的原因（跟 positionOf 同一套：風險高不做、做多遇大盤偏空不做、風險中或大盤中性做半倉）。 */
-export function positionReason(sig) {
-  if (!sig || sig.strategy === 'NONE') return '';
-  const m = [...(sig.factors?.risk ?? []), ...(sig.factors?.support ?? [])].map((f) => f.value).find((v) => MARKET_STATES.has(v));
-  if (sig.riskLevel === 'high') return '因為當沖風險高';
-  if (sig.entry?.side !== 'short' && m === 'bearish') return '因為當天大盤偏空，系統偏空時不做多';
-  if (sig.riskLevel === 'medium') return '因為當沖風險中等';
-  if (m === 'neutral') return '因為當天大盤中性';
-  if (sig.riskLevel === null) return '因為風險資料不足';
-  return '';
-}
 
 /** 前一晚預測本身：判斷是什麼、沒進候選池的原因、方向對不對、開盤和你的買價落在預測區間的哪裡。 */
 export function predictionSentences(row) {

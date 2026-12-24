@@ -39,6 +39,19 @@ export function poolCheck({ stock, branchRows = [], tradeDate }, cfg) {
   return { inPool: checks.every((c) => c.pass !== false), checks };
 }
 
+const MARKET_STATES = new Set(['bullish', 'neutral', 'bearish']);
+/** 部位建議的原因（跟 positionOf 同一套：風險高不做、做多遇大盤偏空不做、風險中或大盤中性做半倉）。 */
+export function positionReason(sig) {
+  if (!sig || sig.strategy === 'NONE') return '';
+  const m = [...(sig.factors?.risk ?? []), ...(sig.factors?.support ?? [])].map((f) => f.value).find((v) => MARKET_STATES.has(v));
+  if (sig.riskLevel === 'high') return '因為當沖風險高';
+  if (sig.entry?.side !== 'short' && m === 'bearish') return '因為當天大盤偏空，系統偏空時不做多';
+  if (sig.riskLevel === 'medium') return '因為當沖風險中等';
+  if (m === 'neutral') return '因為當天大盤中性';
+  if (sig.riskLevel === null) return '因為風險資料不足';
+  return '';
+}
+
 /**
  * 讀某一天算預測要的資料（給多檔共用）。
  * @returns {Promise<object|null>} 沒有當天個股資料回 null
@@ -79,7 +92,7 @@ export function predictStock(code, ctx, config) {
   const pool = poolCheck({ stock, branchRows, tradeDate: ctx.tradeDate }, config.pool);
   const listed = (ctx.signalsDay?.signals ?? []).find((s) => s.code === code) ?? null;
   const excluded = (ctx.signalsDay?.excluded ?? []).find((s) => s.code === code) ?? null;
-  if (listed) return { date: ctx.date, tradeDate: ctx.tradeDate, available: true, onList: true, computed: false, signal: listed, pool, excluded: null };
+  if (listed) return { date: ctx.date, tradeDate: ctx.tradeDate, available: true, onList: true, computed: false, signal: listed, positionReason: positionReason(listed), pool, excluded: null };
   const m = marketState(ctx.market, config.marketFilter);
   const sig = buildSignal(
     {
@@ -94,5 +107,5 @@ export function predictStock(code, ctx, config) {
     },
     config,
   );
-  return { date: ctx.date, tradeDate: ctx.tradeDate, available: true, onList: false, computed: true, signal: sig, pool, excluded: excluded?.reason ?? null };
+  return { date: ctx.date, tradeDate: ctx.tradeDate, available: true, onList: false, computed: true, signal: sig, positionReason: positionReason(sig), pool, excluded: excluded?.reason ?? null };
 }

@@ -47,123 +47,72 @@
       <p v-if="result.skippedLines" class="text-xs text-mute">有 {{ result.skippedLines }} 行看不懂，已略過。</p>
 
       <!-- 總結 -->
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="grid grid-cols-3 gap-3">
         <div class="nd-stat"><span>當沖筆數</span><b>{{ result.totals.all.count }}</b></div>
         <div class="nd-stat"><span>你的估計淨損益</span><b :class="tone(result.totals.all.net)">{{ yuan(result.totals.all.net) }}</b></div>
-        <div class="nd-stat"><span>同樣股票照系統規則</span><b :class="tone(result.systemTotal)">{{ yuan(result.systemTotal) }}</b></div>
         <div class="nd-stat"><span>清單內／清單外</span><b>{{ result.totals.onList.count }}／{{ result.totals.offList.count }}</b></div>
       </div>
-      <p class="text-xs text-mute">
-        「照系統規則」：用你同樣的金額，開盤買、跌 {{ stopPct }}% 停損、收盤賣，扣成本後大約多少；系統這天不會進場的算 0。
-        前一晚清單：{{ result.signalDate ?? '—' }}（{{ result.listSize }} 檔）。
-      </p>
 
-      <!-- 每檔：你 vs 系統規則 -->
-      <figure v-if="chartRows.length" class="nd-figure">
-        <figcaption class="font-bold">每檔損益：你 vs 系統規則</figcaption>
-        <ul class="mt-1 flex gap-4 text-sm">
-          <li><i class="nd-sw" style="background: var(--nd-s1)" />你</li>
-          <li><i class="nd-sw" style="background: var(--nd-s2)" />系統規則</li>
-        </ul>
-        <div class="mt-2 space-y-2">
-          <div v-for="r in chartRows" :key="r.code" class="grid grid-cols-[6.5rem_1fr] items-center gap-2 text-sm">
-            <span class="truncate">{{ r.code }} {{ r.name }}</span>
-            <div class="space-y-1">
-              <div v-for="b in r.bars" :key="b.id" class="relative h-4" :title="`${b.label}：${yuan(b.value)}`">
-                <span class="absolute top-0 h-4 w-px bg-(--p-content-border-color)" style="left: 50%" />
-                <span
-                  class="absolute top-0 h-4 rounded-sm"
-                  :style="{ background: `var(${b.color})`, width: `${b.width}%`, left: b.value >= 0 ? '50%' : `${50 - b.width}%` }"
-                />
-                <!-- 數字放在 0 軸的另一側，不壓在長條上 -->
-                <span class="absolute top-0 whitespace-nowrap font-mono text-xs leading-4" :style="b.value >= 0 ? { right: 'calc(50% + 6px)' } : { left: 'calc(50% + 6px)' }">{{ yuan(b.value) }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </figure>
-
-      <section v-for="r in result.rows" :key="r.code" class="space-y-4">
-      <Card :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
+      <!-- 每檔：前一晚的預測 vs 隔天的預測 -->
+      <Card v-for="r in rows" :key="r.code" :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
         <template #content>
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="font-bold">{{ r.code }} {{ r.name }}</h3>
-            <Tag :severity="r.compare.onList ? 'info' : 'secondary'" :value="r.compare.onList ? `清單內・${positionLabel(r.compare.position)}` : '清單外'" />
+            <h3 class="text-lg font-bold">{{ r.code }} {{ r.name }}</h3>
+            <Tag :severity="r.compare.onList ? 'info' : 'secondary'" :value="r.compare.onList ? '前一晚清單內' : '前一晚清單外'" />
           </div>
-          <PriceLevels
-            v-if="r.next"
-            class="mt-3"
-            :fills="r.fills"
-            :next="r.next"
-            :band="bandOf(r)"
-            :stop-line="r.next.open * (1 - stopPct / 100)"
-          />
+
+          <!-- 結論：隔天能不能做 -->
+          <div class="nd-verdict mt-3" :class="`is-${r.cmp.verdict.tone}`">
+            <i :class="r.cmp.verdict.tone === 'go' ? 'pi pi-check-circle' : r.cmp.verdict.tone === 'stop' ? 'pi pi-ban' : 'pi pi-question-circle'" aria-hidden="true" />
+            <div>
+              <p class="text-lg font-bold">{{ r.cmp.verdict.title }}</p>
+              <p class="text-sm">{{ r.cmp.verdict.detail }}</p>
+            </div>
+          </div>
+
+          <!-- 比較表 -->
           <div class="mt-3 overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="text-mute"><tr><th class="py-1 pr-3 text-left font-normal"></th><th class="py-1 pr-3 text-left font-normal">你實際做的</th><th class="py-1 text-left font-normal">系統規則{{ r.compare.hypothetical ? '（假設）' : '' }}</th></tr></thead>
-              <tbody class="divide-y divide-(--p-content-border-color)">
-                <tr>
-                  <th class="py-1.5 pr-3 text-left font-normal text-mute">進場</th>
-                  <td class="py-1.5 pr-3">{{ r.buyCount }} 筆，均價 <span class="font-mono">{{ px(r.buyAvg) }}</span></td>
-                  <td class="py-1.5">{{ sysEntry(r) }}</td>
-                </tr>
-                <tr>
-                  <th class="py-1.5 pr-3 text-left font-normal text-mute">出場</th>
-                  <td class="py-1.5 pr-3">{{ r.sellCount }} 筆，均價 <span class="font-mono">{{ px(r.sellAvg) }}</span>{{ r.lastTime ? `，${r.lastTime}` : '' }}</td>
-                  <td class="py-1.5">{{ sysExit(r) }}</td>
-                </tr>
-                <tr>
-                  <th class="py-1.5 pr-3 text-left font-normal text-mute">損益</th>
-                  <td class="py-1.5 pr-3 font-bold" :class="tone(r.net)">{{ r.dayTrade ? `${yuan(r.net)}（${pct(r.netPct)}）` : `未平倉 ${r.openShares.toLocaleString('en-US')} 股` }}</td>
-                  <td class="py-1.5 font-bold" :class="tone(r.systemYuan)">{{ r.systemYuan === null ? '—' : `${yuan(r.systemYuan)}（${pct(r.compare.system?.entered ? r.compare.system.netPct : 0)}）` }}</td>
+            <table class="nd-cmp w-full text-sm">
+              <thead>
+                <tr><th scope="col" class="sr-only">項目</th><th scope="col">{{ r.cmp.cols[0] }}</th><th scope="col">{{ r.cmp.cols[1] }}</th><th scope="col">變化</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="x in r.cmp.rows" :key="x.label">
+                  <th scope="row">{{ x.label }}</th>
+                  <td>{{ x.prev }}</td>
+                  <td class="font-bold">{{ x.next }}</td>
+                  <td class="whitespace-nowrap" :class="x.change.includes('變好') ? 'text-surge' : x.change.includes('變差') ? 'text-ebb' : 'text-mute'">
+                    {{ x.change.split(' ')[0] }}<span v-if="x.change.split(' ')[1]" class="block font-mono text-xs">{{ x.change.split(' ')[1] }}</span>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <ul class="mt-3 list-disc space-y-1 pl-5 text-sm">
-            <li v-for="(x, i) in r.explain" :key="i">{{ x }}</li>
-          </ul>
-          <p v-if="r.next" class="mt-2 text-xs text-mute">
-            當天行情：開 {{ px(r.next.open) }}・高 {{ px(r.next.high) }}・低 {{ px(r.next.low) }}・收 {{ px(r.next.close) }}
-          </p>
 
-          <!-- 這檔過去的紀錄 -->
-          <p class="mt-3 text-sm">
-            <i class="pi pi-history mr-1 text-xs text-mute" aria-hidden="true" />過去 {{ result.historyDays }} 個訊號日，這檔上清單 {{ r.history.listed }} 次<template v-if="r.history.entered">
-              ，照系統規則進場 {{ r.history.entered }} 次、賺 {{ r.history.wins }} 次，平均每次
-              <span class="font-mono" :class="tone(r.history.avgNetPct)">{{ pct(r.history.avgNetPct) }}</span></template>。
-            <span v-if="r.history.entered && r.history.entered < 10" class="text-mute">（次數很少，只能參考）</span>
-          </p>
+          <ul class="mt-3 list-disc space-y-1 pl-5 text-sm">
+            <li v-for="(n, i) in r.cmp.notes" :key="i">{{ n }}</li>
+          </ul>
+
+          <details class="mt-3 text-sm">
+            <summary class="cursor-pointer text-(--nd-accent)">詳細說明與完整卡片</summary>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+              <li v-for="(x, i) in r.explain" :key="i">{{ x }}</li>
+            </ul>
+            <div v-if="r.prediction?.available" class="mt-3">
+              <p class="font-bold">{{ r.cmp.cols[0] }}</p>
+              <SignalCard class="mt-1" :signal="r.prediction.signal" :outcome="r.predictionOutcome" :trade-date="r.prediction.tradeDate" :signal-date="r.prediction.date" />
+            </div>
+            <div v-if="r.nextPrediction?.available" class="mt-3">
+              <p class="font-bold">{{ r.cmp.cols[1] }}</p>
+              <SignalCard class="mt-1" :signal="r.nextPrediction.signal" :trade-date="r.nextPrediction.tradeDate" :signal-date="r.nextPrediction.date" />
+            </div>
+          </details>
         </template>
       </Card>
 
-      <!-- 前一晚的預測（跟每日清單同一張卡片） -->
-      <div v-if="r.prediction?.available">
-        <h3 class="font-bold">
-          <i class="pi pi-calendar mr-1.5 text-sm" aria-hidden="true" />前一晚（{{ r.prediction.date }}）對 {{ r.prediction.tradeDate }} 的預測
-          <span class="ml-1 text-xs font-normal text-mute">{{ r.prediction.computed ? '不在清單上，用同一套條件自己算' : '清單上的原始預測' }}</span>
-        </h3>
-        <PoolChecks class="mt-2" :pool="r.prediction.pool" :excluded="r.prediction.excluded" :on-list="r.prediction.onList" />
-        <SignalCard class="mt-2" :signal="r.prediction.signal" :outcome="r.predictionOutcome" :trade-date="r.prediction.tradeDate" :signal-date="r.prediction.date" />
-      </div>
-
-      <!-- 隔天的預測：用交易當天收盤後的資料、同一套條件 -->
-      <div v-if="r.nextPrediction?.available">
-        <h3 class="font-bold">
-          <i class="pi pi-forward mr-1.5 text-sm" aria-hidden="true" />隔天（{{ r.nextPrediction.tradeDate }}）的預測
-          <span class="ml-1 text-xs font-normal text-mute">用 {{ r.nextPrediction.date }} 收盤後的資料{{ r.nextPrediction.computed ? '自己算（不在清單上）' : '，清單上的預測' }}</span>
-        </h3>
-        <p v-if="!result.todayListReady" class="mt-1 text-xs text-mute">{{ r.nextPrediction.date }} 的清單還沒算出來（交易日 18:45 以後才有），這是先用收盤資料試算的。</p>
-        <p v-if="branchBuyText(r.nextPrediction)" class="mt-1 text-sm">{{ branchBuyText(r.nextPrediction) }}</p>
-        <PoolChecks class="mt-2" :pool="r.nextPrediction.pool" :excluded="r.nextPrediction.excluded" :on-list="r.nextPrediction.onList" />
-        <SignalCard class="mt-2" :signal="r.nextPrediction.signal" :trade-date="r.nextPrediction.tradeDate" :signal-date="r.nextPrediction.date" />
-      </div>
-      <p v-else-if="r.nextPrediction" class="text-sm text-mute">隔天的預測：{{ r.nextPrediction.reason }}</p>
-      </section>
-
       <p class="text-xs text-mute">
         手續費以 {{ result.cost.feeRatePct }}% × {{ result.cost.feeDiscount === 1 ? '無折扣' : `${+(result.cost.feeDiscount * 10).toFixed(2)} 折` }}估算（每邊最低 {{ result.cost.minFee }} 元），當沖證交稅 {{ result.cost.dayTradeTaxPct }}%；實際以日對帳單為準。
-        系統規則只用日線（開高低收）近似，看不到盤中先後順序。
+        「照規則」的結果只用日線（開高低收）近似，看不到盤中先後順序。
       </p>
     </template>
     <Message v-else-if="result?.error" severity="warn" size="small" variant="simple">{{ result.error }}</Message>
@@ -177,9 +126,7 @@ import Card from 'primevue/card';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
 import { analyzeMyTrades, tradeDateOptions } from '../lib/api.js';
-import { entryPrices, positionLabel, riskLabel } from '../lib/format.js';
-import PoolChecks from './PoolChecks.vue';
-import PriceLevels from './PriceLevels.vue';
+import { buildCompare } from '../lib/compare.js';
 import SignalCard from './SignalCard.vue';
 
 const props = defineProps({
@@ -228,46 +175,12 @@ function clear() {
   error.value = '';
 }
 
-const chartRows = computed(() => {
-  const rows = (result.value?.rows ?? []).filter((r) => r.dayTrade);
-  const max = Math.max(1, ...rows.flatMap((r) => [Math.abs(r.net ?? 0), Math.abs(r.systemYuan ?? 0)]));
-  return rows.map((r) => ({
-    code: r.code,
-    name: r.name,
-    bars: [
-      { id: 'mine', label: '你', value: r.net, color: '--nd-s1' },
-      { id: 'sys', label: '系統規則', value: r.systemYuan ?? 0, color: '--nd-s2' },
-    ].map((b) => ({ ...b, width: (Math.abs(b.value) / max) * 50 })),
-  }));
-});
+const rows = computed(() =>
+  (result.value?.rows ?? []).map((r) => ({ ...r, cmp: buildCompare(r, { todayListReady: result.value.todayListReady, historyDays: result.value.historyDays }) })),
+);
 
-/** 前一晚預測的開盤進場區間（清單外的股票也有，因為是用同一套條件算的；不操作的沒有）。 */
-function bandOf(r) {
-  const p = r.prediction?.signal?.entry ? entryPrices(r.prediction.signal) : null;
-  return p && p.openLo != null && p.openHi != null ? { lo: p.openLo, hi: p.openHi } : null;
-}
-
-/** 觀察分點在這天有沒有買：有的話隔天可能出貨。 */
-function branchBuyText(pred) {
-  const bs = (pred?.signal?.branches ?? []).filter((b) => (b.netLots ?? 0) > 0 || (b.netAmtK ?? 0) > 0);
-  if (!bs.length) return '';
-  return `${pred.date} 有 ${bs.length} 家隔日沖觀察分點買超（${bs.map((b) => b.branchName).join('、')}）：這些分點習慣隔天賣出，隔天可能有出貨壓力。`;
-}
-
-const px = (v) => (v === null || v === undefined ? '—' : Number(v.toFixed(2)).toLocaleString('en-US'));
-const pct = (v) => (v === null || v === undefined ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`);
 const yuan = (v) => (v === null || v === undefined ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v)).toLocaleString('en-US')} 元`);
 const tone = (v) => (v > 0 ? 'text-surge' : v < 0 ? 'text-ebb' : '');
-const sysEntry = (r) => {
-  const s = r.compare.system;
-  if (!s) return '沒有行情';
-  return s.entered ? `開盤 ${px(s.open)} 買進` : `不進場（${s.skipReason}）`;
-};
-const sysExit = (r) => {
-  const s = r.compare.system;
-  if (!s?.entered) return '—';
-  return s.stopped ? `跌到 ${px(r.diff?.stopLine)} 停損` : `收盤 ${px(s.close)} 賣出`;
-};
 </script>
 
 <style scoped>
@@ -285,27 +198,42 @@ const sysExit = (r) => {
 .nd-stat b {
   font-size: 1.1rem;
 }
-.nd-figure {
-  margin: 0;
+.nd-verdict {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
   border: 1px solid var(--p-content-border-color);
+  border-left-width: 4px;
   border-radius: 8px;
-  padding: 12px 14px;
-  background: var(--p-content-background);
-  /* dataviz 預設類別色（淺／深各一組） */
-  --nd-s1: #257de0;
-  --nd-s2: #f47230;
+  padding: 10px 14px;
 }
-@media (prefers-color-scheme: dark) {
-  .nd-figure {
-    --nd-s1: #338ced;
-    --nd-s2: #e76624;
-  }
+.nd-verdict > i {
+  font-size: 1.4rem;
+  margin-top: 2px;
 }
-.nd-sw {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  margin-right: 6px;
+.nd-verdict.is-go {
+  border-left-color: var(--nd-surge, #d03b3b);
+}
+.nd-verdict.is-stop,
+.nd-verdict.is-unknown {
+  border-left-color: var(--p-text-muted-color);
+}
+.nd-cmp th,
+.nd-cmp td {
+  padding: 6px 10px 6px 0;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--p-content-border-color);
+}
+.nd-cmp thead th {
+  border-top: 0;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+.nd-cmp tbody th {
+  font-weight: 400;
+  color: var(--p-text-muted-color);
+  white-space: nowrap;
 }
 </style>

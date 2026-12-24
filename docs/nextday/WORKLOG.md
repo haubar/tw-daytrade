@@ -271,3 +271,11 @@
   - 用正式 Blobs 唯讀實測一天實際成交，內容合理（個人交易細節不寫進 repo）；本機約 10 秒（本機連線延遲），上線後要看正式站耗時。
   - USER_GUIDE 5.2 同步。
   ｜npm test 全部通過（新增 predict 2、my-trades 1）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜691e3ed
+
+## 2026-12-25 ac：我的交易改成比較式
+- ｜ac｜克拉克：「每檔損益：你 vs 系統規則」「價位對照圖」都不用；只留前一晚和隔天的預測，改成比較式，一眼看出前一晚的預測狀況和隔天的預測，用來判斷這檔隔天能不能再做。
+  - 新增 src/nextday/lib/compare.js：buildCompare（前一晚 vs 隔天 10 列比較、變化變好／變差、重點）、verdictOf（隔天可以做／不建議做與原因）。
+  - positionReason 移到 lib/nextday/predict.mjs，prediction／nextPrediction 帶 positionReason。
+  - MyTradesPanel：總結剩 3 格；每檔一張卡（結論、比較表、重點、可展開的詳細說明與完整卡片）。刪除 PriceLevels.vue、PoolChecks.vue、你 vs 系統規則長條與比較表。
+  - USER_GUIDE 5.2 改寫。
+  ｜npm test 全部通過（my-trades 新增 buildCompare 1）、build 通過；用正式 Blobs 唯讀實測一天實際成交，Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜

@@ -136,3 +136,31 @@ test('positionReason：部位建議的原因跟 positionOf 一致', async () => 
   assert.equal(positionReason(sig()), '');
   assert.equal(positionReason(sig({ strategy: 'NONE' })), '');
 });
+
+test('buildCompare：前一晚 vs 隔天的比較表與隔天能不能做', async () => {
+  const { buildCompare, verdictOf } = await import('../../src/nextday/lib/compare.js');
+  const sig = (o) => ({ strategy: 'S1', label: '偏多觀察', position: 'half', close: 100, changePct: 7, support: 60, pressure: 30, risk: 40, riskLevel: 'medium', branches: [], entry: { side: 'long', openRangePct: [-1, 3], stopLoss: '虧 3% 停損' }, ...o });
+  const pred = (date, tradeDate, s, o) => ({ available: true, date, tradeDate, onList: false, computed: true, signal: s, positionReason: '', pool: { checks: [{ pass: true }, { pass: true }, { label: '當天漲幅 ≥ 6%', pass: false, detail: '+1%' }] }, excluded: null, ...o });
+  const row = {
+    dayTrade: true, buyCount: 1, buyAvg: 100, sellAvg: 101, net: 500, diff: { addedBelowStop: true },
+    next: { open: 100, close: 98 },
+    predictionOutcome: { entered: true, stopped: true, netPct: -3.44 },
+    prediction: pred('2026-01-05', '2026-01-06', sig()),
+    nextPrediction: pred('2026-01-06', '2026-01-07', sig({ strategy: 'NONE', label: '無優勢', position: 'none', entry: null, support: 10, branches: [{ branchName: '甲', netLots: 300 }] })),
+    history: { listed: 2, entered: 1, wins: 0, avgNetPct: -2 },
+  };
+  const c = buildCompare(row, { todayListReady: false });
+  assert.equal(c.verdict.tone, 'stop');
+  assert.deepEqual(c.cols, ['前一晚 01/05→01/06', '隔天 01/06→01/07']);
+  const by = Object.fromEntries(c.rows.map((x) => [x.label, x]));
+  assert.equal(by['承接力'].change, '變差 ↓50.0');
+  assert.equal(by['判斷'].change, '改變');
+  assert.match(by['結果'].prev, /方向錯.*停損 −3.44%/);
+  assert.match(by['候選池'].prev, /沒上：漲幅不夠（\+1%）/);
+  assert.equal(by['開盤進場區間'].next, '—（不操作）');
+  assert.ok(c.notes.some((n) => /停損價以下加碼/.test(n)));
+  assert.ok(c.notes.some((n) => /甲/.test(n)));
+  assert.ok(c.notes.some((n) => /還沒算出來/.test(n)));
+  assert.equal(verdictOf(pred('d', 't', sig({ position: 'full', close: 100 }))).title, '隔天可以做多・全倉');
+  assert.equal(verdictOf(null).tone, 'unknown');
+});

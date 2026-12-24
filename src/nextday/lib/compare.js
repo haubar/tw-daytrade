@@ -34,7 +34,7 @@ function poolText(pred) {
   if (pred.onList) return '有上清單';
   if (pred.excluded) return `被排除：${pred.excluded}`;
   // 條件順序跟 poolCheck 一樣
-  const SHORT = ['分點買超不夠', '成交量不夠', '漲幅不夠', '千金股', '在處置期間', '不能當沖'];
+  const SHORT = ['分點買超不夠', '成交量不夠', '漲幅不到 3%', '千金股', '在處置期間', '不能當沖'];
   const failed = (pred.pool?.checks ?? []).map((c, i) => ({ ...c, short: SHORT[i] ?? c.label })).filter((c) => c.pass === false);
   return failed.length ? `沒上：${failed.map((c) => `${c.short}（${c.detail.replace(/^觀察分點/, '')}）`).join('、')}` : '條件都符合';
 }

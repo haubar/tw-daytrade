@@ -98,7 +98,7 @@ test('loadSignals／loadIndex：正常回應', async () => {
   assert.equal(bad.sample, true);
 });
 
-test('範例：放空壓力 60–69 標「試行門檻」，70 以上不標', () => {
+test('範例：放空壓力 50–69 標「試行門檻」，70 以上不標', () => {
   const { pressureHigh, s2PressureMin } = MOCK_CONFIG.labels;
   const s2 = Object.values(MOCK_DAYS).flatMap((d) => d.signals).filter((s) => s.strategy === 'S2');
   assert.ok(s2.some((s) => s.flags.includes('試行門檻')), '至少一檔試行門檻');

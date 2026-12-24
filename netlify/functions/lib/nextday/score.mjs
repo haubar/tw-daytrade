@@ -15,6 +15,7 @@ import { fetchZcoTotals } from './sources/fubon.mjs';
 import { computeReplayRates } from './strategies/replay.mjs';
 import { loadSupplement, supplementLookup } from './gapfill.mjs';
 import { marketState } from './strategies/market.mjs';
+import { scorePressure } from './strategies/scoring.mjs';
 import { buildSignal, selectPool, sortSignals } from './strategies/signals.mjs';
 import { seriesByCode, toLite, trendTags } from './strategies/trend.mjs';
 import { buildCodeToSectors, DEFAULT_SECTORS } from '../sector-classification.mjs';
@@ -169,8 +170,11 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
   const incomplete = new Set((existing?.signals || []).filter((s) => marketIncomplete || s.flags.includes('資料不足')).map((s) => s.code));
   const targets = mode === 'fill' && existing ? pool.filter((p) => !existingCodes.has(p.stock.code) || incomplete.has(p.stock.code)) : pool;
 
+  // 只看放空的股票（漲 3%～6%）：倒貨壓力沒到放空門檻就不會是 S2，先跳過，省下抓集中度的時間
+  const s2Min = config.labels.s2PressureMin ?? config.labels.pressureHigh;
+  const scored = targets.filter((p) => !p.shortOnly || scorePressure({ stock: p.stock, branchRows: p.branchRows, replayRates }, config.pressure).score >= s2Min);
   const signals = [];
-  for (const [i, p] of targets.entries()) {
+  for (const [i, p] of scored.entries()) {
     const hist = historyByCode.get(p.stock.code) || [p.stock];
     const vol5 = hist.length >= 5 && hist.every((h) => h.volume !== null) ? hist.reduce((s, h) => s + h.volume / 1000, 0) : null;
     if (i > 0) await sleep(config.score?.zcoPauseMs ?? 500);
@@ -189,9 +193,12 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
         poolFlags: p.flags,
         hotSectors: (sectorMap.get(p.stock.code) || []).map((id) => sectorName.get(id)),
         tradeDate,
+        shortOnly: p.shortOnly,
       },
       config,
     );
+    // 只看放空的股票，算出來不是 S2 就不列
+    if (p.shortOnly && sig.strategy !== 'S2') continue;
     sig.trendTags = await tagsFor(p.stock.code, conc.pct);
     if (mode === 'fill' && incomplete.has(p.stock.code)) {
       sig.updatedAt = now.toISOString();

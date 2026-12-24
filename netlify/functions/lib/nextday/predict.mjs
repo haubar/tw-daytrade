@@ -31,7 +31,14 @@ export function poolCheck({ stock, branchRows = [], tradeDate }, cfg) {
       detail: buys.length ? `觀察分點最多淨買 ${best ? `${wan(best)}元` : ''}${best && bestLots ? '／' : ''}${bestLots ? `${Math.round(bestLots).toLocaleString('en-US')} 張` : ''}` : '5 家觀察分點都沒有買超',
     },
     { label: `成交量 ≥ ${cfg.minVolumeLots.toLocaleString('en-US')} 張`, pass: volLots === null ? null : volLots >= cfg.minVolumeLots, detail: volLots === null ? '沒有資料' : `${Math.round(volLots).toLocaleString('en-US')} 張` },
-    { label: `當天漲幅 ≥ ${cfg.minChangePct}%`, pass: isNum(stock?.changePct) ? stock.changePct >= cfg.minChangePct : null, detail: isNum(stock?.changePct) ? `${stock.changePct > 0 ? '+' : ''}${stock.changePct}%` : '沒有資料' },
+    {
+      // 漲 ≥ 6% 做多放空都看；3%～6% 只看放空
+      label: `當天漲幅 ≥ ${cfg.s2MinChangePct ?? cfg.minChangePct}%（≥ ${cfg.minChangePct}% 才看做多）`,
+      pass: isNum(stock?.changePct) ? stock.changePct >= (cfg.s2MinChangePct ?? cfg.minChangePct) : null,
+      detail: isNum(stock?.changePct)
+        ? `${stock.changePct > 0 ? '+' : ''}${stock.changePct}%${stock.changePct >= (cfg.s2MinChangePct ?? cfg.minChangePct) && stock.changePct < cfg.minChangePct ? '，只看放空' : ''}`
+        : '沒有資料',
+    },
     { label: `股價 < ${cfg.maxClose} 元（不做千金股）`, pass: isNum(stock?.close) ? stock.close < cfg.maxClose : null, detail: isNum(stock?.close) ? `${stock.close} 元` : '沒有資料' },
     { label: '隔天不在處置期間', pass: disposed === null ? null : !disposed, detail: disposed === null ? '處置資料不足' : disposed ? '在處置期間' : '沒有處置' },
     { label: '可以當沖', pass: stock?.dayTradeEligible === undefined || stock?.dayTradeEligible === null ? null : stock.dayTradeEligible, detail: stock?.dayTradeEligible === false ? '不在可當沖名單' : stock?.dayTradeEligible ? '可當沖' : '資格未知' },
@@ -94,6 +101,7 @@ export function predictStock(code, ctx, config) {
   const excluded = (ctx.signalsDay?.excluded ?? []).find((s) => s.code === code) ?? null;
   if (listed) return { date: ctx.date, tradeDate: ctx.tradeDate, available: true, onList: true, computed: false, signal: listed, positionReason: positionReason(listed), pool, excluded: null };
   const m = marketState(ctx.market, config.marketFilter);
+  const shortOnly = isNum(stock.changePct) && stock.changePct < config.pool.minChangePct && stock.changePct >= (config.pool.s2MinChangePct ?? Infinity);
   const sig = buildSignal(
     {
       stock,
@@ -102,8 +110,9 @@ export function predictStock(code, ctx, config) {
       replayRates: ctx.replayRates,
       concentration5dPct: ctx.conc.get(code) ?? null,
       market: m,
-      poolFlags: ['自選試算'],
+      poolFlags: ['自選試算', ...(shortOnly ? ['只看放空'] : [])],
       tradeDate: ctx.tradeDate,
+      shortOnly,
     },
     config,
   );

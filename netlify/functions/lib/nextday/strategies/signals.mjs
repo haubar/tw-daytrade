@@ -14,7 +14,8 @@ export function disposedOn(stock, tradeDate) {
 }
 
 /**
- * S1 候選池（§3.1）。回傳 { pool: [{stock, branchRows}], excluded: [{code, reason}] }
+ * 候選池（§3.1）。回傳 { pool: [{stock, branchRows, shortOnly, flags}], excluded: [{code, reason}] }
+ * shortOnly：當天漲 3%～6%，只能列放空（S2），判斷成做多也不列。
  */
 export function selectPool({ stocks, branches, tradeDate }, cfg) {
   const byCode = new Map(stocks.map((s) => [s.code, s]));
@@ -32,7 +33,10 @@ export function selectPool({ stocks, branches, tradeDate }, cfg) {
     if (!hit) continue;
     const volLots = stock.volume === null ? null : stock.volume / 1000;
     if (volLots === null || volLots < cfg.minVolumeLots) continue;
-    if (stock.changePct === null || stock.changePct < cfg.minChangePct) continue;
+    if (stock.changePct === null) continue;
+    // 漲幅 ≥ minChangePct（6%）：做多、放空都看。漲 s2MinChangePct（3%）～6%：只看放空（2026-12-25 克拉克決定）
+    const shortOnly = stock.changePct < cfg.minChangePct;
+    if (shortOnly && !(isFinite(cfg.s2MinChangePct) && stock.changePct >= cfg.s2MinChangePct)) continue;
     // 千金股：克拉克不做股價這麼高的（2026-12-16）
     if (cfg.maxClose && stock.close !== null && stock.close >= cfg.maxClose) {
       excluded.push({ code, name: stock.name, reason: `股價 ${stock.close} 元，≥ ${cfg.maxClose} 元（千金股）` });
@@ -47,7 +51,12 @@ export function selectPool({ stocks, branches, tradeDate }, cfg) {
       excluded.push({ code, name: stock.name, reason: 'T 日不在可當沖名單' });
       continue;
     }
-    pool.push({ stock, branchRows: rows, flags: [disposed === null ? '處置資料不足' : null, stock.dayTradeEligible === null ? '當沖資格未知' : null].filter(Boolean) });
+    pool.push({
+      stock,
+      branchRows: rows,
+      shortOnly,
+      flags: [shortOnly ? '只看放空' : null, disposed === null ? '處置資料不足' : null, stock.dayTradeEligible === null ? '當沖資格未知' : null].filter(Boolean),
+    });
   }
   return { pool, excluded };
 }
@@ -82,6 +91,8 @@ export function buildSignal(input, config) {
   const label = labelOf(pressure.score, support.score, config.labels);
 
   let strategy = label === '偏多觀察' ? 'S1' : label === '倒貨風險高' ? 'S2' : 'NONE';
+  // 漲 3%～6% 的股票只看放空
+  if (input.shortOnly && strategy === 'S1') strategy = 'NONE';
   const side = strategy === 'S2' ? 'short' : 'long';
   const risk = scoreRisk({ history, side, marketState: market.state }, config.risk);
   const flags = new Set([...poolFlags, ...pressure.flags, ...support.flags, ...risk.flags]);

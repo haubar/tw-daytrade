@@ -9,6 +9,7 @@
       class="text-xs"
     />
     <span v-if="flags.includes('試行門檻')" class="basis-full text-xs text-gold">{{ flagHint('試行門檻') }}</span>
+    <span v-if="flags.includes('只看放空')" class="basis-full text-xs text-mute">{{ flagHint('只看放空') }}</span>
   </span>
 </template>
 

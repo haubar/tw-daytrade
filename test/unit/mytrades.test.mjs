@@ -156,7 +156,7 @@ test('buildCompare：前一晚 vs 隔天的比較表與隔天能不能做', asyn
   assert.equal(by['承接力'].change, '變差 ↓50.0');
   assert.equal(by['判斷'].change, '改變');
   assert.match(by['結果'].prev, /方向錯.*停損 −3.44%/);
-  assert.match(by['候選池'].prev, /沒上：漲幅不夠（\+1%）/);
+  assert.match(by['候選池'].prev, /沒上：漲幅不到 3%（\+1%）/);
   assert.equal(by['開盤進場區間'].next, '—（不操作）');
   assert.ok(c.notes.some((n) => /停損價以下加碼/.test(n)));
   assert.ok(c.notes.some((n) => /甲/.test(n)));

@@ -125,6 +125,10 @@
             方向：<strong :class="isShort ? 'text-ebb' : 'text-surge'">{{ isShort ? '放空（先賣後買）' : '做多（先買後賣）' }}</strong>
             <span class="text-mute">・價格以今天收盤 {{ fmtPrice(signal.close) }} 元換算</span>
           </p>
+          <!-- 放空條件逐項對照（2026-12-25 起：漲 ≥ 3%、倒貨壓力 ≥ 50、承接力 < 50） -->
+          <p v-if="isShort && shortRule" class="mb-3 rounded-md border border-hairline px-3 py-2 text-xs">
+            <span class="font-bold">為什麼列放空：</span>{{ shortRule }}
+          </p>
           <ol class="space-y-3 text-sm">
             <li class="rounded-md border border-(--nd-accent)/40 bg-(--nd-accent)/5 px-3 py-2.5">
               <div class="text-xs text-mute"><i class="pi pi-sliders-h mr-1.5" aria-hidden="true" />① 先看開盤價</div>
@@ -184,7 +188,7 @@ import OutcomeDetail from './OutcomeDetail.vue';
 import ScoreBlock from './ScoreBlock.vue';
 import TrendTags from './TrendTags.vue';
 import {
-  POSITION_TAG, STRATEGY_ICON, changeTone, entryPrices, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors, scoreTone,
+  POSITION_TAG, STRATEGY_ICON, shortRuleText, changeTone, entryPrices, flagHint, fmtInt, fmtTaipeiClock, fmtPct, fmtPrice, fmtRange, fmtScore, positionLabel, riskLabel, topRiskFactors, scoreTone,
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
 import { branchSummary, cardId } from '../lib/branches.js';
@@ -213,6 +217,7 @@ const stockViewUrl = computed(() =>
 );
 // 分數塊上色：門檻來自設定檔（App 用 provide 傳下來）
 const config = inject('ndConfig', ref(null));
+const shortRule = computed(() => shortRuleText(props.signal, config.value));
 const tones = computed(() => {
   const opts = { labels: config.value?.labels, riskLevel: props.signal.riskLevel };
   return {

@@ -261,4 +261,4 @@
   - 隔日沖頁新增「我的交易」分頁 MyTradesPanel.vue：總結、每檔你 vs 系統規則的長條、比較表、白話說明、接下來（最新清單、過去 60 個訊號日的紀錄）。手續費折扣只存在瀏覽器。
   - 用克拉克提供的一天實際成交、正式 Blobs 唯讀實測，結果跟手算一致（個人交易細節不寫進 repo）。本機跑約 5～8 秒，主要是本機連線延遲；歷史從 120 天降為 60 天。
   - USER_GUIDE 5.2、README 同步。
-  ｜npm test 全部通過（新增 test:my-trades 8）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜（本次）
+  ｜npm test 全部通過（新增 test:my-trades 8）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜5543df3

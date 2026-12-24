@@ -292,3 +292,7 @@ ATR 參考價不影響結論與標籤。注意／處置來源失敗時，在「�
 // 讀不到、逾時、清單裡沒有
 { status: 'unknown', code, reason, formulaVersion }
 ```
+
+## 指定個股分數（type=scores）
+
+`GET /.netlify/functions/nextday-data?date=YYYY-MM-DD&type=scores&codes=2330,2454`（最多 40 檔，只讀）。回傳陣列，每檔 `{ code, available, onList, computed, label, strategy, position, support, pressure, risk, riskLevel, flags }`；清單上的用原訊號，其他用同一套條件自選試算（`computed: true`，沒有 5 日籌碼集中度）。沒有資料的回 `{ code, available: false, reason }`。觀察分點頁的個股分點整理用這個顯示分數。

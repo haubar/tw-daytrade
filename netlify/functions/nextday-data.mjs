@@ -10,11 +10,28 @@
 //   GET ...?date=2026-12-10&type=outcomes                    → 訊號日的 T+1 結果（M3）
 //   GET ...?type=report                                       → 驗證報表（M3）
 //   GET ...?type=branchstats                                  → 觀察分點的回吐率（最新訊號日）
+//   GET ...?date=2026-12-11&type=scores&codes=2330,2454      → 指定個股的承接力／倒貨壓力／當沖風險（清單上的用原訊號，
+//                                                               其他用同一套條件自選試算；最多 40 檔，只讀）
 
 import { keys, nextdayStore } from './lib/nextday/store.mjs';
 import { jsonResponse } from './lib/http.mjs';
+import { loadPredictContext, predictStock } from './lib/nextday/predict.mjs';
 import nextdayConfig from '../../config/nextday.json' with { type: 'json' };
 import branchesConfig from '../../config/branches.json' with { type: 'json' };
+
+const MAX_SCORE_CODES = 40;
+
+/** 給觀察分點頁的精簡分數（不帶因子明細）。 */
+export function scoreSummary(code, pred) {
+  if (!pred?.available) return { code, available: false, reason: pred?.reason ?? '沒有資料' };
+  const s = pred.signal;
+  return {
+    code, available: true, onList: pred.onList, computed: pred.computed,
+    label: s.label, strategy: s.strategy, position: s.position,
+    support: s.support, pressure: s.pressure, risk: s.risk, riskLevel: s.riskLevel,
+    flags: s.flags,
+  };
+}
 
 const TYPES = new Set(['status', 'market', 'stocks', 'branches', 'signals', 'outcomes']);
 
@@ -46,6 +63,14 @@ export default async (req) => {
     return jsonResponse(index);
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return jsonResponse({ error: 'date 格式需為 YYYY-MM-DD' }, 400);
+  if (type === 'scores') {
+    const codes = [...new Set((url.searchParams.get('codes') ?? '').split(',').map((c) => c.trim()).filter((c) => /^[0-9A-Z]{4,6}$/.test(c)))];
+    if (!codes.length || codes.length > MAX_SCORE_CODES) return jsonResponse({ error: `codes 需為 1～${MAX_SCORE_CODES} 個股票代號，以逗號分隔` }, 400);
+    const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
+    const ctx = await loadPredictContext(store, index, date, codes);
+    if (!ctx) return jsonResponse({ error: `${date} 沒有個股資料` }, 404);
+    return jsonResponse(codes.map((c) => scoreSummary(c, predictStock(c, ctx, nextdayConfig))));
+  }
   if (!TYPES.has(type)) return jsonResponse({ error: `type 需為 ${[...TYPES].join('/')}` }, 400);
 
   const value = await store.get(keys[type](date), { type: 'json' });

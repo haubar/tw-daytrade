@@ -217,17 +217,17 @@
 - ｜ac｜克拉克：每日清單隔天就換新，看不到驗證結果與預測結果。查明資料都在（下拉可選舊日、卡片有「隔天」、報表有「最近的結果」），但預設日永遠是還沒結果的最新清單。新增 PrevOutcomes.vue（最上面列前一個已有結果訊號日的 S1／S2 結果與小結，可切過去）；dates.js hasOutcomes／prevOutcomeDate，下拉標「已有結果（進場 N）／等待結果」；outcome.js summarizeOutcomes；範例索引補 outcomes；USER_GUIDE 4.1、PLAN §6 同步｜test:nextday 146 通過、build 通過（nextday js gzip 118.9 kB）；正式資料截 390 淺色／1280 深色，無 JS 錯誤｜31f049c
 
 ## 2026-12-16 ac：stock_view 標出隔日沖訊號
-- ｜ac｜克拉克選改進項目 4（stock_view）與 5（整理）。stock_view（分支 feature/nextday-overlay 717224c）：讀 nd／side／lo／hi／stop，K 線標「訊號」「T+1」、進場區間虛線、停損線（用 T+1 開盤價算），上方寫 T+1 結果（日線近似）；新增 node --test 8 個測試、.gitignore 補 node_modules／dist／.env。tw-daytrade：buildStockViewUrl 可帶訊號，卡片（含進場區間、停損 %）、上一次預測的結果、最近的結果（只帶日期與方向）都改用。整理：移除已 merge 的 worktree tw-daytrade-strategy、tw-daytrade-watchlist 與 7 個本機分支（遠端分支未動）｜test:config 6、test:nextday 146、build 通過；正式資料確認卡片連結參數；stock_view 用假資料截 1280／390 與 T+1 未到三種畫面｜（本次）
+- ｜ac｜克拉克選改進項目 4（stock_view）與 5（整理）。stock_view（分支 feature/nextday-overlay 717224c）：讀 nd／side／lo／hi／stop，K 線標「訊號」「T+1」、進場區間虛線、停損線（用 T+1 開盤價算），上方寫 T+1 結果（日線近似）；新增 node --test 8 個測試、.gitignore 補 node_modules／dist／.env。tw-daytrade：buildStockViewUrl 可帶訊號，卡片（含進場區間、停損 %）、上一次預測的結果、最近的結果（只帶日期與方向）都改用。整理：移除已 merge 的 worktree tw-daytrade-strategy、tw-daytrade-watchlist 與 7 個本機分支（遠端分支未動）｜test:config 6、test:nextday 146、build 通過；正式資料確認卡片連結參數；stock_view 用假資料截 1280／390 與 T+1 未到三種畫面｜a686755
 
 ## 2026-12-16 ac：寫入端點來源檢查
-- ｜ac｜克拉克選「只檢查 Origin」（不加 token、不加流量限制、不關回補）。新增 lib/origin-guard.mjs：有 Origin 須同網域或 tw-daytrade.netlify.app（localhost 只在 netlify dev）；沒有 Origin 看 Sec-Fetch-Site，same-origin／none（網址列打開，README 的回補用法）放行，其餘與 curl 回 403。套用 shared-watchlist 的 POST／DELETE（GET 不變）與 backfill-history／backtest／institutional；backfill-status 唯讀不動。_test-integration-backfill 改帶 sec-fetch-site: none。README、PLAN §8 同步｜npm test 全部通過（新增 test:origin-guard 6 個）、build 通過｜（本次）
+- ｜ac｜克拉克選「只檢查 Origin」（不加 token、不加流量限制、不關回補）。新增 lib/origin-guard.mjs：有 Origin 須同網域或 tw-daytrade.netlify.app（localhost 只在 netlify dev）；沒有 Origin 看 Sec-Fetch-Site，same-origin／none（網址列打開，README 的回補用法）放行，其餘與 curl 回 403。套用 shared-watchlist 的 POST／DELETE（GET 不變）與 backfill-history／backtest／institutional；backfill-status 唯讀不動。_test-integration-backfill 改帶 sec-fetch-site: none。README、PLAN §8 同步｜npm test 全部通過（新增 test:origin-guard 6 個）、build 通過｜8732a0d
 
 ## 2026-12-17 ac：進場區間與大盤濾網檢查
-- ｜ac｜克拉克選 1（開盤區間是否太窄）、2（偏空不做多）。用正式站 31 天 outcomes 與 computeOutcome 模擬：現行 [−1, 3] 最好，放寬都變差，不改；偏空不做多已是現行規則、資料支持；中性半倉約打平列入觀察。結果寫入 PROGRESS。另修 stock_view 均線位置卡片數字重疊（459eb56），刪除已 merge 的本機分支｜—｜（本次）
+- ｜ac｜克拉克選 1（開盤區間是否太窄）、2（偏空不做多）。用正式站 31 天 outcomes 與 computeOutcome 模擬：現行 [−1, 3] 最好，放寬都變差，不改；偏空不做多已是現行規則、資料支持；中性半倉約打平列入觀察。結果寫入 PROGRESS。另修 stock_view 均線位置卡片數字重疊（459eb56），刪除已 merge 的本機分支｜—｜30676bf
 
 
 ## 2026-12-17 ac：移除 stock-point 整合
-- ｜ac｜克拉克決定拿掉 stock-point：POINT 分數驗證沒有預測力、方向相反（前 20 名之後 20 日 −4.52%，股票池 −2.55%，最低分組 +0.60%；見 stock-point 分支 fix/remove-public-save 的 docs/分數驗證.md），且 stock-point 的 /api/save-scan 沒有保護，任何人可覆蓋本專案讀取的資料。刪除 lib/stock-point.mjs 與 docs/stock-point-blob-integration.md；stock-detail 不再讀取、不再回傳 stockPoint；PersonalPanel「進階資料」拿掉 STOCK POINT 技術分析區塊與說明文字；USER_GUIDE 同步。stock-point 專案本身不改；Netlify 上 4 個 STOCK_POINT_* 環境變數未動，由克拉克決定是否刪除｜npm test、build 通過；Playwright＋本機 Chrome 400／1200px 截自選股詳細資料（攔截 API 用假資料），無橫向溢出、無 JS 錯誤｜（本次）
+- ｜ac｜克拉克決定拿掉 stock-point：POINT 分數驗證沒有預測力、方向相反（前 20 名之後 20 日 −4.52%，股票池 −2.55%，最低分組 +0.60%；見 stock-point 分支 fix/remove-public-save 的 docs/分數驗證.md），且 stock-point 的 /api/save-scan 沒有保護，任何人可覆蓋本專案讀取的資料。刪除 lib/stock-point.mjs 與 docs/stock-point-blob-integration.md；stock-detail 不再讀取、不再回傳 stockPoint；PersonalPanel「進階資料」拿掉 STOCK POINT 技術分析區塊與說明文字；USER_GUIDE 同步。stock-point 專案本身不改；Netlify 上 4 個 STOCK_POINT_* 環境變數未動，由克拉克決定是否刪除｜npm test、build 通過；Playwright＋本機 Chrome 400／1200px 截自選股詳細資料（攔截 API 用假資料），無橫向溢出、無 JS 錯誤｜7d447a7
 
 ## 2026-12-17 ac：把 sss 收進 tw-daytrade（sss 退役）
 - ｜ac｜克拉克決定採「收進系列」：sss（Cloudflare Workers + D1，2026-09 後沒動，workers.dev 回 1042）退役，有用的部分收進來，避免重複。比對結果：注意股／處置股隔日沖早就有（上市＋上櫃，sss 只有上市），缺的是「來源失敗要寫未知」；月營收、ATR 參考停損停利 tw-daytrade 沒有。分支 feature/sss-merge：
@@ -237,16 +237,16 @@
   - 畫面：WatchlistAnalysis.vue 加「參考停損／停利（ATR）」區（標「只是參考，不是買賣建議」）與資料狀態列；名詞解釋加注意股、處置股、ATR、停損、停利、風險報酬比、月營收、月增率、年增率。
   - 文件：README、STRATEGY_GUIDE §4、PLAN 隔離規則、SIGNAL_SCHEMA、USER_GUIDE 7.1 同步。
   - 已知限制：Netlify 主機連櫃買 openapi 常逾時（12/16 已知），上櫃股的月營收在正式站可能常顯示「未知」；之後可考慮用 Blobs 保存最近一次成功的清單。
-  ｜npm test 全部通過（test:nextday 152、新增 test:monthly-revenue 7、watchlist-ui 15、stock-detail 12）、build 通過；Playwright＋本機 Chrome 對 vite preview 截 390／1280px：其他 API 讀正式站，白話分析用本機新程式讀正式站 nextday-data 計算、月營收即時讀官方 openapi（只讀），1303、2330、2603、8069 數字合理；另截「來源全部失敗」畫面確認顯示「未知」不顯示 0；無橫向溢出、無 console 錯誤｜（本次）
+  ｜npm test 全部通過（test:nextday 152、新增 test:monthly-revenue 7、watchlist-ui 15、stock-detail 12）、build 通過；Playwright＋本機 Chrome 對 vite preview 截 390／1280px：其他 API 讀正式站，白話分析用本機新程式讀正式站 nextday-data 計算、月營收即時讀官方 openapi（只讀），1303、2330、2603、8069 數字合理；另截「來源全部失敗」畫面確認顯示「未知」不顯示 0；無橫向溢出、無 console 錯誤｜7d447a7
 
 ## 2026-12-17 ac：月營收 Blobs 備援
-- ｜ac｜克拉克同意。lib/monthly-revenue.mjs：官方清單抓成功就存 Blobs（monthly-revenue／latest-TWSE、latest-TPEx）；官方失敗改用存下的清單，回傳 fromBackup 並在來源註明日期，備援結果只快取 1 分鐘以便官方恢復後換回；沒有備援才回 unknown。Blobs 出錯不影響查詢。DATA_PRINCIPLES 同步｜test:monthly-revenue 10、npm test、build 通過｜（本次）
+- ｜ac｜克拉克同意。lib/monthly-revenue.mjs：官方清單抓成功就存 Blobs（monthly-revenue／latest-TWSE、latest-TPEx）；官方失敗改用存下的清單，回傳 fromBackup 並在來源註明日期，備援結果只快取 1 分鐘以便官方恢復後換回；沒有備援才回 unknown。Blobs 出錯不影響查詢。DATA_PRINCIPLES 同步｜test:monthly-revenue 10、npm test、build 通過｜a4362d3
 
 
 ## 2026-12-17 ac：回補 2026 全年與長期警示
-- ｜ac｜克拉克要求回補到一年，後改為補完 2026。本機 backfill 01/02–10/29（197 個交易日；15 天來源逾時，重跑後全部完整）→ gapfill 4 段＋補漏（約 1,170 筆）→ score 重建歷史訊號（10/30 以後不動）→ outcome 算 T+1 與報表。結果「建議要做的做多」全年 986 筆、平均 −0.41%，先前 11～12 月的 +0.37% 是短期現象。趨勢標籤對大盤：平均有超額，但中位數沒有，下半年為負。結果寫入 PROGRESS。克拉克同意加警示：outcome.js `longRunWarning`（報表 S1_ACTIONABLE all，進場 ≥100 且平均為負才顯示）；App 開頁即讀報表，在每日清單、驗證報表顯示｜npm test 全部通過（ui-outcome 新增 1 項）、build 通過；Playwright＋本機 Chrome 讀正式資料截 390／1280px，無橫向溢出，唯一 404 為 12/17 結果尚未產生（既有行為）｜（本次）
+- ｜ac｜克拉克要求回補到一年，後改為補完 2026。本機 backfill 01/02–10/29（197 個交易日；15 天來源逾時，重跑後全部完整）→ gapfill 4 段＋補漏（約 1,170 筆）→ score 重建歷史訊號（10/30 以後不動）→ outcome 算 T+1 與報表。結果「建議要做的做多」全年 986 筆、平均 −0.41%，先前 11～12 月的 +0.37% 是短期現象。趨勢標籤對大盤：平均有超額，但中位數沒有，下半年為負。結果寫入 PROGRESS。克拉克同意加警示：outcome.js `longRunWarning`（報表 S1_ACTIONABLE all，進場 ≥100 且平均為負才顯示）；App 開頁即讀報表，在每日清單、驗證報表顯示｜npm test 全部通過（ui-outcome 新增 1 項）、build 通過；Playwright＋本機 Chrome 讀正式資料截 390／1280px，無橫向溢出，唯一 404 為 12/17 結果尚未產生（既有行為）｜31b9f5e
 
 ## 2026-12-17 ac：長期提醒移到最下面
-- ｜ac｜克拉克要求長期提醒不要放最上面：改放每日清單與驗證報表最下面（LongRunWarning.vue）。另查晚間補算偏晚：12/16、12/17 融資融券都在 22:30 才抓到（證交所「當日晚間彙整後即時公布」，沒有固定時間）。曾做 20:00～22:45 每 15 分鐘補抓／補算，克拉克決定排程照舊不改，已撤回｜npm test 全部通過、build 通過；Playwright 讀正式資料截 390／1280px 確認提醒位置在頁尾｜（本次）
-- ｜ac｜克拉克要求每日清單把建議要做的排最前面：sort.js 加 `positionRank`，先依部位（全倉 → 半倉 → 不做），組內維持高風險排後、分數高到低；依類股分組沿用排序。SIGNAL_SCHEMA、USER_GUIDE 同步｜ui-sort 新增 1 項、npm test、build 通過｜（本次）
-- ｜ac｜克拉克：訊號日選單「等待結果／已有結果」會誤會。改為「做多 N／放空 N · 還沒對答案」與「已對答案：進場 N 檔」（沒進場寫「隔天沒有進場」）；USER_GUIDE 同步｜ui-group 測試更新、npm test、build 通過｜（本次）
+- ｜ac｜克拉克要求長期提醒不要放最上面：改放每日清單與驗證報表最下面（LongRunWarning.vue）。另查晚間補算偏晚：12/16、12/17 融資融券都在 22:30 才抓到（證交所「當日晚間彙整後即時公布」，沒有固定時間）。曾做 20:00～22:45 每 15 分鐘補抓／補算，克拉克決定排程照舊不改，已撤回｜npm test 全部通過、build 通過；Playwright 讀正式資料截 390／1280px 確認提醒位置在頁尾｜6406326
+- ｜ac｜克拉克要求每日清單把建議要做的排最前面：sort.js 加 `positionRank`，先依部位（全倉 → 半倉 → 不做），組內維持高風險排後、分數高到低；依類股分組沿用排序。SIGNAL_SCHEMA、USER_GUIDE 同步｜ui-sort 新增 1 項、npm test、build 通過｜6406326
+- ｜ac｜克拉克：訊號日選單「等待結果／已有結果」會誤會。改為「做多 N／放空 N · 還沒對答案」與「已對答案：進場 N 檔」（沒進場寫「隔天沒有進場」）；USER_GUIDE 同步｜ui-group 測試更新、npm test、build 通過｜dbca358

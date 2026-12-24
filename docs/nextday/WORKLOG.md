@@ -303,4 +303,4 @@
   - nextday-data 新增 type=scores&codes=（最多 40 檔，用 loadPredictContext＋predictStock，清單上的用原訊號，其他自選試算；只讀）；api.js fetchScores。
   - BranchDayPanel：「一起大買」「一起大賣」兩張表（股票、收盤漲跌、幾家與合計金額、三個分數，顏色同卡片門檻），下一行列各分點金額；範例資料不讀分數。
   - 發現：12/23～12/24 不少權值股投信與外資大量反向（疑似年底 ETF 調整），承接力的投信／外資因子是全有或全無，所以多檔分數相同，屬資料本身。
-  ｜npm test 全部通過（ui-branches 改 sameSideStocks 1）、build 通過；Playwright＋本機 Chrome 用正式資料（分數本機唯讀試算）截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜
+  ｜npm test 全部通過（ui-branches 改 sameSideStocks 1）、build 通過；Playwright＋本機 Chrome 用正式資料（分數本機唯讀試算）截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜86c07d6

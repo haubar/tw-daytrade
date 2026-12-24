@@ -125,6 +125,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
             <a class="hover:text-paper" href="#sectors">板塊</a>
             <a class="hover:text-paper" href="#screening">篩選</a>
             <a class="hover:text-paper" href="#watchlists">觀察榜</a>
+            <a class="font-bold text-gold hover:text-paper" href="/validation.html">驗證中心</a>
           </nav>
         </div>
 

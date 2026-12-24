@@ -1,7 +1,7 @@
 // M3 結果回填與統計
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReport, computeOutcome, costPct, outcomeDay, selectControl, summarize } from '../../netlify/functions/lib/nextday/outcome.mjs';
+import { buildReport, computeOutcome, costPct, outcomeDay, selectControl, summarize, summarizeMonthly } from '../../netlify/functions/lib/nextday/outcome.mjs';
 import { keys, memoryStore } from '../../netlify/functions/lib/nextday/store.mjs';
 import config from '../../config/nextday.json' with { type: 'json' };
 
@@ -80,8 +80,23 @@ test('summarize：只算進場的，樣本不足標示', () => {
     { entered: false, netPct: null },
   ];
   assert.deepEqual(summarize('S1', 'all', rows, 100), {
-    key: 'S1', segment: 'all', count: 3, entered: 2, wins: 1, winRate: 50, avgNetPct: -1.22, maxLossPct: -3.44, sumNetPct: -2.44, stopped: 1, sample: '不足',
+    key: 'S1', segment: 'all', count: 3, entered: 2, wins: 1, winRate: 50, avgNetPct: -1.22, medianNetPct: -1.22, maxLossPct: -3.44, sumNetPct: -2.44, stopped: 1, sample: '不足',
   });
+});
+
+test('summarizeMonthly：依月份分組、只算進場、月份排序', () => {
+  const rows = [
+    { date: '2026-12-01', entered: true, netPct: 2, win: true },
+    { date: '2026-11-30', entered: true, netPct: -1, win: false },
+    { date: '2026-11-03', entered: true, netPct: 3, win: true },
+    { date: '2026-11-04', entered: true, netPct: -0.5, win: false },
+    { date: '2026-11-05', entered: false, netPct: null },
+  ];
+  assert.deepEqual(summarizeMonthly(rows), [
+    { month: '2026-11', entered: 3, wins: 1, winRate: 33.33, avgNetPct: 0.5, medianNetPct: -0.5 },
+    { month: '2026-12', entered: 1, wins: 1, winRate: 100, avgNetPct: 2, medianNetPct: 2 },
+  ]);
+  assert.deepEqual(summarizeMonthly([]), []);
 });
 
 test('buildReport：分組、即時與歷史分開、對照組', () => {
@@ -102,6 +117,8 @@ test('buildReport：分組、即時與歷史分開、對照組', () => {
   assert.deepEqual(rep.groups.position.filter((r) => r.segment === 'all').map((r) => r.key), ['full']);
   assert.equal(rep.days, 2);
   assert.equal(rep.recent.length, 2);
+  assert.deepEqual(rep.monthly.S1_ACTIONABLE.map((m) => [m.month, m.entered]), [['2026-12', 2]]);
+  assert.deepEqual(rep.monthly.CONTROL.map((m) => m.month), ['2026-12']);
 });
 
 test('outcomeDay：T+1 未收集時跳過；收集後寫入結果與索引', async () => {

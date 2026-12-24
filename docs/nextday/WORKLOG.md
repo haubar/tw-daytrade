@@ -250,3 +250,6 @@
 - ｜ac｜克拉克要求長期提醒不要放最上面：改放每日清單與驗證報表最下面（LongRunWarning.vue）。另查晚間補算偏晚：12/16、12/17 融資融券都在 22:30 才抓到（證交所「當日晚間彙整後即時公布」，沒有固定時間）。曾做 20:00～22:45 每 15 分鐘補抓／補算，克拉克決定排程照舊不改，已撤回｜npm test 全部通過、build 通過；Playwright 讀正式資料截 390／1280px 確認提醒位置在頁尾｜6406326
 - ｜ac｜克拉克要求每日清單把建議要做的排最前面：sort.js 加 `positionRank`，先依部位（全倉 → 半倉 → 不做），組內維持高風險排後、分數高到低；依類股分組沿用排序。SIGNAL_SCHEMA、USER_GUIDE 同步｜ui-sort 新增 1 項、npm test、build 通過｜6406326
 - ｜ac｜克拉克：訊號日選單「等待結果／已有結果」會誤會。改為「做多 N／放空 N · 還沒對答案」與「已對答案：進場 N 檔」（沒進場寫「隔天沒有進場」）；USER_GUIDE 同步｜ui-group 測試更新、npm test、build 通過｜dbca358
+
+## 2026-12-25 ac：驗證中心
+- ｜ac｜克拉克選「一頁總覽」（不改各自的計算），可加圖表。新增獨立頁 /validation.html（vite --mode validation，不載入 PrimeVue／Tailwind，gzip 31.7 kB）：隔日沖「建議要做的做多」與對照組、首頁觀察榜四種回測，同一種卡片（次數、平均、中位數、賺的比例、每 1 萬元、停損次數、白話結論，不到 100 次不下結論），最上面一句總結；逐月長條圖兩張（dataviz 預設色、hover／Tab 看數字、表格檢視）；趨勢標籤 20 日平均與中位數（未扣成本、不下結論）。來源讀不到寫「不代表是 0」。報表 summarize 加 medianNetPct、buildReport 加 monthly（S1_ACTIONABLE、CONTROL），正式站要等下一次 outcome 排程才有逐月資料。首頁導覽、隔日沖頁加入口；nextday.html#report 直接開驗證報表。新發現：建議要做的做多 1,004 次有 494 次（49%）打到停損，中位數 −2.77%。可下結論的 5 項全部長期賠錢。SIGNAL_SCHEMA、USER_GUIDE 5.1、README 同步。另：tw-daytrade-cd 對話完成盤中分鐘資料評估（research/intraday 3c0c933，未 merge）｜npm test 全部通過（新增 test:validation 8、outcome 1）、build 通過；本機用正式 outcomes 229 天重建報表（與正式站 1,004 筆／−0.40% 一致），Playwright＋本機 Chrome 截 390 淺色／1280 深淺色，無橫向溢出、無 JS 錯誤｜（本次）

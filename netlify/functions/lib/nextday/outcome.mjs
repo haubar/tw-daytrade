@@ -88,6 +88,7 @@ export function summarize(key, segment, outcomes, minSample) {
     key, segment, count: outcomes.length, entered: entered.length, wins,
     winRate: entered.length ? r2((wins / entered.length) * 100) : null,
     avgNetPct: entered.length ? r2(sum / entered.length) : null,
+    medianNetPct: entered.length ? r2(median(nets)) : null,
     maxLossPct: entered.length ? r2(Math.min(...nets)) : null,
     sumNetPct: r2(sum),
     stopped: entered.filter((o) => o.stopped).length,
@@ -122,6 +123,23 @@ export function summarizeTrend(returns, horizons) {
       }
       return row;
     });
+}
+
+/**
+ * 逐月統計（給驗證中心畫圖）：每個月一列，只算有進場的。
+ * @returns [{ month: 'YYYY-MM', entered, wins, winRate, avgNetPct, medianNetPct }]
+ */
+export function summarizeMonthly(list) {
+  const byMonth = new Map();
+  for (const o of list) {
+    if (!o.entered || !o.date) continue;
+    const m = o.date.slice(0, 7);
+    byMonth.set(m, [...(byMonth.get(m) ?? []), o]);
+  }
+  return [...byMonth.keys()].sort().map((month) => {
+    const { entered, wins, winRate, avgNetPct, medianNetPct } = summarize(month, 'all', byMonth.get(month), 0);
+    return { month, entered, wins, winRate, avgNetPct, medianNetPct };
+  });
 }
 
 /** 彙總多日結果成報表。 */
@@ -164,6 +182,11 @@ export function buildReport(days, { configVersion, cfg, now = new Date(), trendR
         // 只算系統建議要做的（部位 ≠ 不做）
         ...segments(all.filter((o) => o.strategy === 'S1' && o.position !== 'none')).filter(([, l]) => l.length).map(([seg, l]) => summarize('S1_ACTIONABLE', seg, l, cfg.minSampleForConclusion)),
       ],
+    },
+    // 逐月：建議要做的 S1 做多 vs 對照組（驗證中心的圖）
+    monthly: {
+      S1_ACTIONABLE: summarizeMonthly(all.filter((o) => o.strategy === 'S1' && o.position !== 'none')),
+      CONTROL: summarizeMonthly(control),
     },
     recent: traded.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50),
     trend: summarizeTrend(trendReturns, horizons),

@@ -10,12 +10,18 @@ import tailwindcss from '@tailwindcss/vite';
 // 隔日沖頁的 PrimeVue 等依賴不會讓既有首頁載入的檔案變大（PLAN §6 隔離規則）。
 // - 預設：只建首頁，會清空 dist。
 // - --mode nextday：只建 /nextday.html，不清空 dist。
+// - --mode validation：只建 /validation.html（驗證中心），不清空 dist。
 export default defineConfig(({ mode }) => ({
   plugins: [vue(), tailwindcss()],
   build: {
-    emptyOutDir: mode !== 'nextday',
+    emptyOutDir: mode !== 'nextday' && mode !== 'validation',
     rollupOptions: {
-      input: mode === 'nextday' ? { nextday: resolve(root, 'nextday.html') } : { main: resolve(root, 'index.html') },
+      input:
+        mode === 'nextday'
+          ? { nextday: resolve(root, 'nextday.html') }
+          : mode === 'validation'
+            ? { validation: resolve(root, 'validation.html') }
+            : { main: resolve(root, 'index.html') },
     },
   },
   server: {

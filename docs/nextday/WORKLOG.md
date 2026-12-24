@@ -262,3 +262,12 @@
   - 用克拉克提供的一天實際成交、正式 Blobs 唯讀實測，結果跟手算一致（個人交易細節不寫進 repo）。本機跑約 5～8 秒，主要是本機連線延遲；歷史從 120 天降為 60 天。
   - USER_GUIDE 5.2、README 同步。
   ｜npm test 全部通過（新增 test:my-trades 8）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜5543df3
+
+## 2026-12-25 ac：我的交易補強
+- ｜ac｜克拉克覺得畫面跟預想落差大，選了全部：價位對照圖、清單外為什麼沒選、預測細節、隔天推測，外加「對我實際做的股票用原本條件做自選預測」。手續費折扣預設 2.8 折（f183474）一起上。
+  - lib/nextday/predict.mjs：poolCheck（候選池條件逐項過／不過，跟 selectPool 同一套）、loadPredictContext（一天的個股 5 日、分點、大盤、清單、回吐率、已快取的 5 日集中度）、predictStock（清單上用原訊號；否則 buildSignal 自己算、標「自選試算」）。只讀不寫。
+  - analyzeTrades：每檔附 fills、prediction（前一晚）、predictionOutcome、nextPrediction（交易當天收盤後對隔天）、history；移除 followUp。同一次分析內 Blobs 讀取去重（memoStore）。explain 加 predictionSentences（沒選的原因、判斷與部位原因、方向對不對、開盤與買價是否在預測區間）。
+  - 前端：PriceLevels.vue（SVG 時間 × 價格，dataviz 預設色、hover／Tab、看數字表格）、PoolChecks.vue；前一晚／隔天預測直接用 SignalCard。
+  - 用正式 Blobs 唯讀實測一天實際成交，內容合理（個人交易細節不寫進 repo）；本機約 10 秒（本機連線延遲），上線後要看正式站耗時。
+  - USER_GUIDE 5.2 同步。
+  ｜npm test 全部通過（新增 predict 2、my-trades 1）、build 通過；Playwright＋本機 Chrome 截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜

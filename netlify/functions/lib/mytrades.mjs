@@ -6,6 +6,9 @@
 // 手續費與稅是估算：手續費＝成交金額 × 0.1425% × 折扣（每天每檔每邊合計、無條件捨去、最低 20 元），
 // 當沖證交稅 0.15%，非當沖賣出 0.3%。日對帳單的實際金額才準。
 
+import { loadPredictContext, predictStock } from './nextday/predict.mjs';
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const num = (s) => Number(String(s).replace(/,/g, ''));
 
 /** 成交回報文字 → 每筆成交。表頭、空行、看不懂的行會略過，回傳 { fills, skipped }。 */
@@ -40,7 +43,8 @@ export function summarizeDay(fills, cost = DEFAULT_COST) {
   const c = { ...DEFAULT_COST, ...cost };
   const byCode = new Map();
   for (const f of fills) {
-    const g = byCode.get(f.code) ?? { code: f.code, name: f.name, buys: [], sells: [], firstTime: f.time };
+    const g = byCode.get(f.code) ?? { code: f.code, name: f.name, buys: [], sells: [], firstTime: f.time, fills: [] };
+    g.fills.push({ time: f.time, side: f.side, price: f.price, shares: f.shares });
     (f.side === 'buy' ? g.buys : g.sells).push(f);
     if (f.time < g.firstTime) g.firstTime = f.time;
     byCode.set(f.code, g);
@@ -75,7 +79,7 @@ export function summarizeDay(fills, cost = DEFAULT_COST) {
     const times = [...g.buys, ...g.sells].map((x) => x.time).sort();
     const firstBuy = [...g.buys].sort((a, b) => a.time.localeCompare(b.time))[0] ?? null;
     return {
-      code: g.code, name: g.name, side, firstTime: times[0] ?? null, lastTime: times.at(-1) ?? null,
+      code: g.code, name: g.name, side, fills: g.fills.sort((a, b) => a.time.localeCompare(b.time)), firstTime: times[0] ?? null, lastTime: times.at(-1) ?? null,
       firstBuyPrice: firstBuy?.price ?? null, minBuyPrice: g.buys.length ? Math.min(...g.buys.map((x) => x.price)) : null,
       buyCount: g.buys.length, sellCount: g.sells.length, buyShares, sellShares, buyAvg, sellAvg, buyAmount, sellAmount,
       dayTrade, openShares: buyShares - sellShares, gross, fees, tax, net, netPct,
@@ -153,6 +157,56 @@ export function systemYuan(row) {
   return (s.netPct / 100) * row.buyAvg * Math.min(row.buyShares, row.sellShares);
 }
 
+const SIDE = { S1: '做多', S2: '放空', NONE: '不操作' };
+
+const MARKET_STATES = new Set(['bullish', 'neutral', 'bearish']);
+/** 部位建議的原因（跟 positionOf 同一套：風險高不做、做多遇大盤偏空不做、風險中或大盤中性做半倉）。 */
+export function positionReason(sig) {
+  if (!sig || sig.strategy === 'NONE') return '';
+  const m = [...(sig.factors?.risk ?? []), ...(sig.factors?.support ?? [])].map((f) => f.value).find((v) => MARKET_STATES.has(v));
+  if (sig.riskLevel === 'high') return '因為當沖風險高';
+  if (sig.entry?.side !== 'short' && m === 'bearish') return '因為當天大盤偏空，系統偏空時不做多';
+  if (sig.riskLevel === 'medium') return '因為當沖風險中等';
+  if (m === 'neutral') return '因為當天大盤中性';
+  if (sig.riskLevel === null) return '因為風險資料不足';
+  return '';
+}
+
+/** 前一晚預測本身：判斷是什麼、沒進候選池的原因、方向對不對、開盤和你的買價落在預測區間的哪裡。 */
+export function predictionSentences(row) {
+  const out = [];
+  const pr = row.prediction;
+  const n = row.next;
+  if (!pr?.available) return out;
+  const sig = pr.signal;
+  if (pr.computed) {
+    const failed = pr.pool.checks.filter((x) => x.pass === false);
+    if (pr.excluded) out.push(`沒上清單：被排除（${pr.excluded}）。`);
+    else if (failed.length) out.push(`沒上清單：沒進候選池，因為 ${failed.map((x) => `${x.label}（${x.detail}）`).join('、')}。`);
+    out.push(`用同一套條件自己算，前一晚對它的判斷是「${sig.label}」（${SIDE[sig.strategy]}），風險${RISK[sig.riskLevel] ?? '—'}，部位「${POS[sig.position] ?? '—'}」${positionReason(sig) ? `（${positionReason(sig)}）` : ''}。`);
+  }
+  if (n && isNum(n.open) && isNum(n.close)) {
+    const o2c = (n.close / n.open - 1) * 100;
+    const t = `${o2c > 0 ? '+' : o2c < 0 ? '−' : ''}${Math.abs(o2c).toFixed(2)}%`;
+    if (sig.strategy === 'S1') out.push(`預測做多；當天開盤到收盤 ${t}，方向${o2c > 0 ? '對了' : '沒有對到'}。`);
+    else if (sig.strategy === 'S2') out.push(`預測放空；當天開盤到收盤 ${t}，方向${o2c < 0 ? '對了' : '沒有對到'}。`);
+    else out.push(`預測「${sig.label}」，系統不操作；當天開盤到收盤 ${t}。`);
+  }
+  const r = sig.entry?.openRangePct;
+  if (Array.isArray(r) && n && isNum(n.prevClose)) {
+    const lo = n.prevClose * (1 + r[0] / 100);
+    const hi = n.prevClose * (1 + r[1] / 100);
+    const inRange = n.open >= lo - 1e-9 && n.open <= hi + 1e-9;
+    out.push(`預測的開盤進場區間 ${px(lo)}～${px(hi)}；實際開盤 ${px(n.open)}，${inRange ? '在區間內' : n.open > hi ? '開太高' : '開太低'}。`);
+    const buys = (row.fills ?? []).filter((f) => f.side === 'buy');
+    if (buys.length) {
+      const k = buys.filter((f) => f.price >= lo - 1e-9 && f.price <= hi + 1e-9).length;
+      out.push(`你的 ${buys.length} 筆買進，有 ${k} 筆的價格在這個區間內。`);
+    }
+  }
+  return out;
+}
+
 /** 白話說明你的做法跟系統規則差在哪。 */
 export function explain(row) {
   const out = [];
@@ -163,6 +217,7 @@ export function explain(row) {
   } else {
     out.push(`這檔不在前一晚（${row.signalDate ?? '—'}）的清單上，是清單外的交易；下面的「系統規則」是假設照做多規則算的。`);
   }
+  out.push(...predictionSentences(row));
   const s = c.system;
   const d = row.diff;
   if (!s) out.push('讀不到這天的行情，無法比對。');
@@ -212,57 +267,68 @@ export function stockHistory(code, outcomeDays) {
  * @param {{ date: string, text: string, feeDiscount?: number }} input
  * @param {{ store, config, computeOutcome, keys }} deps
  */
+/** 同一次分析裡，同一個 key 只讀一次（兩天的預測會共用 4 天的個股資料）。 */
+export function memoStore(store) {
+  const cache = new Map();
+  return {
+    get(key, opts) {
+      const k = `${key}|${opts?.type ?? ''}`;
+      if (!cache.has(k)) cache.set(k, store.get(key, opts));
+      return cache.get(k);
+    },
+  };
+}
+
 export async function analyzeTrades({ date, text, feeDiscount }, { store, config, computeOutcome, keys }) {
   const cost = { ...DEFAULT_COST, ...(Number.isFinite(feeDiscount) && feeDiscount > 0 && feeDiscount <= 1 ? { feeDiscount } : {}) };
   const { fills, skipped } = parseFills(text);
   const base = { date, cost, historyDays: HISTORY_DAYS, skippedLines: skipped.length, rows: [], totals: totals([]) };
   if (!fills.length) return { ...base, error: '讀不到任何成交。請直接從成交回報複製「成交時間、委託單號、股號…」那幾欄貼上。' };
 
+  store = memoStore(store);
   const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
   const tradingDays = Object.entries(index.dates).filter(([, v]) => v.tradingDay).map(([d]) => d).sort();
   const signalDate = tradingDays.filter((d) => d < date).at(-1) ?? null;
-  const signalDates = Object.entries(index.dates).filter(([, v]) => v.signals).map(([d]) => d).sort();
-  const latestSignalDate = signalDates.at(-1) ?? null;
   const outcomeDates = Object.entries(index.dates).filter(([, v]) => v.outcomes).map(([d]) => d).sort().slice(-HISTORY_DAYS);
+  const dayRows = summarizeDay(fills, cost);
+  const codes = dayRows.map((r) => r.code);
 
   const get = (k) => store.get(k, { type: 'json' });
-  const [signalsDay, todayStocks, prevStocks, latest, ...outcomeDays] = await Promise.all([
-    signalDate ? get(keys.signals(signalDate)) : null,
-    get(keys.stocks(date)),
-    signalDate ? get(keys.stocks(signalDate)) : null,
-    latestSignalDate ? get(keys.signals(latestSignalDate)) : null,
+  // 前一晚（signalDate 收盤後）的預測、交易當天（date 收盤後）對隔天的預測，用同一套資料讀法
+  const [ctxPrev, ctxToday, ...outcomeDays] = await Promise.all([
+    signalDate ? loadPredictContext(store, index, signalDate, codes) : null,
+    loadPredictContext(store, index, date, codes),
     ...outcomeDates.map((d) => get(keys.outcomes(d))),
   ]);
-  const list = signalsDay?.tradeDate === date ? signalsDay.signals ?? [] : [];
-  const today = new Map((todayStocks ?? []).map((s) => [s.code, s]));
-  const prev = new Map((prevStocks ?? []).map((s) => [s.code, s]));
+  const listFound = Boolean(ctxPrev?.signalsDay && ctxPrev.signalsDay.tradeDate === date);
+  const list = listFound ? ctxPrev.signalsDay.signals ?? [] : [];
 
-  const rows = summarizeDay(fills, cost).map((row) => {
-    const t = today.get(row.code);
-    const p = prev.get(row.code);
+  const rows = dayRows.map((row) => {
+    const t = ctxToday?.stocks.get(row.code);
+    const p = ctxPrev?.stocks.get(row.code);
     const next = t && p ? { prevClose: p.close, open: t.open, high: t.high, low: t.low, close: t.close } : null;
     const signal = list.find((s) => s.code === row.code) ?? null;
     const compare = compareWithList(row, { signal, next, computeOutcome, entryCfg: config.entry, outcomeCfg: config.outcome });
-    const full = { ...row, date, signalDate, next, compare, diff: diffWithSystem(row, next, config.outcome.stopLossPct) };
-    const ls = (latest?.signals ?? []).find((s) => s.code === row.code) ?? null;
+    const prediction = predictStock(row.code, ctxPrev, config);
+    // 前一晚預測（清單上的或自選試算）在這天的結果，給卡片顯示「隔天」怎麼走
+    const predictionOutcome = prediction?.signal && next ? computeOutcome(prediction.signal, next, config.entry, config.outcome) : null;
+    const full = { ...row, date, signalDate, next, compare, prediction, diff: diffWithSystem(row, next, config.outcome.stopLossPct) };
     return {
       ...full,
+      predictionOutcome,
       systemYuan: systemYuan(full),
       explain: explain(full),
-      followUp: {
-        latest: latestSignalDate && latestSignalDate > (signalDate ?? '')
-          ? { signalDate: latestSignalDate, tradeDate: latest?.tradeDate ?? null, onList: Boolean(ls), strategy: ls?.strategy ?? null, label: ls?.label ?? null, position: ls?.position ?? null, riskLevel: ls?.riskLevel ?? null }
-          : null,
-        history: stockHistory(row.code, outcomeDays.filter(Boolean)),
-      },
+      nextPrediction: predictStock(row.code, ctxToday, config),
+      history: stockHistory(row.code, outcomeDays.filter(Boolean)),
     };
   });
   return {
     ...base,
     signalDate,
-    listFound: Boolean(signalsDay && signalsDay.tradeDate === date),
+    listFound,
     listSize: list.length,
-    marketMissing: !todayStocks,
+    marketMissing: !ctxToday,
+    todayListReady: Boolean(ctxToday?.signalsDay),
     rows,
     totals: totals(rows),
     systemTotal: rows.reduce((s, r) => s + (r.systemYuan ?? 0), 0),

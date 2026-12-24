@@ -109,3 +109,21 @@ test('卡片的分點一行：依淨買金額排、最多 3 個、超過寫「�
   assert.deepEqual(branchSummary({ strategy: 'NONE', branches: [] }), { items: [], more: 0, text: '' });
   assert.deepEqual(branchSummary({ strategy: 'S1', branches: [b('x', null, null)] }).items, []);
 });
+
+test('overlapStocks：≥ 3 家分點同時在大買／大賣名單才列，依家數再依合計金額排', async () => {
+  const { overlapStocks } = await import('../../src/nextday/lib/branches.js');
+  const card = (name, buys = [], sells = []) => ({ name, buys, sells });
+  const row = (code, amt) => ({ code, name: `股${code}`, close: 100, changePct: 5, netAmtK: amt, netLots: null });
+  const cards = [
+    card('甲', [row('1111', 50000), row('2222', 9000)]),
+    card('乙', [row('1111', 30000)], [row('2222', -8000)]),
+    card('丙', [], [row('1111', -10000), row('2222', -7000)]),
+    card('丁', [row('3333', 1000)]),
+    card('戊', [row('3333', 1000)], [row('2222', -1000)]),
+  ];
+  const out = overlapStocks(cards, 3);
+  assert.deepEqual(out.map((s) => [s.code, s.count, s.buyCount, s.sellCount]), [['2222', 4, 1, 3], ['1111', 3, 2, 1]]);
+  assert.equal(out[1].netAmtK, 70000);
+  assert.deepEqual(out[1].items.map((i) => `${i.name}${i.verb}`), ['甲買', '乙買', '丙賣']);
+  assert.deepEqual(overlapStocks(cards, 6), []);
+});

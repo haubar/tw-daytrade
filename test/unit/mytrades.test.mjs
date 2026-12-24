@@ -111,9 +111,12 @@ test('analyzeTrades：找前一晚清單、比對系統規則、附後續參考�
   assert.equal(r.cost.feeDiscount, 0.28);
   const [row] = r.rows;
   assert.deepEqual([row.compare.onList, row.compare.position, row.compare.system.netPct], [true, 'half', -3.44]);
-  assert.equal(row.followUp.latest.onList, true);
-  assert.equal(row.followUp.latest.position, 'full');
-  assert.equal(row.followUp.history.listed, 1);
+  // 前一晚的預測：清單上的訊號；隔天的預測：交易當天的清單
+  assert.deepEqual([row.prediction.onList, row.prediction.computed], [true, false]);
+  assert.equal(row.predictionOutcome.entered, true);
+  assert.deepEqual([row.nextPrediction.onList, row.nextPrediction.signal.position], [true, 'full']);
+  assert.equal(row.history.listed, 1);
+  assert.deepEqual(row.fills.map((f) => f.side), ['buy', 'buy', 'sell']);
   assert.ok(row.explain.length > 3);
   assert.equal(JSON.stringify([...(store.data)]), before);
   // 貼了看不懂的東西
@@ -122,4 +125,14 @@ test('analyzeTrades：找前一晚清單、比對系統規則、附後續參考�
   // 折扣不合理就用牌告價
   const r2 = await analyzeTrades({ date: '2026-01-06', text: TEXT, feeDiscount: 5 }, { store, config: nextdayConfig, computeOutcome, keys });
   assert.equal(r2.cost.feeDiscount, 1);
+});
+
+test('positionReason：部位建議的原因跟 positionOf 一致', async () => {
+  const { positionReason } = await import('../../netlify/functions/lib/mytrades.mjs');
+  const sig = (o) => ({ strategy: 'S1', entry: { side: 'long' }, riskLevel: 'low', factors: { risk: [{ value: 'bullish' }] }, ...o });
+  assert.match(positionReason(sig({ riskLevel: 'medium', factors: { risk: [{ value: 'bearish' }] } })), /大盤偏空/);
+  assert.match(positionReason(sig({ riskLevel: 'high' })), /風險高/);
+  assert.match(positionReason(sig({ riskLevel: 'medium' })), /風險中等/);
+  assert.equal(positionReason(sig()), '');
+  assert.equal(positionReason(sig({ strategy: 'NONE' })), '');
 });

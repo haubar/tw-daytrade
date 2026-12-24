@@ -83,12 +83,21 @@
         </div>
       </figure>
 
-      <Card v-for="r in result.rows" :key="r.code" :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
+      <section v-for="r in result.rows" :key="r.code" class="space-y-4">
+      <Card :pt="{ body: { class: 'p-4 sm:p-5 gap-0' } }">
         <template #content>
           <div class="flex flex-wrap items-center gap-2">
             <h3 class="font-bold">{{ r.code }} {{ r.name }}</h3>
             <Tag :severity="r.compare.onList ? 'info' : 'secondary'" :value="r.compare.onList ? `清單內・${positionLabel(r.compare.position)}` : '清單外'" />
           </div>
+          <PriceLevels
+            v-if="r.next"
+            class="mt-3"
+            :fills="r.fills"
+            :next="r.next"
+            :band="bandOf(r)"
+            :stop-line="r.next.open * (1 - stopPct / 100)"
+          />
           <div class="mt-3 overflow-x-auto">
             <table class="w-full text-sm">
               <thead class="text-mute"><tr><th class="py-1 pr-3 text-left font-normal"></th><th class="py-1 pr-3 text-left font-normal">你實際做的</th><th class="py-1 text-left font-normal">系統規則{{ r.compare.hypothetical ? '（假設）' : '' }}</th></tr></thead>
@@ -118,27 +127,39 @@
             當天行情：開 {{ px(r.next.open) }}・高 {{ px(r.next.high) }}・低 {{ px(r.next.low) }}・收 {{ px(r.next.close) }}
           </p>
 
-          <!-- 後續參考 -->
-          <div class="mt-4 rounded-md border border-(--p-content-border-color) px-3 py-2.5 text-sm">
-            <div class="text-xs text-mute"><i class="pi pi-forward mr-1" aria-hidden="true" />接下來</div>
-            <p v-if="r.followUp.latest" class="mt-1">
-              最新清單（{{ r.followUp.latest.signalDate }} → {{ r.followUp.latest.tradeDate ?? '下一個交易日' }}）：
-              <template v-if="r.followUp.latest.onList">
-                <strong>有在清單上</strong>，{{ r.followUp.latest.strategy === 'S2' ? '放空' : '做多' }}・系統建議「{{ positionLabel(r.followUp.latest.position) }}」・風險{{ riskLabel(r.followUp.latest.riskLevel) }}。
-                <Button link size="small" class="p-0!" label="看卡片" @click="$emit('open-card', r.code, r.followUp.latest.signalDate)" />
-              </template>
-              <template v-else>不在清單上，系統沒有針對它的預測。</template>
-            </p>
-            <p v-else class="mt-1 text-mute">還沒有比這天更新的清單。</p>
-            <p class="mt-1">
-              過去 {{ result.historyDays }} 個訊號日，這檔上清單 {{ r.followUp.history.listed }} 次<template v-if="r.followUp.history.entered">
-                ，照系統規則進場 {{ r.followUp.history.entered }} 次、賺 {{ r.followUp.history.wins }} 次，平均每次
-                <span class="font-mono" :class="tone(r.followUp.history.avgNetPct)">{{ pct(r.followUp.history.avgNetPct) }}</span></template>。
-              <span v-if="r.followUp.history.entered && r.followUp.history.entered < 10" class="text-mute">（次數很少，只能參考）</span>
-            </p>
-          </div>
+          <!-- 這檔過去的紀錄 -->
+          <p class="mt-3 text-sm">
+            <i class="pi pi-history mr-1 text-xs text-mute" aria-hidden="true" />過去 {{ result.historyDays }} 個訊號日，這檔上清單 {{ r.history.listed }} 次<template v-if="r.history.entered">
+              ，照系統規則進場 {{ r.history.entered }} 次、賺 {{ r.history.wins }} 次，平均每次
+              <span class="font-mono" :class="tone(r.history.avgNetPct)">{{ pct(r.history.avgNetPct) }}</span></template>。
+            <span v-if="r.history.entered && r.history.entered < 10" class="text-mute">（次數很少，只能參考）</span>
+          </p>
         </template>
       </Card>
+
+      <!-- 前一晚的預測（跟每日清單同一張卡片） -->
+      <div v-if="r.prediction?.available">
+        <h3 class="font-bold">
+          <i class="pi pi-calendar mr-1.5 text-sm" aria-hidden="true" />前一晚（{{ r.prediction.date }}）對 {{ r.prediction.tradeDate }} 的預測
+          <span class="ml-1 text-xs font-normal text-mute">{{ r.prediction.computed ? '不在清單上，用同一套條件自己算' : '清單上的原始預測' }}</span>
+        </h3>
+        <PoolChecks class="mt-2" :pool="r.prediction.pool" :excluded="r.prediction.excluded" :on-list="r.prediction.onList" />
+        <SignalCard class="mt-2" :signal="r.prediction.signal" :outcome="r.predictionOutcome" :trade-date="r.prediction.tradeDate" :signal-date="r.prediction.date" />
+      </div>
+
+      <!-- 隔天的預測：用交易當天收盤後的資料、同一套條件 -->
+      <div v-if="r.nextPrediction?.available">
+        <h3 class="font-bold">
+          <i class="pi pi-forward mr-1.5 text-sm" aria-hidden="true" />隔天（{{ r.nextPrediction.tradeDate }}）的預測
+          <span class="ml-1 text-xs font-normal text-mute">用 {{ r.nextPrediction.date }} 收盤後的資料{{ r.nextPrediction.computed ? '自己算（不在清單上）' : '，清單上的預測' }}</span>
+        </h3>
+        <p v-if="!result.todayListReady" class="mt-1 text-xs text-mute">{{ r.nextPrediction.date }} 的清單還沒算出來（交易日 18:45 以後才有），這是先用收盤資料試算的。</p>
+        <p v-if="branchBuyText(r.nextPrediction)" class="mt-1 text-sm">{{ branchBuyText(r.nextPrediction) }}</p>
+        <PoolChecks class="mt-2" :pool="r.nextPrediction.pool" :excluded="r.nextPrediction.excluded" :on-list="r.nextPrediction.onList" />
+        <SignalCard class="mt-2" :signal="r.nextPrediction.signal" :trade-date="r.nextPrediction.tradeDate" :signal-date="r.nextPrediction.date" />
+      </div>
+      <p v-else-if="r.nextPrediction" class="text-sm text-mute">隔天的預測：{{ r.nextPrediction.reason }}</p>
+      </section>
 
       <p class="text-xs text-mute">
         手續費以 {{ result.cost.feeRatePct }}% × {{ result.cost.feeDiscount === 1 ? '無折扣' : `${+(result.cost.feeDiscount * 10).toFixed(2)} 折` }}估算（每邊最低 {{ result.cost.minFee }} 元），當沖證交稅 {{ result.cost.dayTradeTaxPct }}%；實際以日對帳單為準。
@@ -156,7 +177,10 @@ import Card from 'primevue/card';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
 import { analyzeMyTrades, tradeDateOptions } from '../lib/api.js';
-import { positionLabel, riskLabel } from '../lib/format.js';
+import { entryPrices, positionLabel, riskLabel } from '../lib/format.js';
+import PoolChecks from './PoolChecks.vue';
+import PriceLevels from './PriceLevels.vue';
+import SignalCard from './SignalCard.vue';
 
 const props = defineProps({
   index: { type: Object, default: null },
@@ -216,6 +240,19 @@ const chartRows = computed(() => {
     ].map((b) => ({ ...b, width: (Math.abs(b.value) / max) * 50 })),
   }));
 });
+
+/** 前一晚預測的開盤進場區間（清單外的股票也有，因為是用同一套條件算的；不操作的沒有）。 */
+function bandOf(r) {
+  const p = r.prediction?.signal?.entry ? entryPrices(r.prediction.signal) : null;
+  return p && p.openLo != null && p.openHi != null ? { lo: p.openLo, hi: p.openHi } : null;
+}
+
+/** 觀察分點在這天有沒有買：有的話隔天可能出貨。 */
+function branchBuyText(pred) {
+  const bs = (pred?.signal?.branches ?? []).filter((b) => (b.netLots ?? 0) > 0 || (b.netAmtK ?? 0) > 0);
+  if (!bs.length) return '';
+  return `${pred.date} 有 ${bs.length} 家隔日沖觀察分點買超（${bs.map((b) => b.branchName).join('、')}）：這些分點習慣隔天賣出，隔天可能有出貨壓力。`;
+}
 
 const px = (v) => (v === null || v === undefined ? '—' : Number(v.toFixed(2)).toLocaleString('en-US'));
 const pct = (v) => (v === null || v === undefined ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`);

@@ -17,7 +17,7 @@
             </select>
           </div>
           <div>
-            <label for="mt-fee" class="block text-sm text-mute">手續費折扣（例如 2.8 折；不填＝不打折）</label>
+            <label for="mt-fee" class="block text-sm text-mute">手續費折扣（預設 2.8 折；清空＝不打折）</label>
             <input id="mt-fee" v-model="feeText" inputmode="decimal" class="nd-select mt-1 w-28 font-mono text-sm" placeholder="不打折" />
             <span class="ml-1 text-sm text-mute">折</span>
           </div>
@@ -169,12 +169,14 @@ const date = ref(null);
 watch(tradeDates, (d) => { if (!date.value && d.length) date.value = d[0]; }, { immediate: true });
 
 // 手續費折扣只是偏好設定，存在這台裝置的瀏覽器（不是成交資料）
+// 預設 2.8 折（電子下單常見折扣，2026-12-25 克拉克指定）；自己改過就用改過的
 const FEE_KEY = 'nd-my-trades-fee';
-const feeText = ref(localStorage.getItem(FEE_KEY) ?? '');
+const DEFAULT_FEE_TEXT = '2.8';
+const feeText = ref(localStorage.getItem(FEE_KEY) ?? DEFAULT_FEE_TEXT);
 const feeDiscount = computed(() => {
   const v = Number(String(feeText.value).trim());
   if (!String(feeText.value).trim()) return 1;
-  return Number.isFinite(v) && v >= 0.1 && v <= 10 ? v / 10 : null;
+  return Number.isFinite(v) && v >= 0.1 && v <= 10 ? Math.round(v * 1000) / 10000 : null; // 2.8 → 0.28（避免浮點誤差）
 });
 const feeInvalid = computed(() => feeDiscount.value === null);
 watch(feeText, (v) => localStorage.setItem(FEE_KEY, v));

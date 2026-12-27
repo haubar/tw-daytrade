@@ -24,8 +24,15 @@ import { formatTaiwanIsoDate, getNextTradingDay } from '../trading-day.mjs';
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 const round2 = (v) => Math.round(v * 100) / 100;
 
-export function nextTradingDate(date) {
-  return formatTaiwanIsoDate(getNextTradingDay(new Date(`${date}T12:00:00+08:00`)));
+/**
+ * T 日之後的下一個交易日。索引裡已收集、標成非交易日的日期（颱風假、假日表漏列的補假）一律跳過；
+ * 其餘靠交易日曆判斷。2026-12-27：只靠手動假日表時，2/11、4/02、7/09、9/24、10/22 的隔天被算成休市日，結果一直算不出來。
+ * @param {string} date
+ * @param {object} [index] nextday 索引
+ */
+export function nextTradingDate(date, index) {
+  const closed = new Set(Object.entries(index?.dates || {}).filter(([, v]) => v?.tradingDay === false).map(([d]) => d));
+  return formatTaiwanIsoDate(getNextTradingDay(new Date(`${date}T12:00:00+08:00`), closed));
 }
 
 /** 從索引取 ≤ date 的交易日（依日期排序）。 */
@@ -159,7 +166,7 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
 
   const replayRates = computeReplayRates(branchHistory, date, config.pressure.replay, supplementLookup(await loadSupplement(store)));
   const m = marketState(market, config.marketFilter);
-  const tradeDate = nextTradingDate(date);
+  const tradeDate = nextTradingDate(date, index);
   const { pool, excluded } = selectPool({ stocks, branches, tradeDate }, config.pool);
   const sectorMap = buildCodeToSectors();
   const sectorName = new Map(DEFAULT_SECTORS.map((s) => [s.id, s.name]));

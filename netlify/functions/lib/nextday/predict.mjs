@@ -81,8 +81,8 @@ export async function loadPredictContext(store, index, date, codes) {
   const conc = new Map(
     await Promise.all(codes.map(async (c) => [c, (await get(keys.part(date, `zco5-${c}`)))?.pct ?? null])),
   );
-  // 當天清單還沒算出來時，用交易日曆推隔天
-  const tradeDate = signalsDay?.tradeDate ?? nextTradingDate(date);
+  // 當天清單還沒算出來、或清單記的隔天其實休市時，用索引＋交易日曆推隔天
+  const tradeDate = signalsDay?.tradeDate && index?.dates?.[signalsDay.tradeDate]?.tradingDay !== false ? signalsDay.tradeDate : nextTradingDate(date, index);
   return {
     date, tradeDate, signalsDay, market, stocks: new Map(stocks.filter((s) => want.has(s.code)).map((s) => [s.code, s])),
     branches: branches ?? [], history, conc,

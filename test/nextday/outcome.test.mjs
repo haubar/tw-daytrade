@@ -1,7 +1,7 @@
 // M3 結果回填與統計
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReport, computeOutcome, costPct, outcomeDay, selectControl, summarize, summarizeMonthly } from '../../netlify/functions/lib/nextday/outcome.mjs';
+import { buildReport, compactOutcome, computeOutcome, costPct, loadReportDays, outcomeDay, selectControl, summarize, summarizeMonthly } from '../../netlify/functions/lib/nextday/outcome.mjs';
 import { keys, memoryStore } from '../../netlify/functions/lib/nextday/store.mjs';
 import config from '../../config/nextday.json' with { type: 'json' };
 
@@ -140,4 +140,55 @@ test('outcomeDay：T+1 未收集時跳過；收集後寫入結果與索引', asy
   assert.equal(day.outcomes[0].netPct, 1.55);
   assert.equal(day.control[0].code, '2222');
   assert.equal((await store.get(keys.index, { type: 'json' })).dates['2026-12-10'].outcomes.entered, 1);
+});
+
+test('outcomeDay：訊號記的隔天其實休市時，改用下一個實際交易日並修正訊號檔', async () => {
+  const store = memoryStore();
+  const stock = { code: '1111', name: '測試', volume: 5_000_000, changePct: 7, dayTradeEligible: true, disposal: [] };
+  // 2026-07-09（四）的隔天 07-10 颱風休市，假日表沒有列
+  await store.setJSON(keys.signals('2026-07-09'), { date: '2026-07-09', tradeDate: '2026-07-10', historical: true, market: { state: 'bullish' }, signals: [sig('S1')] });
+  await store.setJSON(keys.stocks('2026-07-09'), [stock]);
+  await store.setJSON(keys.branches('2026-07-09'), []);
+  await store.setJSON(keys.stocks('2026-07-13'), [{ code: '1111', ...next({}) }]);
+  await store.setJSON(keys.index, { dates: { '2026-07-09': { tradingDay: true, signals: {} }, '2026-07-10': { tradingDay: false }, '2026-07-13': { tradingDay: true } } });
+  const r = await outcomeDay('2026-07-09', { store, config });
+  assert.equal(r.tradeDate, '2026-07-13');
+  assert.equal(r.count, 1);
+  assert.equal((await store.get(keys.signals('2026-07-09'), { type: 'json' })).tradeDate, '2026-07-13');
+});
+
+test('nextTradingDate：跳過索引裡標成休市的日子；沒有索引時照交易日曆', async () => {
+  const { nextTradingDate } = await import('../../netlify/functions/lib/nextday/score.mjs');
+  assert.equal(nextTradingDate('2026-07-09'), '2026-07-10');
+  assert.equal(nextTradingDate('2026-07-09', { dates: { '2026-07-10': { tradingDay: false } } }), '2026-07-13');
+  assert.equal(nextTradingDate('2026-12-24', { dates: {} }), '2026-12-28'); // 12/25 在假日表
+});
+
+test('loadReportDays：精簡快取算出的報表和讀全部結果檔一樣；只重讀新的或重算過的日子', async () => {
+  const store = memoryStore();
+  const mk = (date, extra = 0) => ({
+    date, computedAt: `${date}T10:50:00Z${extra}`,
+    outcomes: [
+      computeOutcome({ ...sig('S1'), marketState: 'bullish' }, next({}), config.entry, config.outcome),
+      computeOutcome({ ...sig('S1'), position: 'none', marketState: 'neutral' }, next({ close: 99 }), config.entry, config.outcome),
+      { ...computeOutcome({ ...sig('S1'), strategy: 'NONE', label: '無優勢' }, next({}), config.entry, config.outcome) },
+    ],
+    control: [computeOutcome({ code: '9', name: 'x', strategy: 'CONTROL', label: '對照組', marketState: 'bullish' }, next({ close: 98 }), config.entry, config.outcome)],
+  });
+  const full = [mk('2026-12-09'), mk('2026-12-10')];
+  for (const d of full) await store.setJSON(keys.outcomes(d.date), d);
+  const index = { dates: Object.fromEntries(full.map((d) => [d.date, { tradingDay: true, outcomes: { computedAt: d.computedAt } }])) };
+  const opts = { configVersion: 'v', cfg: config.outcome, now: new Date(0) };
+
+  const first = await loadReportDays(store, index);
+  assert.equal(first.reread, 2);
+  assert.deepEqual(buildReport(first.days, opts), buildReport(full, opts));
+  assert.deepEqual(Object.keys(compactOutcome(full[0].control[0])).sort(), ['entered', 'historical', 'label', 'marketState', 'netPct', 'position', 'riskLevel', 'stopped', 'strategy', 'win'].filter((k) => full[0].control[0][k] !== undefined).sort());
+
+  assert.equal((await loadReportDays(store, index)).reread, 0);
+  // 重算一天 → 只重讀那一天
+  const redo = mk('2026-12-10', 1);
+  await store.setJSON(keys.outcomes(redo.date), redo);
+  index.dates['2026-12-10'].outcomes.computedAt = redo.computedAt;
+  assert.equal((await loadReportDays(store, index)).reread, 1);
 });

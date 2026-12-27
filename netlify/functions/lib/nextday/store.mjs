@@ -10,6 +10,7 @@ export const keys = {
   companies: 'ref/companies.json',
   supplement: 'ref/zco0-supplement.json',
   report: 'ref/report.json',
+  reportCache: 'ref/report-cache.json',
   trendReturns: 'ref/trend-returns.json',
   status: (date) => `day/${date}/status.json`,
   part: (date, id) => `day/${date}/part/${id}.json`,

@@ -24,10 +24,9 @@
     <!-- 訊號日：每日清單與觀察分點共用 -->
     <div v-if="view === 'LIST' || view === 'BRANCHES'" class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <label for="nd-date" class="text-sm text-mute">訊號日</label>
-        <!-- 原生下拉：手機上會用系統選單，樣式用 PrimeVue 表單 token（nextday.css 的 .nd-select） -->
-        <select id="nd-date" v-model="date" class="nd-select min-w-64 font-mono text-sm" :disabled="!dates.length">
-          <option v-for="o in dateOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
+        <!-- 日曆挑選（2026-12-27 下拉改日曆：回測資料補到 2024 年後選項太多） -->
+        <SignalDatePicker v-model="date" input-id="nd-date" :dates="pickDates" :marks="dateMarks" />
+        <span v-if="date" class="text-sm" aria-live="polite">{{ weekdayLabel(date) }} · {{ dateSummary(index?.dates?.[date]) }}</span>
         <span v-if="view === 'LIST' && day" class="text-xs text-mute">
           收盤後產生 → 要在 {{ day.tradeDate }} 操作 · 參數 {{ day.configVersion }}
           <span v-if="day.filledAt"> · 補算 {{ fmtTaipeiTime(day.filledAt) }}</span>
@@ -139,6 +138,7 @@ import BranchDayPanel from './components/BranchDayPanel.vue';
 import PrevOutcomes from './components/PrevOutcomes.vue';
 import LongRunWarning from './components/LongRunWarning.vue';
 import MyTradesPanel from './components/MyTradesPanel.vue';
+import SignalDatePicker from './components/SignalDatePicker.vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Checkbox from 'primevue/checkbox';
@@ -153,7 +153,7 @@ import {
   loadBranchDay, loadBranchStats, loadConfig, loadIndex, loadOutcomes, loadReport, loadSignals, sampleBranchDay, sampleOutcomes,
 } from './lib/api.js';
 import { mockDay } from './mock/index.js';
-import { availableDates, dateOptionLabel, defaultDate, prevOutcomeDate } from './lib/dates.js';
+import { availableDates, dateMark, dateSummary, defaultDate, pickableDates, prevOutcomeDate, weekdayLabel } from './lib/dates.js';
 import { TABS, splitByTab, tabOf } from './lib/sort.js';
 import { cardId } from './lib/branches.js';
 import { longRunWarning, outcomeMap } from './lib/outcome.js';
@@ -191,7 +191,10 @@ const prev = reactive({ date: null, data: null });
 const dates = computed(() => availableDates(index.value));
 const replayAggregate = computed(() => (configSample.value ? 'mean' : config.value?.pressure?.replay?.aggregate ?? 'mean'));
 const byTab = computed(() => splitByTab(day.value?.signals));
-const dateOptions = computed(() => dates.value.map((d) => ({ value: d, label: dateOptionLabel(d, index.value?.dates?.[d]) })));
+const pickDates = computed(() => pickableDates(index.value));
+const dateMarks = computed(() =>
+  Object.fromEntries(pickDates.value.map((d) => [d, dateMark(index.value?.dates?.[d])]).filter(([, m]) => m)),
+);
 const tabOptions = computed(() =>
   TABS.map((t) => ({ value: t.id, label: `${t.label} (${byTab.value[t.id].length})`, icon: STRATEGY_ICON[t.id] })),
 );

@@ -12,9 +12,7 @@
         <div class="mt-4 flex flex-wrap items-end gap-x-4 gap-y-3">
           <div>
             <label for="mt-date" class="block text-sm text-mute">交易日</label>
-            <select id="mt-date" v-model="date" class="nd-select mt-1 min-w-40 font-mono text-sm">
-              <option v-for="d in tradeDates" :key="d" :value="d">{{ d }}</option>
-            </select>
+            <SignalDatePicker v-model="date" input-id="mt-date" class="mt-1" :dates="tradeDates" />
           </div>
           <div>
             <label for="mt-fee" class="block text-sm text-mute">手續費折扣（預設 2.8 折；清空＝不打折）</label>
@@ -126,6 +124,7 @@ import Card from 'primevue/card';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
 import { analyzeMyTrades, tradeDateOptions } from '../lib/api.js';
+import SignalDatePicker from './SignalDatePicker.vue';
 import { buildCompare } from '../lib/compare.js';
 import SignalCard from './SignalCard.vue';
 

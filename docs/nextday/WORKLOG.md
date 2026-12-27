@@ -304,3 +304,11 @@
   - BranchDayPanel：「一起大買」「一起大賣」兩張表（股票、收盤漲跌、幾家與合計金額、三個分數，顏色同卡片門檻），下一行列各分點金額；範例資料不讀分數。
   - 發現：12/23～12/24 不少權值股投信與外資大量反向（疑似年底 ETF 調整），承接力的投信／外資因子是全有或全無，所以多檔分數相同，屬資料本身。
   ｜npm test 全部通過（ui-branches 改 sameSideStocks 1）、build 通過；Playwright＋本機 Chrome 用正式資料（分數本機唯讀試算）截 390 淺色／1280 深色，無橫向溢出、無 JS 錯誤｜86c07d6
+
+## 2026-12-27 ac：訊號日改日曆
+- ｜ac｜克拉克：回測資料要補到 2024 年（約 700 個交易日），訊號日用下拉選單不適合，改成日曆式或更好的設計。
+  - 新元件 SignalDatePicker.vue：◀ 日曆 ▶ 「最新」。日曆用 PrimeVue DatePicker（彈出式、不能手打），最舊～最新之外不能選，中間沒有資料的日子（週末、休市、沒有訊號）是灰色；點月份／年份可以快速跳到別的月、別的年。◀ ▶ 只跳有資料的日子。DatePicker 約 110 kB，用 defineAsyncComponent 拆檔，主檔維持 451 kB（不加拆檔會超過 500 kB 警示）。
+  - 每日清單／觀察分點：日曆格子下方加小點，實心＝已對答案、空心＝還沒對答案（形狀不同、用 currentColor，選中時也看得到），日曆下方附說明。日期欄旁寫星期幾與摘要（做多 N／放空 N、補算、已對答案／還沒對答案）。可選的日子只留有訊號的交易日（全都沒有時退回全部交易日）。
+  - 我的交易的「交易日」也換成同一個元件（不加小點）。
+  - dates.js 新增純函式 dateSummary、pickableDates、dateMark、stepDate、isoToDate、dateToIso、missingDates、weekdayLabel；dateOptionLabel 改用 dateSummary。theme.js 加 datepicker、inputtext token 與中文日曆文字（星期、月份、上個月／下個月等 aria 文字）。USER_GUIDE 4.1、5.2 同步。
+  ｜npm test 全部通過（新增 test/nextday/ui-dates.test.mjs 7 項，test:nextday 166）、build 通過；Playwright＋本機 Chrome 讀正式資料截 390 淺色／1280 深色（日曆打開、年份檢視、我的交易），無橫向溢出、無 JS 錯誤，唯一 404 為 12/24 結果尚未產生（既有行為）；Esc 可關閉日曆｜（未 merge）

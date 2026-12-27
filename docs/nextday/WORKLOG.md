@@ -322,3 +322,11 @@
   - 我的交易的「交易日」也換成同一個元件（不加小點）。
   - dates.js 新增純函式 dateSummary、pickableDates、dateMark、stepDate、isoToDate、dateToIso、missingDates、weekdayLabel；dateOptionLabel 改用 dateSummary。theme.js 加 datepicker、inputtext token 與中文日曆文字（星期、月份、上個月／下個月等 aria 文字）。USER_GUIDE 4.1、5.2 同步。
   ｜npm test 全部通過（新增 test/nextday/ui-dates.test.mjs 7 項，test:nextday 166）、build 通過；Playwright＋本機 Chrome 讀正式資料截 390 淺色／1280 深色（日曆打開、年份檢視、我的交易），無橫向溢出、無 JS 錯誤，唯一 404 為 12/24 結果尚未產生（既有行為）；Esc 可關閉日曆｜（未 merge）
+
+## 2026-12-27 ac：拿掉我的交易
+- ｜ac｜克拉克：拿掉「我的交易」功能與畫面。
+  - 刪除：隔日沖頁「我的交易」分頁（App.vue VIEWS、openCardFromMine）、MyTradesPanel.vue、src/nextday/lib/compare.js、api.js 的 analyzeMyTrades 與 tradeDateOptions、nextday.css 只給它用的 .nd-select 樣式（含瀏覽器存的手續費折扣 nd-my-trades-fee 的讀寫）。
+  - 刪除：端點 netlify/functions/my-trades.mjs、lib/mytrades.mjs、test/unit/mytrades.test.mjs 與 package.json 的 test:my-trades。
+  - 保留：lib/nextday/predict.mjs（loadPredictContext、predictStock、poolCheck、positionReason）與其測試，觀察分點頁「個股分點整理」的分數（nextday-data type=scores）還在用；SignalDatePicker 保留給訊號日。
+  - 文件：USER_GUIDE 刪 5.2；README 的更新說明改成已移除。
+  ｜npm test 全部通過（移除 test:my-trades）、build 通過（nextday 主檔 437.5 kB）；Playwright＋本機 Chrome 讀正式資料截 390 淺色／1280 深色，分頁剩 每日清單／驗證報表／觀察分點／參數，觀察分點的個股分點整理分數正常，無橫向溢出、無 JS 錯誤，唯一 404 為 12/24 結果尚未產生（既有行為）｜（未 merge）

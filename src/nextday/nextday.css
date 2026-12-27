@@ -64,7 +64,7 @@
     background: var(--p-content-background);
   }
 
-  /* 原生下拉選單（訊號日），樣式用 PrimeVue 表單欄位 token */
+  /* 原生輸入框（我的交易的手續費、成交回報），樣式用 PrimeVue 表單欄位 token */
   .nd-select {
     color-scheme: light dark;
     padding: 0.5rem 0.75rem;
@@ -84,6 +84,29 @@
   .nd-select:disabled {
     opacity: var(--p-disabled-opacity);
   }
+}
+
+/* 日曆（SignalDatePicker）格子上的小點：實心＝已對答案、空心＝還沒對答案。
+ * 用 currentColor，選中（藍底白字）時也看得到；形狀不同，不靠顏色分辨。 */
+.nd-cal-day {
+  position: relative;
+  line-height: 1;
+}
+.nd-cal-day > .nd-cal-dot {
+  position: absolute;
+  left: 50%;
+  bottom: -0.45rem;
+  transform: translateX(-50%);
+}
+.nd-cal-dot {
+  display: inline-block;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+}
+.nd-cal-dot.is-done {
+  background: currentColor;
 }
 
 /* 從觀察分點頁跳過來時，短暫標出那張卡片 */

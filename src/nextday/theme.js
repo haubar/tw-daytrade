@@ -10,6 +10,8 @@ import accordion from '@primeuix/themes/aura/accordion';
 import button from '@primeuix/themes/aura/button';
 import card from '@primeuix/themes/aura/card';
 import checkbox from '@primeuix/themes/aura/checkbox';
+import datepicker from '@primeuix/themes/aura/datepicker';
+import inputtext from '@primeuix/themes/aura/inputtext';
 import message from '@primeuix/themes/aura/message';
 import selectbutton from '@primeuix/themes/aura/selectbutton';
 import tabs from '@primeuix/themes/aura/tabs';
@@ -20,7 +22,7 @@ import tooltip from '@primeuix/themes/aura/tooltip';
 // 新增 PrimeVue 元件時，要把它（和它內部用到的元件，例如 SelectButton 用 ToggleButton）加進這裡
 const Aura = {
   ...AuraBase,
-  components: { accordion, button, card, checkbox, message, selectbutton, tabs, tag, togglebutton, tooltip },
+  components: { accordion, button, card, checkbox, datepicker, inputtext, message, selectbutton, tabs, tag, togglebutton, tooltip },
   css: auraCss,
 };
 
@@ -35,7 +37,30 @@ export const NextdayPreset = definePreset(Aura, {
   },
 });
 
+// 日曆（DatePicker）的中文文字；沒寫到的沿用 PrimeVue 預設
+const LOCALE_ZH = {
+  firstDayOfWeek: 0,
+  dayNames: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
+  dayNamesShort: ['日', '一', '二', '三', '四', '五', '六'],
+  dayNamesMin: ['日', '一', '二', '三', '四', '五', '六'],
+  monthNames: ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月'],
+  monthNamesShort: ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月'],
+  today: '今天',
+  clear: '清除',
+  chooseYear: '選年份',
+  chooseMonth: '選月份',
+  chooseDate: '選日期',
+  prevDecade: '前十年',
+  nextDecade: '後十年',
+  prevYear: '前一年',
+  nextYear: '後一年',
+  prevMonth: '上個月',
+  nextMonth: '下個月',
+  weekHeader: '週',
+};
+
 export const PRIMEVUE_OPTIONS = {
+  locale: LOCALE_ZH,
   theme: {
     preset: NextdayPreset,
     options: {

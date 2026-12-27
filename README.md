@@ -174,8 +174,8 @@ https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=YYYYMMDD&type=ALLBUT09
 > **2026-12-25 更新：驗證中心（`/validation.html`）**
 > 把隔日沖驗證報表、首頁觀察榜回測、趨勢參考標籤的長期成績放在同一頁，用同一種格式（次數、平均、中位數、賺的比例、對照組）比較，附逐月圖。獨立建置（`vite build --mode validation`），不載入 PrimeVue 與 Tailwind，不影響另外兩頁的檔案大小；只讀既有 API，沒有新增端點。說明見 [`docs/nextday/USER_GUIDE.md`](docs/nextday/USER_GUIDE.md) 5.1。
 
-> **2026-12-25 更新：我的交易（`/nextday.html` 的「我的交易」分頁）**
-> 貼上券商的成交回報、選交易日，跟前一晚的清單與系統規則比較，附白話說明與後續參考。端點 `POST /.netlify/functions/my-trades` 只分析、不保存（不寫 Blobs、不記錄內容），套用來源檢查。說明見 USER_GUIDE 5.2。
+> **2026-12-27 更新：拿掉「我的交易」**
+> 2026-12-25 加的「我的交易」分頁與端點 `my-trades` 已移除。觀察分點頁「個股分點整理」的分數仍用 `lib/nextday/predict.mjs`。
 
 ### 重要修正：T86 端點改用 JSON 版本（原本的 HTML 版本幾乎每天都抓失敗）
 

@@ -9,6 +9,7 @@ import { keys } from './store.mjs';
 import { disposedOn } from './strategies/signals.mjs';
 import { forwardReturns, seriesByCode, toLite } from './strategies/trend.mjs';
 import { median } from './strategies/util.mjs';
+import { nextTradingDate } from './score.mjs';
 
 // 四捨五入（正負對稱；先修掉浮點誤差，例如 −3.4349999）
 const roundTo = (v, d) => (v === null || v === undefined || !Number.isFinite(v) ? null : (Math.sign(v) * Math.round(Number((Math.abs(v) * 10 ** d).toFixed(6)))) / 10 ** d);
@@ -200,8 +201,13 @@ export function buildReport(days, { configVersion, cfg, now = new Date(), trendR
 export async function outcomeDay(date, { store, config, now = new Date() }) {
   const signals = await store.get(keys.signals(date), { type: 'json' });
   if (!signals) return { date, skipped: '沒有訊號' };
-  const tradeDate = signals.tradeDate;
   const index = await store.get(keys.index, { type: 'json' });
+  // 訊號記的隔天其實休市（颱風假、假日表漏列）：改用下一個實際交易日，並修正訊號檔
+  let tradeDate = signals.tradeDate;
+  if (index?.dates?.[tradeDate]?.tradingDay === false) {
+    tradeDate = nextTradingDate(date, index);
+    await store.setJSON(keys.signals(date), { ...signals, tradeDate });
+  }
   if (index?.dates?.[tradeDate]?.tradingDay !== true) return { date, skipped: `T+1（${tradeDate}）尚未收集或非交易日` };
 
   const [nextStocks, stocks, branches] = await Promise.all([
@@ -227,10 +233,34 @@ export async function outcomeDay(date, { store, config, now = new Date() }) {
 }
 
 /** 重算報表並存 ref/report.json。 */
+const COMPACT_FIELDS = ['strategy', 'label', 'riskLevel', 'position', 'marketState', 'historical', 'entered', 'netPct', 'win', 'stopped'];
+/** 報表只用到這些欄位；做多／放空保留完整內容（最近 50 筆要顯示細節）。 */
+export function compactOutcome(o) {
+  if (o.strategy === 'S1' || o.strategy === 'S2') return o;
+  return Object.fromEntries(COMPACT_FIELDS.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+}
+
+/**
+ * 讀報表要用的各日結果。2026-12-27：資料補到 2025 後每天讀全部結果檔會逼近排程 30 秒上限，
+ * 改成存一份精簡快取 ref/report-cache.json，只重讀新的或重算過（computedAt 不同）的日子。
+ */
+export async function loadReportDays(store, index) {
+  const dates = Object.entries(index.dates).filter(([, v]) => v.outcomes).map(([d]) => d).sort();
+  const cache = (await store.get(keys.reportCache, { type: 'json' })) || { days: {} };
+  const stale = dates.filter((d) => cache.days[d]?.computedAt !== index.dates[d].outcomes.computedAt);
+  const fresh = await Promise.all(stale.map((d) => store.get(keys.outcomes(d), { type: 'json' })));
+  for (const day of fresh) {
+    if (day) cache.days[day.date] = { date: day.date, computedAt: day.computedAt, outcomes: day.outcomes.map(compactOutcome), control: day.control.map(compactOutcome) };
+  }
+  const keep = new Set(dates);
+  for (const d of Object.keys(cache.days)) if (!keep.has(d)) delete cache.days[d];
+  if (stale.length) await store.setJSON(keys.reportCache, cache);
+  return { days: dates.map((d) => cache.days[d]).filter(Boolean), reread: stale.length };
+}
+
 export async function refreshReport({ store, config, now = new Date() }) {
   const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
-  const dates = Object.entries(index.dates).filter(([, v]) => v.outcomes).map(([d]) => d).sort();
-  const days = (await Promise.all(dates.map((d) => store.get(keys.outcomes(d), { type: 'json' })))).filter(Boolean);
+  const { days } = await loadReportDays(store, index);
   const trendReturns = await store.get(keys.trendReturns, { type: 'json' });
   const report = buildReport(days, { configVersion: config.version, cfg: config.outcome, now, trendReturns, horizons: config.trend.horizons });
   await store.setJSON(keys.report, report);

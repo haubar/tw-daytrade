@@ -336,7 +336,7 @@ export async function loadWatchAnalysis(codes, { store, config }) {
   const index = (await store.get(keys.index, { type: 'json' })) || { dates: {} };
   const date = Object.entries(index.dates).filter(([, v]) => v.tradingDay === true).map(([d]) => d).sort().at(-1);
   if (!date) return { date: null, tradeDate: null, market: { state: null, label: '未知', reasons: [] }, items: [] };
-  const tradeDate = nextTradingDate(date);
+  const tradeDate = nextTradingDate(date, index);
   const [stocks, branches, marketDay, signalsDay] = await Promise.all([
     store.get(keys.stocks(date), { type: 'json' }),
     store.get(keys.branches(date), { type: 'json' }),

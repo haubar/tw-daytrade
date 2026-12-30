@@ -15,7 +15,7 @@ const r = (branchId, code, side, netLots) => ({ brokerId: '9200', branchId, code
 test('zco0：網址與解析（真實樣本 11/02–12/11）', () => {
   assert.equal(
     buildZco0Url({ code: '2344', a: '9200', b: '9268', from: '2026-11-01', to: '2026-12-11' }),
-    'https://stockchannelnew.sinotrade.com.tw/z/zc/zco/zco0/zco0.djhtm?A=2344&BHID=9200&b=9268&C=1&D=2026-11-1&E=2026-12-11&ver=V3',
+    'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco0/zco0.djhtm?A=2344&BHID=9200&b=9268&C=1&D=2026-11-1&E=2026-12-11&ver=V3',
   );
   const rows = parseZco0(decodeBig5(readFileSync(FIX)));
   assert.equal(rows.length, 30);

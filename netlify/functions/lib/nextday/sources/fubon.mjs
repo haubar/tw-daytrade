@@ -11,25 +11,25 @@
 // - 單位：c=E 張數；c=B 金額（仟元）。
 // - 日期：d=1 近一日；e=YYYY-M-D&f=YYYY-M-D 指定區間（實測可回補到 2025 年）。
 
-// 這套頁面是 MoneyDJ 提供給各家券商的同一份內容。2026-12-30 富邦（fubon-ebrokerdj.fbs.com.tw）整站回 HTTP 410，
-// 改用其他券商的同款頁面（實測內容、格式與富邦完全相同），依序備援；富邦放最後，萬一它恢復還能用。
+// 主要來源是富邦。這套頁面是 MoneyDJ 提供給各家券商的同一份內容；2026-12-30 富邦整站回 HTTP 410 時，
+// 實測下列券商的同款頁面內容、格式與富邦完全相同，當備用：富邦抓不到才依序改抓。
 export const FUBON_HOSTS = [
+  'https://fubon-ebrokerdj.fbs.com.tw',
   'https://stockchannelnew.sinotrade.com.tw',
   'https://concords.moneydj.com',
   'https://kgieworld.moneydj.com',
   'https://djinfo.cathaysec.com.tw',
   'https://newjust.masterlink.com.tw',
-  'https://fubon-ebrokerdj.fbs.com.tw',
 ];
-/** 組網址用的主要站；實際抓取時 djFetch 會在失敗時換下一個站。 */
+/** 組網址用的主要站（富邦）；實際抓取時 djFetch 會在失敗時換備用站。 */
 export const FUBON_HOST = FUBON_HOSTS[0];
 
-// 上一次成功的站，之後的請求先試它（同一次函式執行內有效）
+// 上一次成功的站，之後的請求先試它（同一次函式執行內有效；下一次執行又從富邦開始）
 let preferredHost = FUBON_HOST;
 
 /**
- * 抓 MoneyDJ 頁面：網址用 FUBON_HOST 組，失敗（HTTP 非 2xx 或連線錯誤）就換下一個站重試。
- * 逾時不換站：逾時通常代表對方慢，連換五個站會超過排程函式的 30 秒上限。
+ * 抓 MoneyDJ 頁面：網址用 FUBON_HOST（富邦）組，失敗（HTTP 非 2xx 或連線錯誤）就依序換備用站重試。
+ * 逾時不在同一次請求內換站（連試好幾個站會超過排程函式的 30 秒上限），但下一次請求會從下一個站開始。
  */
 export async function djFetch(url, { fetchImpl = fetch, timeoutMs }) {
   const path = url.startsWith(FUBON_HOST) ? url.slice(FUBON_HOST.length) : null;
@@ -42,7 +42,11 @@ export async function djFetch(url, { fetchImpl = fetch, timeoutMs }) {
       if (res.ok) { preferredHost = host; return res; }
       last = res;
     } catch (e) {
-      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') throw e;
+      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') {
+        // 這個站卡住：下一次請求改從下一個站開始，避免一直卡在同一個慢的站
+        preferredHost = FUBON_HOSTS[(FUBON_HOSTS.indexOf(host) + 1) % FUBON_HOSTS.length];
+        throw e;
+      }
       last = e;
     }
   }

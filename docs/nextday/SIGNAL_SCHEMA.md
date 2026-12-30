@@ -79,7 +79,7 @@ Blobs key：`day/{date}/signals.json`
   },
   "flags": ["資料不足", "樣本不足", "補算", "更新", "注意股", "暫停先賣後買", "試行門檻", "只看放空"],
   "trendTags": [],
-  "fubonUrl": "https://stockchannelnew.sinotrade.com.tw/z/zc/zco/zco_1802.djhtm",
+  "fubonUrl": "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_1802.djhtm",
   "backfilled": false
 }
 ```

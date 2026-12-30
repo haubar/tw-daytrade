@@ -28,5 +28,9 @@ test('全部失敗回傳最後一個回應；逾時不換站', async () => {
   const timeout = Object.assign(new Error('timeout'), { name: 'TimeoutError' });
   await assert.rejects(djFetch(`${FUBON_HOSTS[0]}/z/a`, { fetchImpl: async () => { n++; throw timeout; }, timeoutMs: 1000 }), /timeout/);
   assert.equal(n, 1);
+  // 逾時之後，下一次請求從下一個站開始
+  const calls = [];
+  await djFetch(`${FUBON_HOSTS[0]}/z/b`, { fetchImpl: async (u) => { calls.push(u); return resp(200); }, timeoutMs: 1000 });
+  assert.deepEqual(calls, [`${FUBON_HOSTS[1]}/z/b`]);
   resetDjHost();
 });

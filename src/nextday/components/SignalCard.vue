@@ -100,11 +100,11 @@
           ><i class="pi pi-chart-line text-xs" aria-hidden="true"></i> K 線圖 ↗</a
         >
         <a
-          :href="stockChipUrl(signal.code)"
+          :href="signal.fubonUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="text-sm text-(--nd-accent) underline"
-          >個股籌碼頁 ↗</a
+          >富邦個股頁 ↗</a
         >
       </span>
     </div>
@@ -192,7 +192,7 @@ import {
 } from '../lib/format.js';
 import { isHighRisk } from '../lib/sort.js';
 import { branchSummary, cardId } from '../lib/branches.js';
-import { buildStockViewUrl, stockChipUrl } from '../../config.js';
+import { buildStockViewUrl } from '../../config.js';
 
 const props = defineProps({ signal: { type: Object, required: true }, outcome: Object, tradeDate: String, signalDate: String });
 const open = ref(false);

@@ -4,9 +4,8 @@
 
 import { scorePressure, scoreRisk, scoreSupport } from './scoring.mjs';
 import { limitUpPrice } from './util.mjs';
-import { FUBON_HOST } from '../sources/fubon.mjs';
 
-const FUBON_STOCK = (code) => `${FUBON_HOST}/z/zc/zco/zco_${code}.djhtm`;
+const FUBON_STOCK = (code) => `https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_${code}.djhtm`;
 
 /** T+1 是否落在任何處置期間內。disposal 為 null（來源失敗）回 null。 */
 export function disposedOn(stock, tradeDate) {

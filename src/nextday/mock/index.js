@@ -135,7 +135,7 @@ function signal(base) {
         : null,
     flags: [...(base.flags ?? []), ...(base.strategy === 'S2' && sum(factors.pressure) < MOCK_LABELS.pressureHigh ? ['試行門檻'] : [])],
     trendTags: base.trendTags ?? [],
-    fubonUrl: `https://stockchannelnew.sinotrade.com.tw/z/zc/zco/zco_${base.code}.djhtm`,
+    fubonUrl: `https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_${base.code}.djhtm`,
     backfilled: base.backfilled ?? false,
     ...(base.updatedAt ? { updatedAt: base.updatedAt } : {}),
   };

@@ -16,6 +16,12 @@ test('scoreGap：訊號都完整不動作；資料不足或沒有訊號才補', 
   assert.equal(scoreGap({ market: { flags: [] }, signals: [{ flags: ['資料不足'] }, { flags: ['資料不足', '注意股'] }] }), '2 檔訊號資料不足');
   assert.equal(scoreGap({ market: { flags: ['資料不足'] }, signals: [] }), '大盤資料不足');
   assert.equal(scoreGap(null), '當天還沒有訊號');
+  // 計分時缺分點、0 檔；後來補齊 → 要補算；還缺著 → 補算也沒用，不動作
+  const empty = { market: { flags: [] }, signals: [], dataQuality: { missingSources: ['branch-9200-9268', 'twseMargin'] } };
+  assert.equal(scoreGap(empty, { missing: [] }), '計分後補齊 branch-9200-9268、twseMargin');
+  assert.equal(scoreGap(empty, { missing: ['twseMargin'] }), '計分後補齊 branch-9200-9268');
+  assert.equal(scoreGap(empty, { missing: ['branch-9200-9268', 'twseMargin'] }), null);
+  assert.equal(scoreGap({ ...empty, dataQuality: { missingSources: [] } }, { missing: [] }), null);
 });
 
 test('checkCollect／checkScore 讀 store；非交易日計分不動作', async () => {

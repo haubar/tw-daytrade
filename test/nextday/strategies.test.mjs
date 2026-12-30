@@ -285,3 +285,23 @@ test('只看放空（漲 3%～6%）：判斷偏多也不列做多', () => {
   assert.notEqual(sig.strategy, 'S1');
   assert.ok(sig.flags.includes('只看放空'));
 });
+
+test('scoreDay fill：計分時缺的來源後來補齊 → 整天全部重算，原有訊號標「更新」', async () => {
+  const cfg = { ...config, score: { ...config.score, zcoPauseMs: 0 } };
+  const D = '2026-12-11';
+  const store = await seededStore();
+  await scoreDay(D, { store, config: cfg, fetchImpl: zcoFetch, now: new Date('2026-12-11T10:45:00Z') });
+  const first = await store.get(keys.signals(D), { type: 'json' });
+  assert.ok(first.signals.length > 0);
+  // 模擬：18:45 計分時缺分點（訊號都沒標資料不足），之後收集補齊
+  first.dataQuality.missingSources = ['branch-9200-9268'];
+  await store.setJSON(keys.signals(D), first);
+  const r = await scoreDay(D, { store, config: cfg, fetchImpl: zcoFetch, mode: 'fill', now: new Date('2026-12-11T15:45:00Z') });
+  assert.equal(r.updated, first.signals.length);
+  const after = await store.get(keys.signals(D), { type: 'json' });
+  assert.ok(after.signals.every((s) => s.flags.includes('更新')));
+  assert.deepEqual(after.dataQuality.missingSources, []);
+  // 再跑一次：已沒有缺的來源 → 不動
+  const again = await scoreDay(D, { store, config: cfg, fetchImpl: zcoFetch, mode: 'fill', now: new Date('2026-12-11T15:50:00Z') });
+  assert.deepEqual([again.updated, again.added], [0, 0]);
+});

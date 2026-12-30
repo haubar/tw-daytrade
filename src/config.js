@@ -27,3 +27,15 @@ export const buildStockViewUrl = (code, nextday) => {
   }
   return `${STOCK_VIEW_BASE_URL}/?${q}`;
 };
+
+/**
+ * 三個站（原站首頁、隔日沖、驗證中心）與 stock_view K 線圖的共用導覽。
+ * 每一頁頁首的 SiteNav 都用這份清單，順序就是畫面上的順序。
+ * external：連到別的站（stock_view），同分頁開啟，對方頁首也有連回來的導覽。
+ */
+export const SITE_LINKS = [
+  { id: 'home', label: '首頁', href: '/' },
+  { id: 'nextday', label: '隔日沖', href: '/nextday.html' },
+  { id: 'validation', label: '驗證中心', href: '/validation.html' },
+  { id: 'chart', label: 'K 線圖表', href: `${STOCK_VIEW_BASE_URL}/`, external: true },
+];

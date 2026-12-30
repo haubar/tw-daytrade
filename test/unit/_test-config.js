@@ -1,7 +1,7 @@
 // src/utils/_test-config.js
 // 執行方式：node src/utils/_test-config.js
 
-import { buildStockViewUrl, STOCK_VIEW_BASE_URL } from '../../src/config.js';
+import { buildStockViewUrl, SITE_LINKS, STOCK_VIEW_BASE_URL } from '../../src/config.js';
 
 let passed = 0;
 let failed = 0;
@@ -50,6 +50,10 @@ assertEqual(
   `${STOCK_VIEW_BASE_URL}/?code=2451`,
   '沒有方向（不建議操作的股票）只帶代號'
 );
+
+assertEqual(SITE_LINKS.map((l) => l.id).join(','), 'home,nextday,validation,chart', '站群導覽四個連結、順序固定');
+assertEqual(SITE_LINKS.find((l) => l.id === 'chart').href, `${STOCK_VIEW_BASE_URL}/`, 'K 線圖表連到 stock_view');
+assertEqual(SITE_LINKS.filter((l) => l.external).length, 1, '只有 K 線圖表是外站');
 
 console.log(`\n測試結果：${passed} 通過, ${failed} 失敗`);
 process.exit(failed > 0 ? 1 : 0);

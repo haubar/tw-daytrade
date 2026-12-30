@@ -1,12 +1,9 @@
 <template>
   <main class="vc">
+    <SiteNav current="validation" class="vc-sitenav" />
     <header class="vc-head">
       <h1>驗證中心</h1>
       <p class="vc-lede">系統的每一個預測都會對答案。這一頁把全部的長期成績放在一起，用同一種方式比較。</p>
-      <nav class="vc-nav">
-        <a href="/">← 回首頁</a>
-        <a href="/nextday.html">隔日沖清單</a>
-      </nav>
     </header>
 
     <p v-if="loading" class="vc-note" role="status">讀取中…</p>
@@ -117,6 +114,7 @@
 </template>
 
 <script setup>
+import SiteNav from '../components/SiteNav.vue';
 import { computed, onMounted, ref } from 'vue';
 import MonthlyBars from './components/MonthlyBars.vue';
 import {

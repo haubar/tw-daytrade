@@ -1,4 +1,5 @@
 <script setup>
+import SiteNav from '../components/SiteNav.vue';
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import StatusBar from '../components/StatusBar.vue';
 import WatchlistPanel from '../components/WatchlistPanel.vue';
@@ -106,6 +107,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
     <BackfillControlView v-if="currentView === 'backfill-control'" @close="currentView = 'dashboard'" />
 
     <main v-else class="mx-auto w-full max-w-[1240px]">
+      <SiteNav current="home" class="mb-3 text-paper" />
       <template v-if="isLoading">
         <div class="mx-auto max-w-xl py-20 text-center">
           <div class="mb-4 text-3xl text-gold" aria-hidden="true">⌁</div>
@@ -125,7 +127,6 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
             <a class="hover:text-paper" href="#sectors">板塊</a>
             <a class="hover:text-paper" href="#screening">篩選</a>
             <a class="hover:text-paper" href="#watchlists">觀察榜</a>
-            <a class="font-bold text-gold hover:text-paper" href="/validation.html">驗證中心</a>
           </nav>
         </div>
 

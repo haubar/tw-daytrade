@@ -29,6 +29,12 @@ export const buildStockViewUrl = (code, nextday) => {
 };
 
 /**
+ * 個股籌碼頁（MoneyDJ 提供給券商的同款頁面）。2026-12-30 富邦那套整站停了（HTTP 410），
+ * 改連永豐金的同款頁。舊訊號檔裡存的 fubonUrl 還是富邦網址，所以畫面一律用這裡組，不讀 fubonUrl。
+ */
+export const stockChipUrl = (code) => `https://stockchannelnew.sinotrade.com.tw/z/zc/zco/zco_${encodeURIComponent(String(code))}.djhtm`;
+
+/**
  * 三個站（原站首頁、隔日沖、驗證中心）與 stock_view K 線圖的共用導覽。
  * 每一頁頁首的 SiteNav 都用這份清單，順序就是畫面上的順序。
  * external：連到別的站（stock_view），同分頁開啟，對方頁首也有連回來的導覽。

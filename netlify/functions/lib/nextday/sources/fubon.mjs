@@ -11,7 +11,54 @@
 // - 單位：c=E 張數；c=B 金額（仟元）。
 // - 日期：d=1 近一日；e=YYYY-M-D&f=YYYY-M-D 指定區間（實測可回補到 2025 年）。
 
-export const FUBON_HOST = 'https://fubon-ebrokerdj.fbs.com.tw';
+// 這套頁面是 MoneyDJ 提供給各家券商的同一份內容。2026-12-30 富邦（fubon-ebrokerdj.fbs.com.tw）整站回 HTTP 410，
+// 改用其他券商的同款頁面（實測內容、格式與富邦完全相同），依序備援；富邦放最後，萬一它恢復還能用。
+export const FUBON_HOSTS = [
+  'https://stockchannelnew.sinotrade.com.tw',
+  'https://concords.moneydj.com',
+  'https://kgieworld.moneydj.com',
+  'https://djinfo.cathaysec.com.tw',
+  'https://newjust.masterlink.com.tw',
+  'https://fubon-ebrokerdj.fbs.com.tw',
+];
+/** 組網址用的主要站；實際抓取時 djFetch 會在失敗時換下一個站。 */
+export const FUBON_HOST = FUBON_HOSTS[0];
+
+// 上一次成功的站，之後的請求先試它（同一次函式執行內有效）
+let preferredHost = FUBON_HOST;
+
+/**
+ * 抓 MoneyDJ 頁面：網址用 FUBON_HOST 組，失敗（HTTP 非 2xx 或連線錯誤）就換下一個站重試。
+ * 逾時不換站：逾時通常代表對方慢，連換五個站會超過排程函式的 30 秒上限。
+ */
+export async function djFetch(url, { fetchImpl = fetch, timeoutMs }) {
+  const path = url.startsWith(FUBON_HOST) ? url.slice(FUBON_HOST.length) : null;
+  if (path == null) return fetchImpl(url, djInit(timeoutMs));
+  const order = [preferredHost, ...FUBON_HOSTS.filter((h) => h !== preferredHost)];
+  let last;
+  for (const host of order) {
+    try {
+      const res = await fetchImpl(host + path, djInit(timeoutMs));
+      if (res.ok) { preferredHost = host; return res; }
+      last = res;
+    } catch (e) {
+      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') throw e;
+      last = e;
+    }
+  }
+  if (last instanceof Error) throw last;
+  return last;
+}
+
+function djInit(timeoutMs) {
+  return {
+    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
+    signal: AbortSignal.timeout(timeoutMs),
+  };
+}
+
+/** 測試用：把偏好站重設回第一個。 */
+export function resetDjHost() { preferredHost = FUBON_HOST; }
 
 /**
  * 組分點明細網址。分點代號原樣放入（可能是 9268 或 0037003700390063 這種 hex 形式）。
@@ -98,10 +145,7 @@ export function parseBranchPage(html) {
 /** 抓取並解析一個分點一日的明細。失敗時丟錯，由呼叫端決定是否繼續其他分點。 */
 export async function fetchBranchDaily({ a, b, unit = 'E', date }, { fetchImpl = fetch, timeoutMs = 15000 } = {}) {
   const url = buildBranchUrl({ a, b, unit, date });
-  const res = await fetchImpl(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(url, { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zgb0 HTTP ${res.status} (${url})`);
   const html = decodeBig5(new Uint8Array(await res.arrayBuffer()));
   return { url, html, ...parseBranchPage(html) };
@@ -180,10 +224,7 @@ export function parseMainForceRank(html) {
 }
 
 export async function fetchMainForceRank(market, date, { fetchImpl = fetch, timeoutMs = 15000 } = {}) {
-  const res = await fetchImpl(mainForceRankUrl(market), {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(mainForceRankUrl(market), { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zgk HTTP ${res.status}`);
   const parsed = parseMainForceRank(decodeBig5(new Uint8Array(await res.arrayBuffer())));
   if (parsed.monthDay !== date.slice(5)) throw new Error(`主力排行日期 ${parsed.monthDay} 與要求 ${date} 不同`);
@@ -211,10 +252,7 @@ export function parseZcoTotals(html) {
 }
 
 export async function fetchZcoTotals(code, fromIso, toIso, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
-  const res = await fetchImpl(buildZcoUrl(code, fromIso, toIso), {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(buildZcoUrl(code, fromIso, toIso), { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zco HTTP ${res.status}`);
   const r = parseZcoTotals(decodeBig5(new Uint8Array(await res.arrayBuffer())));
   if (r.lastDate !== toIso) throw new Error(`zco ${code} 最後更新日 ${r.lastDate} 與要求 ${toIso} 不同`);
@@ -243,10 +281,7 @@ export function parseZco0(html) {
 }
 
 export async function fetchZco0(params, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
-  const res = await fetchImpl(buildZco0Url(params), {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(buildZco0Url(params), { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zco0 HTTP ${res.status}`);
   const html = decodeBig5(new Uint8Array(await res.arrayBuffer()));
   if (!/單一券商歷史明細/.test(html)) throw new Error(`zco0 ${params.code}/${params.b} 頁面格式不符`);

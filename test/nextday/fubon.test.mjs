@@ -10,11 +10,11 @@ const fx = (name) => decodeBig5(readFileSync(fileURLToPath(new URL(`./fixtures/$
 test('buildBranchUrl：近一日與指定日期', () => {
   assert.equal(
     buildBranchUrl({ a: '9200', b: '9268' }),
-    'https://fubon-ebrokerdj.fbs.com.tw/z/zg/zgb/zgb0.djhtm?a=9200&b=9268&c=E&d=1',
+    'https://stockchannelnew.sinotrade.com.tw/z/zg/zgb/zgb0.djhtm?a=9200&b=9268&c=E&d=1',
   );
   assert.equal(
     buildBranchUrl({ a: '9200', b: '9268', unit: 'B', date: '2026-09-01' }),
-    'https://fubon-ebrokerdj.fbs.com.tw/z/zg/zgb/zgb0.djhtm?a=9200&b=9268&c=B&e=2026-9-1&f=2026-9-1',
+    'https://stockchannelnew.sinotrade.com.tw/z/zg/zgb/zgb0.djhtm?a=9200&b=9268&c=B&e=2026-9-1&f=2026-9-1',
   );
 });
 

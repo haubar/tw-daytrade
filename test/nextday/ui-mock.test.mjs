@@ -54,7 +54,7 @@ test('範例資料欄位與列舉值符合 SIGNAL_SCHEMA', () => {
       }
       if (s.riskLevel === 'high') assert.equal(s.position, 'none', `${s.code} 風險高應為 none`);
       if (s.riskLevel === 'medium') assert.notEqual(s.position, 'full', `${s.code} 風險中不可為 full`);
-      assert.match(s.fubonUrl, /^https:\/\/fubon-ebrokerdj\.fbs\.com\.tw\//);
+      assert.match(s.fubonUrl, /^https:\/\/[a-z0-9.-]+\/z\/zc\/zco\/zco_/);
     }
   }
 });

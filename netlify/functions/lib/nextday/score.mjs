@@ -175,8 +175,11 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
   const existingCodes = new Set((existing?.signals || []).map((s) => s.code));
   // 不完整：訊號本身標「資料不足」，或當時大盤資料不足（影響所有訊號）
   const marketIncomplete = (existing?.market?.flags || []).includes('資料不足');
-  const incomplete = new Set((existing?.signals || []).filter((s) => marketIncomplete || s.flags.includes('資料不足')).map((s) => s.code));
-  const targets = mode === 'fill' && existing ? pool.filter((p) => !existingCodes.has(p.stock.code) || incomplete.has(p.stock.code)) : pool;
+  // 計分當時缺的來源現在補齊了（例如分點晚到）：原有訊號都是缺資料算的，整天全部重算
+  const nowMissing = new Set(status.missing || []);
+  const sourcesFilled = mode === 'fill' && (existing?.dataQuality?.missingSources || []).some((id) => !nowMissing.has(id));
+  const incomplete = new Set((existing?.signals || []).filter((s) => marketIncomplete || sourcesFilled || s.flags.includes('資料不足')).map((s) => s.code));
+  const targets = mode === 'fill' && existing && !sourcesFilled ? pool.filter((p) => !existingCodes.has(p.stock.code) || incomplete.has(p.stock.code)) : pool;
 
   // 只看放空的股票（漲 3%～6%）：倒貨壓力沒到放空門檻就不會是 S2，先跳過，省下抓集中度的時間
   const s2Min = config.labels.s2PressureMin ?? config.labels.pressureHigh;
@@ -220,7 +223,8 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
 
   // 補算時原有訊號不改，只更新趨勢參考標籤（補上 20 日集中度）
   const recomputed = new Set(signals.map((s) => s.code));
-  const kept = mode === 'fill' && existing ? existing.signals.filter((s) => !recomputed.has(s.code)) : [];
+  // 全部重算時，重算後不再入選的舊訊號也拿掉（它們是缺資料時選出來的）
+  const kept = mode === 'fill' && existing && !sourcesFilled ? existing.signals.filter((s) => !recomputed.has(s.code)) : [];
   for (const s of kept) {
     const cached = await store.get(keys.part(date, `zco5-${s.code}`), { type: 'json' });
     s.trendTags = await tagsFor(s.code, cached?.pct ?? null);

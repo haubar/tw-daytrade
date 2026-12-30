@@ -14,10 +14,17 @@ export function collectGap(status) {
   return `缺 ${(status.missing || []).join('、') || '部分來源'}`;
 }
 
-/** 計分需不需要補：回傳原因字串；不需要回 null。 */
-export function scoreGap(day) {
+/**
+ * 計分需不需要補：回傳原因字串；不需要回 null。
+ * entry：索引裡這一天的收集結果。計分當時缺的來源後來補齊了，也要補算
+ * （2026-12-30 富邦整站 410：18:45 計分缺分點、0 檔，23:30 從備用站補齊，但 23:45 判斷不用補，清單一直是空的）。
+ */
+export function scoreGap(day, entry) {
   if (!day) return '當天還沒有訊號';
   if ((day.market?.flags || []).includes('資料不足')) return '大盤資料不足';
+  const stillMissing = new Set(entry?.missing || []);
+  const filled = (day.dataQuality?.missingSources || []).filter((id) => !stillMissing.has(id));
+  if (filled.length) return `計分後補齊 ${filled.join('、')}`;
   const n = (day.signals || []).filter((s) => (s.flags || []).includes('資料不足')).length;
   return n ? `${n} 檔訊號資料不足` : null;
 }
@@ -32,5 +39,5 @@ export async function checkCollect(store, date) {
 export async function checkScore(store, date) {
   const index = await store.get(keys.index, { type: 'json' });
   if (index?.dates?.[date]?.tradingDay !== true) return null;
-  return scoreGap(await store.get(keys.signals(date), { type: 'json' }));
+  return scoreGap(await store.get(keys.signals(date), { type: 'json' }), index.dates[date]);
 }

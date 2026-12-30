@@ -318,6 +318,7 @@ npm run test:visual:ui
 
 - 連結網址由 `src/config.js` 的 `STOCK_VIEW_BASE_URL` 集中設定，目前指向 `https://stock-vvv.netlify.app`
 - stock_view 那邊對應的改動：`src/App.vue` 新增 `applyQueryParamStock()`，在頁面載入時讀取網址的 `code`（或 `stock`，保留給之後可能的相容性）參數，自動查詢
+- 站群導覽（2026-12-30）：首頁、隔日沖、驗證中心三頁頁首都有同一排導覽（`src/components/SiteNav.vue`，清單在 `src/config.js` 的 `SITE_LINKS`），第四項「K 線圖表」連到 stock_view；stock_view 頁首也有連回這三頁的連結，從隔日沖卡片連過去時還有「回隔日沖卡片」
 
 1. 把整個資料夾 push 到你的 GitHub repo
 2. Netlify 新建站台，連接該 repo，Build command / Publish directory 會自動讀 `netlify.toml`

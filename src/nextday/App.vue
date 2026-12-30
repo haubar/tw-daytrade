@@ -1,8 +1,8 @@
 <template>
   <main class="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-6">
+    <SiteNav current="nextday" class="mb-2" />
     <header class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <h1 class="font-display text-xl sm:text-2xl">隔日沖觀察清單</h1>
-      <a href="/validation.html" class="ml-auto text-sm underline">驗證中心</a>
       <Tag v-if="viewSample" v-tooltip.bottom="sampleReason" severity="warn" value="範例資料" />
       <Tag
         v-if="view === 'LIST' && day?.historical"
@@ -120,6 +120,7 @@
 </template>
 
 <script setup>
+import SiteNav from '../components/SiteNav.vue';
 import { computed, nextTick, onMounted, provide, reactive, ref, watch } from 'vue';
 import MarketPanel from './components/MarketPanel.vue';
 import SignalList from './components/SignalList.vue';

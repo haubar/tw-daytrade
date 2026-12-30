@@ -56,7 +56,7 @@ a { color: var(--accent); }
 .vc { max-width: 960px; margin: 0 auto; padding: 20px 14px 48px; }
 .vc-head h1 { margin: 0; font-size: 1.6rem; }
 .vc-lede { margin: 4px 0 8px; color: var(--text-secondary); }
-.vc-nav { display: flex; gap: 16px; font-size: 0.9rem; }
+.vc-sitenav { margin-bottom: 10px; }
 .vc-note { color: var(--text-secondary); font-size: 0.875rem; margin: 6px 0; }
 .vc-box { padding: 12px; border: 1px dashed var(--border); border-radius: 8px; }
 .vc-error { color: var(--text-primary); background: var(--warn-bg); border-left: 4px solid var(--warn-border); padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; }

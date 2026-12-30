@@ -48,7 +48,7 @@
     </div>
 
     <p v-if="dataQuality?.missingSources?.length" class="mt-2 text-xs text-gold">
-      缺少資料來源：{{ dataQuality.missingSources.join('、') }}
+      計分當時缺少資料來源：{{ dataQuality.missingSources.map(sourceLabel).join('、') }}
     </p>
     <details v-if="notes.length" class="mt-2 text-xs text-mute">
       <summary class="cursor-pointer">資料備註（{{ notes.length }}）：部分數字沒抓到，相關因子會標「缺」</summary>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup>
+import { sourceLabel } from '../lib/sources.js';
 import { computed, ref } from 'vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';

@@ -31,3 +31,14 @@ test('今天：分點 19:00 後還缺算抓不到，融資券算還沒公布；�
   a = sourceAlert('2026-12-29', e, at('10:00'));
   assert.equal(a.pending.length, 0);
 });
+
+test('backupNote：列出用了哪個備用站、哪些來源；沒用備用站回 null', async () => {
+  const { backupNote } = await import('../../src/nextday/lib/sources.js');
+  assert.equal(backupNote({ backup: [] }), null);
+  assert.equal(backupNote(undefined), null);
+  const n = backupNote({
+    backup: [{ id: 'branch-9200-9268', host: 'https://stockchannelnew.sinotrade.com.tw' }, { id: 'twseMainForceRank', host: 'https://stockchannelnew.sinotrade.com.tw' }],
+    signals: { zcoBackupHosts: ['https://concords.moneydj.com'] },
+  });
+  assert.deepEqual(n, { hosts: ['永豐金', '康和'], labels: ['分點 凱基-台北', '上市主力排行'], concentration: true });
+});

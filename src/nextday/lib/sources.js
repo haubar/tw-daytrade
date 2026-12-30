@@ -59,3 +59,26 @@ export function sourceAlert(date, entry, now = new Date()) {
     noSignals: entry.signals?.count === 0,
   };
 }
+
+// 與 netlify/functions/lib/nextday/sources/fubon.mjs 的 DJ_HOST_NAMES 相同（前端不引用後端檔）
+const HOST_NAMES = {
+  'https://fubon-ebrokerdj.fbs.com.tw': '富邦',
+  'https://stockchannelnew.sinotrade.com.tw': '永豐金',
+  'https://concords.moneydj.com': '康和',
+  'https://kgieworld.moneydj.com': '凱基',
+  'https://newjust.masterlink.com.tw': '元富',
+  'https://djinfo.cathaysec.com.tw': '國泰',
+};
+const hostName = (h) => HOST_NAMES[h] ?? h;
+
+/**
+ * 這一天有沒有資料是從備用站（其他券商的同款 MoneyDJ 頁面）抓的；沒有回 null。
+ * entry.backup：收集時改用備用站的來源；entry.signals.zcoBackupHosts：計分抓集中度時用到的備用站。
+ */
+export function backupNote(entry) {
+  const backup = Array.isArray(entry?.backup) ? entry.backup : [];
+  const zco = entry?.signals?.zcoBackupHosts ?? [];
+  if (!backup.length && !zco.length) return null;
+  const hosts = [...new Set([...backup.map((b) => b.host), ...zco])].map(hostName);
+  return { hosts, labels: backup.map((b) => sourceLabel(b.id)), concentration: zco.length > 0 };
+}

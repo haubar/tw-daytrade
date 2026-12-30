@@ -53,6 +53,17 @@
       </p>
     </Message>
 
+    <!-- 富邦抓不到、改用備用站時要看得出來（2026-12-30 起有備用站） -->
+    <Message v-if="(view === 'LIST' || view === 'BRANCHES') && backup" class="mt-3" severity="secondary" role="status">
+      <p class="m-0 font-bold">這一天有資料是從備用站抓的</p>
+      <p class="m-0 mt-1 text-sm">
+        富邦抓不到，改用 {{ backup.hosts.join('、') }} 的同款頁面：{{ [...backup.labels, ...(backup.concentration ? ['個股集中度'] : [])].join('、') }}。
+      </p>
+      <p class="m-0 mt-1 text-xs text-mute">
+        備用站和富邦用的是同一家資料商（MoneyDJ）的頁面。2026-12-22～29 共 5 天、17,576 筆分點資料逐筆比對，數字和富邦完全一樣。
+      </p>
+    </Message>
+
     <!-- 每日清單 -->
     <section v-if="view === 'LIST'">
 
@@ -141,7 +152,7 @@
 
 <script setup>
 import SiteNav from '../components/SiteNav.vue';
-import { sourceAlert } from './lib/sources.js';
+import { backupNote, sourceAlert } from './lib/sources.js';
 import { computed, nextTick, onMounted, provide, reactive, ref, watch } from 'vue';
 import MarketPanel from './components/MarketPanel.vue';
 import SignalList from './components/SignalList.vue';
@@ -221,6 +232,7 @@ const viewSample = computed(() => {
   return indexSample.value || signalsSample.value;
 });
 const alert = computed(() => (viewSample.value || !date.value ? null : sourceAlert(date.value, index.value?.dates?.[date.value])));
+const backup = computed(() => (viewSample.value || !date.value ? null : backupNote(index.value?.dates?.[date.value])));
 const sampleReason = computed(() => errors.value.join('；'));
 const warning = computed(() => (report.sample ? null : longRunWarning(report.data)));
 

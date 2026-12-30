@@ -18,14 +18,31 @@ export const FUBON_HOSTS = [
   'https://stockchannelnew.sinotrade.com.tw',
   'https://concords.moneydj.com',
   'https://kgieworld.moneydj.com',
-  'https://djinfo.cathaysec.com.tw',
   'https://newjust.masterlink.com.tw',
+  'https://djinfo.cathaysec.com.tw', // 2026-12-30 比對時偶爾抓不到，排最後
 ];
+/** 站台白話名稱（畫面上標「用了備用站」時用）。 */
+export const DJ_HOST_NAMES = {
+  'https://fubon-ebrokerdj.fbs.com.tw': '富邦',
+  'https://stockchannelnew.sinotrade.com.tw': '永豐金',
+  'https://concords.moneydj.com': '康和',
+  'https://kgieworld.moneydj.com': '凱基',
+  'https://newjust.masterlink.com.tw': '元富',
+  'https://djinfo.cathaysec.com.tw': '國泰',
+};
 /** 組網址用的主要站（富邦）；實際抓取時 djFetch 會在失敗時換備用站。 */
 export const FUBON_HOST = FUBON_HOSTS[0];
 
 // 上一次成功的站，之後的請求先試它（同一次函式執行內有效；下一次執行又從富邦開始）
 let preferredHost = FUBON_HOST;
+// 最近一次成功的站，以及上次 takeBackupHosts() 之後用過的備用站（記錄「這份資料從哪一站來」）
+let lastHost = null;
+const usedBackups = new Set();
+
+/** 最近一次成功抓取的站（例如 https://fubon-ebrokerdj.fbs.com.tw）。 */
+export function lastDjHost() { return lastHost; }
+/** 取出並清空：上次呼叫之後成功用過的備用站（不含富邦）。 */
+export function takeBackupHosts() { const out = [...usedBackups]; usedBackups.clear(); return out; }
 
 /**
  * 抓 MoneyDJ 頁面：網址用 FUBON_HOST（富邦）組，失敗（HTTP 非 2xx 或連線錯誤）就依序換備用站重試。
@@ -39,7 +56,12 @@ export async function djFetch(url, { fetchImpl = fetch, timeoutMs }) {
   for (const host of order) {
     try {
       const res = await fetchImpl(host + path, djInit(timeoutMs));
-      if (res.ok) { preferredHost = host; return res; }
+      if (res.ok) {
+        preferredHost = host;
+        lastHost = host;
+        if (host !== FUBON_HOST) usedBackups.add(host);
+        return res;
+      }
       last = res;
     } catch (e) {
       if (e?.name === 'TimeoutError' || e?.name === 'AbortError') {
@@ -62,7 +84,7 @@ function djInit(timeoutMs) {
 }
 
 /** 測試用：把偏好站重設回第一個。 */
-export function resetDjHost() { preferredHost = FUBON_HOST; }
+export function resetDjHost() { preferredHost = FUBON_HOST; lastHost = null; usedBackups.clear(); }
 
 /**
  * 組分點明細網址。分點代號原樣放入（可能是 9268 或 0037003700390063 這種 hex 形式）。

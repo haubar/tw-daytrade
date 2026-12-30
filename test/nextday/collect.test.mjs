@@ -182,3 +182,24 @@ test('buildMarket：20 日線資料不足時記 null', () => {
   assert.equal(m.taiexMa20, null);
   assert.equal(m.advancerRatio, 30);
 });
+
+test('collectDay：富邦 410 → 改抓備用站，記下是哪一站；富邦正常時不記 backup', async () => {
+  const { resetDjHost } = await import('../../netlify/functions/lib/nextday/sources/fubon.mjs');
+  resetDjHost();
+  const store = await seededStore();
+  const base = fakeFetch();
+  const fetchImpl = async (url) => (url.startsWith('https://fubon-ebrokerdj.fbs.com.tw') ? new Response('', { status: 410 }) : base(url));
+  const status = await collectDay(D, { store, branches: BRANCHES, config: CONFIG, fetchImpl, now: NOW, live: true });
+  assert.equal(status.complete, true);
+  assert.equal(status.sources['branch-9200-9268'].host, 'https://stockchannelnew.sinotrade.com.tw');
+  assert.deepEqual(status.backup.map((b) => b.id).sort(), ['branch-9200-9268', 'tpexMainForceRank', 'twseMainForceRank']);
+  const index = await store.get(keys.index, { type: 'json' });
+  assert.equal(index.dates[D].backup.length, 3);
+
+  resetDjHost();
+  const store2 = await seededStore();
+  const ok = await collectDay(D, { store: store2, branches: BRANCHES, config: CONFIG, fetchImpl: fakeFetch(), now: NOW, live: true });
+  assert.deepEqual(ok.backup, []);
+  assert.equal(ok.sources['branch-9200-9268'].host, 'https://fubon-ebrokerdj.fbs.com.tw');
+  resetDjHost();
+});

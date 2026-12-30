@@ -11,7 +11,80 @@
 // - 單位：c=E 張數；c=B 金額（仟元）。
 // - 日期：d=1 近一日；e=YYYY-M-D&f=YYYY-M-D 指定區間（實測可回補到 2025 年）。
 
-export const FUBON_HOST = 'https://fubon-ebrokerdj.fbs.com.tw';
+// 主要來源是富邦。這套頁面是 MoneyDJ 提供給各家券商的同一份內容；2026-12-30 富邦整站回 HTTP 410 時，
+// 實測下列券商的同款頁面內容、格式與富邦完全相同，當備用：富邦抓不到才依序改抓。
+export const FUBON_HOSTS = [
+  'https://fubon-ebrokerdj.fbs.com.tw',
+  'https://stockchannelnew.sinotrade.com.tw',
+  'https://concords.moneydj.com',
+  'https://kgieworld.moneydj.com',
+  'https://newjust.masterlink.com.tw',
+  'https://djinfo.cathaysec.com.tw', // 2026-12-30 比對時偶爾抓不到，排最後
+];
+/** 站台白話名稱（畫面上標「用了備用站」時用）。 */
+export const DJ_HOST_NAMES = {
+  'https://fubon-ebrokerdj.fbs.com.tw': '富邦',
+  'https://stockchannelnew.sinotrade.com.tw': '永豐金',
+  'https://concords.moneydj.com': '康和',
+  'https://kgieworld.moneydj.com': '凱基',
+  'https://newjust.masterlink.com.tw': '元富',
+  'https://djinfo.cathaysec.com.tw': '國泰',
+};
+/** 組網址用的主要站（富邦）；實際抓取時 djFetch 會在失敗時換備用站。 */
+export const FUBON_HOST = FUBON_HOSTS[0];
+
+// 上一次成功的站，之後的請求先試它（同一次函式執行內有效；下一次執行又從富邦開始）
+let preferredHost = FUBON_HOST;
+// 最近一次成功的站，以及上次 takeBackupHosts() 之後用過的備用站（記錄「這份資料從哪一站來」）
+let lastHost = null;
+const usedBackups = new Set();
+
+/** 最近一次成功抓取的站（例如 https://fubon-ebrokerdj.fbs.com.tw）。 */
+export function lastDjHost() { return lastHost; }
+/** 取出並清空：上次呼叫之後成功用過的備用站（不含富邦）。 */
+export function takeBackupHosts() { const out = [...usedBackups]; usedBackups.clear(); return out; }
+
+/**
+ * 抓 MoneyDJ 頁面：網址用 FUBON_HOST（富邦）組，失敗（HTTP 非 2xx 或連線錯誤）就依序換備用站重試。
+ * 逾時不在同一次請求內換站（連試好幾個站會超過排程函式的 30 秒上限），但下一次請求會從下一個站開始。
+ */
+export async function djFetch(url, { fetchImpl = fetch, timeoutMs }) {
+  const path = url.startsWith(FUBON_HOST) ? url.slice(FUBON_HOST.length) : null;
+  if (path == null) return fetchImpl(url, djInit(timeoutMs));
+  const order = [preferredHost, ...FUBON_HOSTS.filter((h) => h !== preferredHost)];
+  let last;
+  for (const host of order) {
+    try {
+      const res = await fetchImpl(host + path, djInit(timeoutMs));
+      if (res.ok) {
+        preferredHost = host;
+        lastHost = host;
+        if (host !== FUBON_HOST) usedBackups.add(host);
+        return res;
+      }
+      last = res;
+    } catch (e) {
+      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') {
+        // 這個站卡住：下一次請求改從下一個站開始，避免一直卡在同一個慢的站
+        preferredHost = FUBON_HOSTS[(FUBON_HOSTS.indexOf(host) + 1) % FUBON_HOSTS.length];
+        throw e;
+      }
+      last = e;
+    }
+  }
+  if (last instanceof Error) throw last;
+  return last;
+}
+
+function djInit(timeoutMs) {
+  return {
+    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
+    signal: AbortSignal.timeout(timeoutMs),
+  };
+}
+
+/** 測試用：把偏好站重設回第一個。 */
+export function resetDjHost() { preferredHost = FUBON_HOST; lastHost = null; usedBackups.clear(); }
 
 /**
  * 組分點明細網址。分點代號原樣放入（可能是 9268 或 0037003700390063 這種 hex 形式）。
@@ -98,10 +171,7 @@ export function parseBranchPage(html) {
 /** 抓取並解析一個分點一日的明細。失敗時丟錯，由呼叫端決定是否繼續其他分點。 */
 export async function fetchBranchDaily({ a, b, unit = 'E', date }, { fetchImpl = fetch, timeoutMs = 15000 } = {}) {
   const url = buildBranchUrl({ a, b, unit, date });
-  const res = await fetchImpl(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(url, { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zgb0 HTTP ${res.status} (${url})`);
   const html = decodeBig5(new Uint8Array(await res.arrayBuffer()));
   return { url, html, ...parseBranchPage(html) };
@@ -180,10 +250,7 @@ export function parseMainForceRank(html) {
 }
 
 export async function fetchMainForceRank(market, date, { fetchImpl = fetch, timeoutMs = 15000 } = {}) {
-  const res = await fetchImpl(mainForceRankUrl(market), {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(mainForceRankUrl(market), { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zgk HTTP ${res.status}`);
   const parsed = parseMainForceRank(decodeBig5(new Uint8Array(await res.arrayBuffer())));
   if (parsed.monthDay !== date.slice(5)) throw new Error(`主力排行日期 ${parsed.monthDay} 與要求 ${date} 不同`);
@@ -211,10 +278,7 @@ export function parseZcoTotals(html) {
 }
 
 export async function fetchZcoTotals(code, fromIso, toIso, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
-  const res = await fetchImpl(buildZcoUrl(code, fromIso, toIso), {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(buildZcoUrl(code, fromIso, toIso), { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zco HTTP ${res.status}`);
   const r = parseZcoTotals(decodeBig5(new Uint8Array(await res.arrayBuffer())));
   if (r.lastDate !== toIso) throw new Error(`zco ${code} 最後更新日 ${r.lastDate} 與要求 ${toIso} 不同`);
@@ -243,10 +307,7 @@ export function parseZco0(html) {
 }
 
 export async function fetchZco0(params, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
-  const res = await fetchImpl(buildZco0Url(params), {
-    headers: { 'User-Agent': 'Mozilla/5.0 (personal research; low frequency)' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+  const res = await djFetch(buildZco0Url(params), { fetchImpl, timeoutMs });
   if (!res.ok) throw new Error(`fubon zco0 HTTP ${res.status}`);
   const html = decodeBig5(new Uint8Array(await res.arrayBuffer()));
   if (!/單一券商歷史明細/.test(html)) throw new Error(`zco0 ${params.code}/${params.b} 頁面格式不符`);

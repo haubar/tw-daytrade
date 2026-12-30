@@ -33,6 +33,37 @@
         </span>
     </div>
 
+    <!-- 當天資料來源沒抓齊（2026-12-30 富邦整站 410 那次，畫面上看不出來） -->
+    <Message
+      v-if="(view === 'LIST' || view === 'BRANCHES') && alert"
+      class="mt-3"
+      :severity="alert.failed.length ? 'error' : 'info'"
+      role="status"
+    >
+      <p class="m-0 font-bold">
+        {{ alert.failed.length ? (alert.today ? '今天有資料來源抓不到' : '這一天有資料來源沒抓到') : '今天的資料還在陸續公布' }}
+      </p>
+      <p v-if="alert.failed.length" class="m-0 mt-1 text-sm">抓不到：{{ alert.failed.join('、') }}</p>
+      <p v-if="alert.pending.length" class="m-0 mt-1 text-sm">還沒公布：{{ alert.pending.join('、') }}</p>
+      <p class="m-0 mt-1 text-sm">
+        <template v-if="alert.branchMissing">少了分點資料，這天的訊號會變少或完全沒有<template v-if="alert.noSignals">（目前 0 檔）</template>。</template>
+        <template v-else>用到這些資料的分數會標「缺」。</template>
+        <template v-if="alert.today">晚上會再自動抓，最後一次在 23:30，抓到後清單會自動重算。</template>
+        <template v-else>這天的清單不完整，參考時要打折扣。</template>
+      </p>
+    </Message>
+
+    <!-- 富邦抓不到、改用備用站時要看得出來（2026-12-30 起有備用站） -->
+    <Message v-if="(view === 'LIST' || view === 'BRANCHES') && backup" class="mt-3" severity="secondary" role="status">
+      <p class="m-0 font-bold">這一天有資料是從備用站抓的</p>
+      <p class="m-0 mt-1 text-sm">
+        富邦抓不到，改用 {{ backup.hosts.join('、') }} 的同款頁面：{{ [...backup.labels, ...(backup.concentration ? ['個股集中度'] : [])].join('、') }}。
+      </p>
+      <p class="m-0 mt-1 text-xs text-mute">
+        備用站和富邦用的是同一家資料商（MoneyDJ）的頁面。2026-12-22～29 共 5 天、17,576 筆分點資料逐筆比對，數字和富邦完全一樣。
+      </p>
+    </Message>
+
     <!-- 每日清單 -->
     <section v-if="view === 'LIST'">
 
@@ -121,6 +152,7 @@
 
 <script setup>
 import SiteNav from '../components/SiteNav.vue';
+import { backupNote, sourceAlert } from './lib/sources.js';
 import { computed, nextTick, onMounted, provide, reactive, ref, watch } from 'vue';
 import MarketPanel from './components/MarketPanel.vue';
 import SignalList from './components/SignalList.vue';
@@ -199,6 +231,8 @@ const viewSample = computed(() => {
   if (view.value === 'PARAMS') return configSample.value;
   return indexSample.value || signalsSample.value;
 });
+const alert = computed(() => (viewSample.value || !date.value ? null : sourceAlert(date.value, index.value?.dates?.[date.value])));
+const backup = computed(() => (viewSample.value || !date.value ? null : backupNote(index.value?.dates?.[date.value])));
 const sampleReason = computed(() => errors.value.join('；'));
 const warning = computed(() => (report.sample ? null : longRunWarning(report.data)));
 

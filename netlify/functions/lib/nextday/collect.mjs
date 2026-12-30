@@ -11,7 +11,7 @@
 import { fetchJson } from './sources/http.mjs';
 import * as twse from './sources/twse.mjs';
 import * as tpex from './sources/tpex.mjs';
-import { fetchBranchDay, fetchMainForceRank } from './sources/fubon.mjs';
+import { FUBON_HOST, fetchBranchDay, fetchMainForceRank, lastDjHost } from './sources/fubon.mjs';
 import { NON_COMMON_INDUSTRY_CODES, industryName } from './industry.mjs';
 import { keys } from './store.mjs';
 import { toLite } from './strategies/trend.mjs';
@@ -83,7 +83,8 @@ async function runGroup(defs, opts) {
     const timeoutMs = opts.timeoutByGroup?.[def.group] ?? opts.timeoutMs;
     try {
       const data = await def.run({ ...opts, timeoutMs, pauseMs: pause });
-      out.push({ def, status: 'ok', data, ms: Date.now() - startedAt });
+      // 富邦這組同一組內依序執行，剛跑完的這個來源用的就是 lastDjHost()
+      out.push({ def, status: 'ok', data, ms: Date.now() - startedAt, ...(def.group === 'fubon' ? { host: lastDjHost() } : {}) });
     } catch (err) {
       out.push({ def, status: isNoData(err) ? 'nodata' : 'error', error: String(err?.message || err), ms: Date.now() - startedAt });
     }
@@ -285,7 +286,7 @@ export async function collectDay(date, { store, branches, config = {}, fetchImpl
       writes.push(store.setJSON(keys.part(date, r.def.id), data));
       await Promise.all(writes);
       const count = Array.isArray(data) ? data.length : data.rows?.length ?? data.quotes?.length ?? data.buy?.length ?? Object.keys(data).length;
-      sources[r.def.id] = { status: 'ok', fetchedAt, count, ms: r.ms, ...(data.malformed?.length ? { malformed: data.malformed.length } : {}) };
+      sources[r.def.id] = { status: 'ok', fetchedAt, count, ms: r.ms, ...(r.host ? { host: r.host } : {}), ...(data.malformed?.length ? { malformed: data.malformed.length } : {}) };
     } else {
       sources[r.def.id] = { status: r.status, fetchedAt, error: r.error, ms: r.ms, attempts: (sources[r.def.id]?.attempts || 0) + 1 };
     }
@@ -332,6 +333,8 @@ export async function collectDay(date, { store, branches, config = {}, fetchImpl
     tradingDay,
     complete: tradingDay === true && missing.length === 0 && companies.list.length > 0,
     missing: tradingDay === false ? [] : missing,
+    // 富邦抓不到、改用備用站（其他券商的同款 MoneyDJ 頁面）抓到的來源
+    backup: Object.entries(sources).filter(([, s]) => s.status === 'ok' && s.host && s.host !== FUBON_HOST).map(([id, s]) => ({ id, host: s.host })),
     companies: { status: companies.status, fetchedAt: companies.fetchedAt ?? null, error: companies.error ?? null },
     counts: { stocks: stocks.length, branchRows: branchRows.length },
     configVersion: config.version ?? null,
@@ -351,6 +354,7 @@ async function updateIndex(store, status) {
     tradingDay: status.tradingDay,
     complete: status.complete,
     missing: status.missing,
+    backup: status.backup,
     stocks: status.counts.stocks,
     branchRows: status.counts.branchRows,
     updatedAt: status.updatedAt,

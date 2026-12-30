@@ -11,7 +11,7 @@
 // - 只讀 T 日（含）以前的資料，不會用到未來資料。
 
 import { keys } from './store.mjs';
-import { fetchZcoTotals } from './sources/fubon.mjs';
+import { fetchZcoTotals, takeBackupHosts } from './sources/fubon.mjs';
 import { computeReplayRates } from './strategies/replay.mjs';
 import { loadSupplement, supplementLookup } from './gapfill.mjs';
 import { marketState } from './strategies/market.mjs';
@@ -112,6 +112,7 @@ async function pastS4(store, dates) {
 }
 
 export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial', now = new Date() }) {
+  takeBackupHosts(); // 清掉之前留下的紀錄，下面只算這一天計分用到的備用站
   const startedAt = Date.now();
   // 時限只給排程（30 秒上限）用；本機重建歷史不設時限，避免集中度因「超過時限」而缺值
   const deadline = mode !== 'historical' && config.score?.budgetMs ? startedAt + config.score.budgetMs : null;
@@ -237,7 +238,7 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
     signals: all,
     excluded,
     replay: Object.fromEntries([...replayRates].map(([id, r]) => [id, r])),
-    dataQuality: { missingSources: status.missing || [], notes, historyDays: { branches: branchHistory.length, stocks: stockHistory.length, trend: liteDays.filter((d) => d.lite).length } },
+    dataQuality: { missingSources: status.missing || [], zcoBackupHosts: takeBackupHosts(), notes, historyDays: { branches: branchHistory.length, stocks: stockHistory.length, trend: liteDays.filter((d) => d.lite).length } },
   };
   await store.setJSON(keys.signals(date), day);
 
@@ -251,6 +252,7 @@ export async function scoreDay(date, { store, config, fetchImpl, mode = 'initial
       s2: all.filter((s) => s.strategy === 'S2').length,
       backfilled: all.some((s) => s.backfilled),
       historical: day.historical,
+      ...(day.dataQuality.zcoBackupHosts.length ? { zcoBackupHosts: day.dataQuality.zcoBackupHosts } : {}),
     },
   };
   await store.setJSON(keys.index, idx);

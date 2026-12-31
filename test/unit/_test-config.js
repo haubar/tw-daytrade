@@ -51,7 +51,8 @@ assertEqual(
   '沒有方向（不建議操作的股票）只帶代號'
 );
 
-assertEqual(SITE_LINKS.map((l) => l.id).join(','), 'home,nextday,validation,chart', '站群導覽四個連結、順序固定');
+assertEqual(SITE_LINKS.map((l) => l.id).join(','), 'home,nextday,validation,surge,chart', '站群導覽五個連結、順序固定');
+assertEqual(SITE_LINKS.find((l) => l.id === 'surge').href, '/surge.html', '飆股連到 /surge.html');
 assertEqual(SITE_LINKS.find((l) => l.id === 'chart').href, `${STOCK_VIEW_BASE_URL}/`, 'K 線圖表連到 stock_view');
 assertEqual(SITE_LINKS.filter((l) => l.external).length, 1, '只有 K 線圖表是外站');
 

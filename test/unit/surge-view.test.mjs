@@ -80,7 +80,7 @@ test('重點：最強條件、新出現、一句話、離出場線', async () =>
   assert.equal(gapInfo({ ...p, exitGapPct: 5 }).level, 'low');
   assert.equal(gapInfo({ ...p, exitGapPct: 12 }).level, 'mid');
   assert.equal(gapInfo({ ...p, exitLine: null }).level, 'unknown');
-  assert.equal(stopText({ close: 100 }), '收盤跌破買進價 −10% 就賣（以今天收盤估約 90 元）');
+  assert.equal(stopText({ close: 100 }), '停損約 90 元');
 });
 
 test('處置股、注意股標記', async () => {

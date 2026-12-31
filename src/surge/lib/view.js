@@ -134,7 +134,7 @@ export function marketFlags(p, date) {
     out.push({
       kind: 'disposal',
       label: now ? `處置中 ${md(p.disposal.from)}～${md(p.disposal.to)}` : `${md(p.disposal.from)} 起處置`,
-      text: '處置期間分盤撮合（每 5 或 20 分鐘才成交一次），可能要先付款，買賣都比較難',
+      text: '處置股：過去平均不輸一般股，但將近一半會碰到停損；分盤撮合（每 5 或 20 分鐘才成交一次）、可能要先付款，不保證買得到、賣得掉',
     });
   }
   if (p.attention && !p.disposal) out.push({ kind: 'attention', label: '注意股', text: '再漲可能被列處置' });
@@ -143,13 +143,12 @@ export function marketFlags(p, date) {
 
 /**
  * 每張卡片的結論（依 config.verdicts 的回測分組）：chase 可以追／weak 優勢小／skip 別追。
- * 處置股（正在處置或即將處置）一律別追：分盤撮合買賣受限，這一點沒有回測。
+ * 處置股不影響結論，只在卡片上加警示（官方處置紀錄回測看不出報酬較差，但停損比例高、成交無法驗證）。
  * @returns {{ id: string, label: string, reason: string, level: object }}
  */
 export function verdictOf(p, v) {
   const lv = Object.fromEntries(v.levels.map((l) => [l.id, l]));
   const mk = (id, reason) => ({ id, label: lv[id].label, reason, level: lv[id] });
-  if (p.disposal) return mk('skip', '處置股買賣受限');
   if ((p.conditions ?? []).includes('limitUp')) {
     if ((p.limitUps10 ?? 0) >= v.skipMinLimitUps) return mk('skip', `已經 ${p.limitUps10} 根漲停，再追沒有優勢`);
     if (p.exitGapPct != null && p.exitGapPct <= v.chaseMaxGapPct) return mk('chase', `${p.limitUps10} 根漲停、還沒漲離均線太遠`);

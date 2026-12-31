@@ -99,7 +99,8 @@ test('卡片結論：可以追／優勢小／別追', async () => {
   assert.equal(verdictOf(lu, v).id, 'chase');
   assert.equal(verdictOf({ ...lu, exitGapPct: 18 }, v).id, 'weak');
   assert.equal(verdictOf({ ...lu, limitUps10: 4 }, v).id, 'skip');
-  assert.equal(verdictOf({ ...lu, disposal: { from: '2026-12-30', to: '2027-01-06' } }, v).id, 'skip');
+  // 處置股不影響結論，只加警示
+  assert.equal(verdictOf({ ...lu, disposal: { from: '2026-12-30', to: '2027-01-06' } }, v).id, 'chase');
   assert.equal(verdictOf({ conditions: ['breakout'], limitUps10: 1, exitGapPct: 5 }, v).id, 'weak');
   assert.equal(verdictOf({ conditions: ['breakout'], limitUps10: 1, exitGapPct: 5 }, v).label, '優勢小');
 });

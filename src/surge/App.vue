@@ -126,7 +126,7 @@
             <ul>
               <li><strong>漲停根數</strong>：10 個交易日內（含今天）漲 {{ cfg.limitUp.minPct }}% 以上的天數。<strong>2～3 根最好</strong>，<strong>{{ V.skipMinLimitUps }} 根以上</strong>之後平均是賠的。</li>
               <li><strong>離 10 日線</strong>：強勢連板 <strong>{{ V.chaseMaxGapPct }}% 以內 → 可以追</strong>，<strong>超過 → 優勢小</strong>。</li>
-              <li><strong>處置股 → 一律別追</strong>：分盤撮合、可能要先付款，買賣受限（<strong>這條沒回測</strong>）。</li>
+              <li><strong>處置股 → 只加警示，不影響結論</strong>：用官方處置紀錄回測（{{ V.disposalNote.n }} 次、{{ V.disposalNote.stocks }} 檔），平均 {{ fmtPct(V.disposalNote.avg, 1) }}，<strong>看不出比一般股差</strong>；但中位數 {{ fmtPct(V.disposalNote.median, 1) }}、<strong>{{ V.disposalNote.stoppedPct }}% 會碰到停損</strong>（一般股 {{ V.disposalNote.otherStoppedPct }}%），而且分盤撮合下<strong>買不買得到、賣不賣得掉沒辦法驗證</strong>。樣本少，<strong>自己判斷</strong>。</li>
               <li><strong>沒有「放空」</strong>：三組之後平均都還在漲，放空會賠。</li>
               <li><strong>排序</strong>：同一組裡，離 10 日線近的在前。</li>
             </ul>

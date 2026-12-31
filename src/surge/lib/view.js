@@ -115,10 +115,10 @@ export function gapInfo(p) {
   return { level: 'high', label, text: '漲離均線很遠，追高風險大' };
 }
 
-/** 停損價（以今天收盤估）：實際以隔天收盤買進價 × (1 − stopPct%) 為準。 */
+/** 停損價（以今天收盤估）：實際以隔天收盤買進價 × (1 − stopPct%) 為準；規則全文在頁面的「怎麼買、怎麼賣」。 */
 export function stopText(p, stopPct = 10) {
   if (p.close == null) return '';
-  return `收盤跌破買進價 −${stopPct}% 就賣（以今天收盤估約 ${fmtPrice(Math.round(p.close * (1 - stopPct / 100) * 100) / 100)} 元）`;
+  return `停損約 ${fmtPrice(Math.round(p.close * (1 - stopPct / 100) * 100) / 100)} 元`;
 }
 
 const md = (d) => `${Number(d.slice(5, 7))}/${d.slice(8, 10)}`;

@@ -106,7 +106,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
 
     <BackfillControlView v-if="currentView === 'backfill-control'" @close="currentView = 'dashboard'" />
 
-    <main v-else class="mx-auto w-full max-w-[1240px]">
+    <main v-else class="mx-auto w-full max-w-[1280px]">
       <SiteNav current="home" class="mb-3 text-paper" />
       <template v-if="isLoading">
         <div class="mx-auto max-w-xl py-20 text-center">

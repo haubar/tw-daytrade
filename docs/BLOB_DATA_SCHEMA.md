@@ -159,6 +159,16 @@
 
 目前 TPEx 法人資料仍是現有掃描流程查到的候選股資料，因此 `coverage.tpexIsCandidateOnly` 會標示為 `true`；不能把它解讀成完整上櫃市場法人涵蓋。
 
+## 5b. `nextday` store 的 `surge/`（飆股賭場）
+
+| key | 寫入者 | 內容 |
+|---|---|---|
+| `surge/index.json` | `nextday-surge` 排程、`scripts/surge-backfill.mjs` | `{ dates: ["YYYY-MM-DD", ...], latest, updatedAt }` |
+| `surge/day/{date}.json` | 同上 | 當天清單 `{ date, version, count, counts, picks[], computedAt }` |
+| `surge/track.json` | 同上 | 最近 30 個訊號日的後續表現 `{ from, to, summary, rows[], updatedAt }` |
+
+欄位與規則見 [docs/surge/README.md](surge/README.md)。只寫 `surge/` 底下，不改 nextday 其他資料。
+
 ## 6. 後續新增 Blob 資料時的要求
 
 法人歷史資料已完成第一版歸檔。後續若再新增其他資料，必須在寫入程式與本文件同一個變更中補上：

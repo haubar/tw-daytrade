@@ -312,13 +312,20 @@ npm run test:visual:ui
 
 **已知限制**：這份程式碼是在一個網路白名單受限的容器環境裡寫的，沒辦法下載 Playwright 的瀏覽器執行檔（`cdn.playwright.dev` 不在允許清單），所以設定檔跟測試案例本身雖然已經寫好、邏輯確認沒問題，但**基準截圖還沒有真的產生過**，需要你在本機或 CI（例如 GitHub Actions，那邊網路沒有限制）執行一次 `npm run test:visual:update` 才會有基準圖可以比對。**第一次產生基準圖之後，務必人工打開 `test/visual/**/*-snapshots/` 裡的圖檔看過一次**，確認畫面真的長得對，而不是無條件相信它——截圖比對只能抓「跟基準圖不一樣」，沒辦法幫你判斷「基準圖本身有沒有問題」。
 
+## 飆股賭場（/surge.html）
+
+每天收盤後挑出可能飆起來的股票，直接給「可以追／優勢小／別追」結論，用在波段（幾天到幾週）。只用每日收盤資料；買賣規則是「隔天收盤買（鎖漲停買不到就放棄）、第 10 個交易日收盤賣、收盤跌 10% 停損」。頁面上的數字都是過去資料的推算，基準寫在頁面「數字的基準」區。
+
+- 完整說明（條件、結論、買賣規則、數字基準、處置股、資料流程、Blob、API、回補、測試、決策紀錄）：[docs/surge/README.md](docs/surge/README.md)
+- 設定：`config/surge.json`；計算：`netlify/functions/lib/surge/`；排程：`netlify/functions/nextday-surge.mjs`；API：`netlify/functions/surge-data.mjs`；回補：`scripts/surge-backfill.mjs`；前端：`src/surge/`
+
 ## 跟 stock_view 的整合
 
 觀察榜裡每一檔股票的代碼／名稱現在是連到 [stock_view](https://github.com/haubar/stock_view)（另一個股市觀測站，看歷史K線、均線用）的外部連結，新分頁開啟，帶上 `?code=股票代碼` 參數，stock_view 那邊會自動帶入搜尋框並觸發查詢，不用使用者自己再手動輸入一次。
 
 - 連結網址由 `src/config.js` 的 `STOCK_VIEW_BASE_URL` 集中設定，目前指向 `https://stock-vvv.netlify.app`
 - stock_view 那邊對應的改動：`src/App.vue` 新增 `applyQueryParamStock()`，在頁面載入時讀取網址的 `code`（或 `stock`，保留給之後可能的相容性）參數，自動查詢
-- 站群導覽（2026-12-30）：首頁、隔日沖、驗證中心三頁頁首都有同一排導覽（`src/components/SiteNav.vue`，清單在 `src/config.js` 的 `SITE_LINKS`），第四項「K 線圖表」連到 stock_view；stock_view 頁首也有連回這三頁的連結，從隔日沖卡片連過去時還有「回隔日沖卡片」
+- 站群導覽（2026-12-30，2027-01-01 改膠囊樣式）：首頁、隔日沖、驗證中心、飆股賭場四頁頁首都有同一排導覽（`src/components/SiteNav.vue`，清單在 `src/config.js` 的 `SITE_LINKS`），最後一項「K 線圖表」連到 stock_view；stock_view 頁首也有同樣樣式、連回這四頁的導覽，從隔日沖卡片連過去時還有「回隔日沖卡片」
 
 1. 把整個資料夾 push 到你的 GitHub repo
 2. Netlify 新建站台，連接該 repo，Build command / Publish directory 會自動讀 `netlify.toml`

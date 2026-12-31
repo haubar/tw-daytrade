@@ -62,56 +62,72 @@
 
         <div v-else>
           <div class="sg-focus" role="status">
-            <p class="sg-focus-main">今天<strong>新出現 {{ newPicks.length }} 檔</strong><template v-if="newPicks.length">，其中 {{ newPicks.filter((p) => exitRisk(p).level !== 'high').length }} 檔離出場線不遠</template><template v-if="newPicks.some((p) => p.disposal)">，{{ newPicks.filter((p) => p.disposal).length }} 檔是處置股</template>。</p>
-            <p class="sg-focus-sub">回測只算「第一次出現」那天買進，所以先看新出現的；之前就出現過的可能已經漲一段，放在下面收起來。</p>
+            <p class="sg-focus-main">
+              <template v-for="(g, k) in groups" :key="g.id"><template v-if="k">、</template><span :class="`sg-fc v-${g.id}`">{{ g.label }} <strong class="sg-num">{{ g.picks.length }}</strong> 檔</span></template>
+            </p>
+            <p class="sg-focus-sub">結論是照過去兩年同類股票的成績分的，判斷條件寫在下面「怎麼判斷」。<strong>沒有一組適合放空</strong>：就算漲停 4 根以上，之後 10～20 天平均還是上漲，放空會賠。</p>
           </div>
 
-          <h3 class="sg-group-title">今天新出現 <span class="sg-num">{{ newPicks.length }}</span></h3>
-          <p v-if="!newPicks.length" class="sg-note sg-box">今天沒有新出現的股票。</p>
-          <div v-else class="sg-cards">
-          <article v-for="p in newPicks" :key="p.code" class="sg-card" :class="[`tier-${bestCondition(p, cmap)?.no}`, `risk-${exitRisk(p).level}`]">
-            <header class="sg-card-head">
-              <span class="sg-tier">{{ bestCondition(p, cmap)?.mark }} {{ bestCondition(p, cmap)?.name }}</span>
-              <span v-if="p.conditions.length > 1" class="sg-also">也符合 {{ badgesOf(p, cmap).slice(1).map((b) => b.mark).join('') }}</span>
-              <span v-for="f in marketFlags(p, day.date)" :key="f.kind" class="sg-flag" :class="`is-${f.kind}`" :title="f.text">{{ f.label }}</span>
-            </header>
-            <div class="sg-card-main">
-              <h4><span class="sg-code">{{ p.code }}</span> {{ p.name }}</h4>
-              <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
+          <section class="sg-howto" aria-labelledby="sg-howto-title">
+            <h3 id="sg-howto-title">怎麼判斷「可以追」還是「別追」</h3>
+            <p>先看股票符合哪個條件（①②③，條件內容在上面「三個條件是什麼？」），再照下表分成四種結論。表裡的數字是 {{ bt.from }}～{{ bt.to }} 名單上每一天、每一檔的成績：{{ bt.entry }}，收盤跌破 {{ cfg.exit.maDays }} 日線就賣，最多抱 {{ cfg.exit.maxDays }} 個交易日，已扣成本 {{ cfg.exit.costPct }}%。</p>
+            <div class="sg-scroll" tabindex="0" role="region" aria-label="判斷條件表">
+              <table class="sg-table">
+                <thead>
+                  <tr><th scope="col">結論</th><th scope="col">判斷條件</th><th scope="col">過去次數</th><th scope="col">出場平均</th><th scope="col">賺的比例</th><th v-for="y in years" :key="y" scope="col">{{ y }}</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="l in V.levels" :key="l.id" :class="`v-${l.id}`">
+                    <th scope="row"><span class="sg-verdict">{{ l.label }}</span></th>
+                    <td class="sg-wrap">{{ l.rule }}</td>
+                    <td class="sg-num">{{ l.n.toLocaleString('en-US') }}</td>
+                    <td class="sg-num" :class="tone(l.exitAvg)">{{ fmtPct(l.exitAvg, 1) }}</td>
+                    <td class="sg-num">{{ l.winRate }}%</td>
+                    <td v-for="y in years" :key="y" class="sg-num" :class="tone(l.byYear?.[y])">{{ fmtPct(l.byYear?.[y], 1) }}</td>
+                  </tr>
+                  <tr class="is-ref"><th scope="row">對照</th><td class="sg-wrap">不挑條件、隨便買成交量夠大的股票</td><td class="sg-num">—</td><td class="sg-num is-down">{{ fmtPct(baseline.exitAvg, 1) }}</td><td class="sg-num">{{ baseline.exitWinRate }}%</td><td v-for="y in years" :key="y" class="sg-num" :class="tone(baseline.byYear?.[y])">{{ fmtPct(baseline.byYear?.[y], 1) }}</td></tr>
+                </tbody>
+              </table>
             </div>
-            <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
-            <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
-            <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong>　{{ exitRisk(p).text }}</p>
-            <div class="sg-card-links">
-              <a :href="buildStockViewUrl(p.code)">K 線圖</a>
-              <a v-if="p.onNextday" :href="`/nextday.html#nd-card-${p.code}`">隔日沖卡片</a>
-            </div>
-          </article>
-          </div>
+            <ul>
+              <li><strong>漲停根數</strong>：算今天往前 10 個交易日（含今天）漲 {{ cfg.limitUp.minPct }}% 以上的天數。2～3 根最好；{{ V.skipMinLimitUps }} 根以上之後平均只打平。</li>
+              <li><strong>離出場線</strong>：今天收盤離 {{ cfg.exit.maDays }} 日線多遠，也就是「看錯的話要跌多少才會出場」。強勢連板在 {{ V.chaseMaxGapPct }}% 以內算「可以追」，超過算「小量追」。</li>
+              <li><strong>處置股一律「別追」</strong>：處置期間分盤撮合、可能要先付款，買賣受限。這一條是交易限制的考量，<strong>沒有回測</strong>。</li>
+              <li><strong>沒有「該放空」這一級</strong>：四組之後 10～20 天平均都還在漲，連「別追」那組也是，放空會賠。</li>
+              <li>同一組裡，離出場線近的排前面，再來是量比較大的。</li>
+            </ul>
+          </section>
 
-          <details v-if="oldPicks.length" class="sg-old">
-            <summary>之前就出現過 {{ oldPicks.length }} 檔（可能已經漲一段，回測不算這些）</summary>
-            <div class="sg-cards">
-          <article v-for="p in oldPicks" :key="p.code" class="sg-card" :class="[`tier-${bestCondition(p, cmap)?.no}`, `risk-${exitRisk(p).level}`]">
-            <header class="sg-card-head">
-              <span class="sg-tier">{{ bestCondition(p, cmap)?.mark }} {{ bestCondition(p, cmap)?.name }}</span>
-              <span v-if="p.conditions.length > 1" class="sg-also">也符合 {{ badgesOf(p, cmap).slice(1).map((b) => b.mark).join('') }}</span>
-              <span v-for="f in marketFlags(p, day.date)" :key="f.kind" class="sg-flag" :class="`is-${f.kind}`" :title="f.text">{{ f.label }}</span>
-            </header>
-            <div class="sg-card-main">
-              <h4><span class="sg-code">{{ p.code }}</span> {{ p.name }}</h4>
-              <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
-            </div>
-            <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
-            <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
-            <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong>　{{ exitRisk(p).text }}</p>
-            <div class="sg-card-links">
-              <a :href="buildStockViewUrl(p.code)">K 線圖</a>
-              <a v-if="p.onNextday" :href="`/nextday.html#nd-card-${p.code}`">隔日沖卡片</a>
-            </div>
-          </article>
-            </div>
-          </details>
+          <section v-for="g in groups" :key="g.id" class="sg-group" :class="`v-${g.id}`" :aria-labelledby="`sg-g-${g.id}`">
+            <component :is="g.id === 'skip' ? 'details' : 'div'" :open="g.id === 'skip' ? false : undefined">
+              <component :is="g.id === 'skip' ? 'summary' : 'div'" class="sg-group-head">
+                <h3 :id="`sg-g-${g.id}`"><span class="sg-verdict">{{ g.label }}</span> {{ g.picks.length }} 檔</h3>
+                <p class="sg-group-rule">{{ g.level.rule }}。過去 {{ g.level.n.toLocaleString('en-US') }} 次，照規則出場平均 <strong :class="tone(g.level.exitAvg)">{{ fmtPct(g.level.exitAvg, 1) }}</strong>、賺的比例 {{ g.level.winRate }}%。</p>
+              </component>
+              <p v-if="!g.picks.length" class="sg-note">今天沒有。</p>
+              <div v-else class="sg-cards">
+              <article v-for="p in g.picks" :key="p.code" class="sg-card" :class="[`v-${g.id}`, `risk-${exitRisk(p).level}`]">
+                <header class="sg-card-head">
+                  <span class="sg-verdict">{{ verdictOf(p, V).label }}</span>
+                  <span class="sg-tier">{{ bestCondition(p, cmap)?.mark }} {{ bestCondition(p, cmap)?.name }}</span>
+                  <span v-for="f in marketFlags(p, day.date)" :key="f.kind" class="sg-flag" :class="`is-${f.kind}`" :title="f.text">{{ f.label }}</span>
+                </header>
+                <div class="sg-card-main">
+                  <h4><span class="sg-code">{{ p.code }}</span> {{ p.name }}</h4>
+                  <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
+                </div>
+                <p class="sg-why">為什麼：{{ verdictOf(p, V).reason }}</p>
+                <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
+                <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
+                <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong>　{{ exitRisk(p).text }}</p>
+                <div class="sg-card-links">
+                  <a :href="buildStockViewUrl(p.code)">K 線圖</a>
+                  <a v-if="p.onNextday" :href="`/nextday.html#nd-card-${p.code}`">隔日沖卡片</a>
+                </div>
+              </article>
+              </div>
+            </component>
+          </section>
         </div>
       </template>
     </section>
@@ -234,7 +250,7 @@ import { computed, onMounted, ref } from 'vue';
 import cfg from '../../config/surge.json';
 import { buildStockViewUrl } from '../config.js';
 import {
-  STATUS, badgesOf, bestCondition, conditionMap, exitRisk, filterBy, fmtPct, fmtPrice, headline, isNewPick, marketFlags, pickDate, tone, trackReturnText,
+  STATUS, badgesOf, bestCondition, conditionMap, exitRisk, filterBy, fmtPct, fmtPrice, headline, marketFlags, verdictOf, pickDate, tone, trackReturnText,
 } from './lib/view.js';
 
 const API = '/.netlify/functions/surge-data';
@@ -318,10 +334,17 @@ onMounted(async () => {
 const datesDesc = computed(() => [...dates.value].reverse());
 const picks = computed(() => day.value?.picks ?? []);
 const shownPicks = computed(() => filterBy(picks.value, filter.value));
-const order = (p) => [(bestCondition(p, cmap)?.no ?? 9) + (p.disposal ? 0.5 : 0), { low: 0, mid: 1, high: 2, unknown: 3 }[exitRisk(p).level], -(p.volRatio ?? 0)];
-const byFocus = (a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
-const newPicks = computed(() => shownPicks.value.filter(isNewPick).sort(byFocus));
-const oldPicks = computed(() => shownPicks.value.filter((p) => !isNewPick(p)).sort(byFocus));
+const V = cfg.verdicts;
+const baseline = bt.rows.find((r) => r.id === 'baseline');
+const riskRank = { low: 0, mid: 1, high: 2, unknown: 3 };
+const groups = computed(() => V.levels.map((level) => ({
+  id: level.id,
+  label: level.label,
+  level,
+  picks: shownPicks.value
+    .filter((p) => verdictOf(p, V).id === level.id)
+    .sort((a, b) => riskRank[exitRisk(a).level] - riskRank[exitRisk(b).level] || (b.volRatio ?? 0) - (a.volRatio ?? 0)),
+})));
 const filters = computed(() => [
   { id: 'all', label: '全部', n: picks.value.length },
   ...conditions.map((c) => ({ id: c.id, label: `${cmap[c.id].mark} ${c.name}`, n: day.value?.counts?.[c.id] ?? filterBy(picks.value, c.id).length })),

@@ -209,3 +209,18 @@ details[open] > .sg-group-head h3::after { content: ''; }
 .sg-exit-help ul { margin: 4px 0; }
 .sg-help { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; margin: 0 6px 0 4px; border-radius: 50%; border: 1px solid var(--text-secondary); color: var(--text-secondary); font-size: 0.75rem; text-decoration: none; vertical-align: 1px; }
 .sg-help:hover, .sg-help:focus-visible { color: var(--accent); border-color: var(--accent); }
+
+/* 說明文字：粗體當關鍵字、短句、清單 */
+.sg-lede strong { color: var(--text-primary); }
+.sg-risk li { margin: 2px 0; }
+.sg-risk li strong, .sg-howto li > strong:first-child, .sg-exit-help li > strong:first-child, .sg-focus-sub li > strong:first-child { color: var(--text-primary); }
+.sg-focus-sub { margin: 6px 0 0; padding-left: 1.2em; list-style: disc; }
+.sg-focus-sub li { margin: 2px 0; }
+.sg-howto-intro { margin: 0 0 6px; padding-left: 1.2em; }
+.sg-howto li { margin: 4px 0; line-height: 1.65; }
+.sg-def { font-size: 1rem !important; margin: 2px 0 6px !important; }
+.sg-group-rule { line-height: 1.7; }
+.sg-group-rule strong { color: var(--text-primary); }
+.sg-why { display: flex; gap: 6px; align-items: baseline; }
+.sg-why-k { font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; flex: none; }
+.sg-glossary strong, .sg-rules strong, .sg-table strong { color: var(--text-primary); }

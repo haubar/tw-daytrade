@@ -3,17 +3,17 @@
     <SiteNav current="surge" class="sg-sitenav" />
     <header class="sg-head">
       <h1>飆股賭場 <span class="sg-h1-tag">波段</span></h1>
-      <p class="sg-lede">用每天收盤後的資料，找出符合 3 個回測有效條件的股票；這是波段（幾天到幾週）用的，不是當沖。</p>
+      <p class="sg-lede">每天<strong>收盤後</strong>，挑出可能飆起來的股票。用在<strong>波段（幾天到幾週）</strong>，<strong>不是當沖</strong>。</p>
     </header>
 
     <aside class="sg-risk" aria-labelledby="sg-risk-title">
       <h2 id="sg-risk-title"><span aria-hidden="true">⚠</span> 先看風險</h2>
       <ul>
-        <li>賺錢靠少數大漲股，照規則出場的勝率只有三成左右，多數時候是小賠出場。</li>
-        <li>買進後 20 天內，平均會先回檔 {{ drawdownRange }}，要撐得住才拿得到後面的漲幅。</li>
-        <li>連續漲停的股票，隔天可能根本買不到。</li>
-        <li>回測期間 {{ bt.from.slice(0, 4) }}～{{ bt.to.slice(0, 4) }} 整體偏多頭，空頭年效果可能變差。</li>
-        <li>這一頁只是篩選結果，不構成投資建議。</li>
+        <li><strong>勝率只有三成</strong>：賺錢靠少數大漲股，多數時候是小賠出場。</li>
+        <li><strong>會先回檔 {{ drawdownRange }}</strong>：買進後 20 天內平均會先跌這麼多，要撐得住。</li>
+        <li><strong>漲停可能買不到</strong>：連續漲停的股票，隔天常常掛不進去。</li>
+        <li><strong>空頭年可能失效</strong>：回測的 {{ bt.from.slice(0, 4) }}～{{ bt.to.slice(0, 4) }} 整體偏多頭。</li>
+        <li><strong>不是投資建議</strong>：這頁只是篩選結果。</li>
       </ul>
     </aside>
 
@@ -45,10 +45,10 @@
         <dl>
           <template v-for="c in conditions" :key="c.id">
             <dt>{{ cmap[c.id].mark }} {{ c.name }}</dt>
-            <dd>{{ c.rule }}</dd>
+            <dd v-html="richText(c.rule)"></dd>
           </template>
         </dl>
-        <p>同一檔股票可能同時符合好幾個條件（②一定也符合③）。標「新」的是 10 天內第一次符合，「持續」是前幾天就出現過。</p>
+        <p>同一檔可能<strong>同時符合好幾個</strong>條件（符合②就一定也符合③）。</p>
       </details>
 
       <p v-if="dayLoading" class="sg-note" role="status">讀取中…</p>
@@ -56,7 +56,7 @@
       <template v-else-if="day">
         <p class="sg-note">
           {{ day.date }} 共 {{ day.count }} 檔<template v-if="filter !== 'all'">，目前只看 {{ cmap[filter].mark }} {{ cmap[filter].name }}：{{ shownPicks.length }} 檔</template>。
-          每張卡片的「出場線」是什麼意思？<a href="#sg-exit-help">看說明</a>。
+          「出場線」是什麼？<a href="#sg-exit-help">看說明</a>
         </p>
         <p v-if="!shownPicks.length" class="sg-note sg-box">這一天沒有符合條件的股票。</p>
 
@@ -65,12 +65,18 @@
             <p class="sg-focus-main">
               <template v-for="(g, k) in groups" :key="g.id"><template v-if="k">、</template><span :class="`sg-fc v-${g.id}`">{{ g.label }} <strong class="sg-num">{{ g.picks.length }}</strong> 檔</span></template>
             </p>
-            <p class="sg-focus-sub">結論是照過去兩年同類股票的成績分的，判斷條件寫在下面「怎麼判斷」。<strong>沒有一組適合放空</strong>：就算漲停 4 根以上，之後 10～20 天平均還是上漲，放空會賠。</p>
+            <ul class="sg-focus-sub">
+              <li><strong>結論怎麼來</strong>：照過去兩年同類股票的成績分組，條件見下方<a href="#sg-howto-title">怎麼判斷</a>。</li>
+              <li><strong>沒有一組適合放空</strong>：連漲停 4 根以上的，之後 10～20 天平均還是漲。</li>
+            </ul>
           </div>
 
           <section class="sg-howto" aria-labelledby="sg-howto-title">
             <h3 id="sg-howto-title">怎麼判斷「可以追」還是「別追」</h3>
-            <p>先看股票符合哪個條件（①②③，條件內容在上面「三個條件是什麼？」），再照下表分成四種結論。表裡的數字是 {{ bt.from }}～{{ bt.to }} 名單上每一天、每一檔的成績：{{ bt.entry }}，收盤跌破 {{ cfg.exit.maDays }} 日線就賣，最多抱 {{ cfg.exit.maxDays }} 個交易日，已扣成本 {{ cfg.exit.costPct }}%。</p>
+            <ul class="sg-howto-intro">
+              <li><strong>怎麼看</strong>：先看股票符合哪個條件（①②③），再照下表給結論。</li>
+              <li><strong>表裡的數字</strong>：{{ bt.from }}～{{ bt.to }} 每天名單上每一檔，<strong>隔天收盤買、跌破出場線就賣</strong>，已扣成本 {{ cfg.exit.costPct }}%。</li>
+            </ul>
             <div class="sg-scroll" tabindex="0" role="region" aria-label="判斷條件表">
               <table class="sg-table">
                 <thead>
@@ -79,7 +85,7 @@
                 <tbody>
                   <tr v-for="l in V.levels" :key="l.id" :class="`v-${l.id}`">
                     <th scope="row"><span class="sg-verdict">{{ l.label }}</span></th>
-                    <td class="sg-wrap">{{ l.rule }}</td>
+                    <td class="sg-wrap" v-html="richText(l.rule)"></td>
                     <td class="sg-num">{{ l.n.toLocaleString('en-US') }}</td>
                     <td class="sg-num" :class="tone(l.exitAvg)">{{ fmtPct(l.exitAvg, 1) }}</td>
                     <td class="sg-num">{{ l.winRate }}%</td>
@@ -91,21 +97,21 @@
             </div>
             <div id="sg-exit-help" class="sg-exit-help">
               <h4>出場線是什麼</h4>
-              <p><strong>出場線＝最近 {{ cfg.exit.maDays }} 個交易日收盤價的平均（{{ cfg.exit.maDays }} 日線）。</strong>買進以後，只要哪一天<strong>收盤</strong>跌破這條線，就在當天收盤賣掉；盤中跌破但收盤站回來不算。</p>
+              <p class="sg-def"><strong>出場線 ＝ {{ cfg.exit.maDays }} 日線</strong>（最近 {{ cfg.exit.maDays }} 個交易日收盤價的平均）</p>
               <ul>
-                <li><strong>會跟著漲</strong>：股價往上走，平均也跟著往上，出場線就一路墊高，等於自動幫你把賺到的鎖住一部分。</li>
-                <li><strong>每天都會變</strong>：卡片上的價位是用今天收盤算的，明天收盤後要再看一次新的價位。</li>
-                <li><strong>最多抱 {{ cfg.exit.maxDays }} 個交易日</strong>：一直沒跌破，第 {{ cfg.exit.maxDays }} 天收盤也賣掉。</li>
-                <li><strong>離出場線 X%</strong>：今天收盤到出場線差多少。如果今天買、明天就轉弱，大約要賠這麼多才會觸發出場，所以數字越小，看錯時賠得越少。</li>
+                <li><strong>怎麼賣</strong>：哪天<strong>收盤</strong>跌破就賣；盤中跌破、收盤站回來不算。</li>
+                <li><strong>會跟著漲</strong>：股價漲，出場線也墊高，<strong>自動鎖住部分獲利</strong>。</li>
+                <li><strong>每天會變</strong>：卡片上的價位是<strong>今天收盤</strong>算的，明天要再看一次。</li>
+                <li><strong>最多抱 {{ cfg.exit.maxDays }} 天</strong>：一直沒跌破，第 {{ cfg.exit.maxDays }} 天收盤也賣。</li>
+                <li><strong>離出場線 X%</strong>：看錯時<strong>大約要賠這麼多</strong>才會出場，<strong>越小越安全</strong>。</li>
               </ul>
-              <p>上面所有回測成績都是照這個出場方法算的。</p>
             </div>
             <ul>
-              <li><strong>漲停根數</strong>：算今天往前 10 個交易日（含今天）漲 {{ cfg.limitUp.minPct }}% 以上的天數。2～3 根最好；{{ V.skipMinLimitUps }} 根以上之後平均只打平。</li>
-              <li><strong>離出場線</strong>（意思見上面「出場線是什麼」）：強勢連板在 {{ V.chaseMaxGapPct }}% 以內算「可以追」，超過算「小量追」。</li>
-              <li><strong>處置股一律「別追」</strong>：處置期間分盤撮合、可能要先付款，買賣受限。這一條是交易限制的考量，<strong>沒有回測</strong>。</li>
-              <li><strong>沒有「該放空」這一級</strong>：四組之後 10～20 天平均都還在漲，連「別追」那組也是，放空會賠。</li>
-              <li>同一組裡，離出場線近的排前面，再來是量比較大的。</li>
+              <li><strong>漲停根數</strong>：10 個交易日內（含今天）漲 {{ cfg.limitUp.minPct }}% 以上的天數。<strong>2～3 根最好</strong>，<strong>{{ V.skipMinLimitUps }} 根以上</strong>之後平均只打平。</li>
+              <li><strong>離出場線</strong>：強勢連板 <strong>{{ V.chaseMaxGapPct }}% 以內 → 可以追</strong>，<strong>超過 → 小量追</strong>。</li>
+              <li><strong>處置股 → 一律別追</strong>：分盤撮合、可能要先付款，買賣受限（<strong>這條沒回測</strong>）。</li>
+              <li><strong>沒有「放空」</strong>：四組之後平均都還在漲，放空會賠。</li>
+              <li><strong>排序</strong>：同一組裡，離出場線近的在前。</li>
             </ul>
           </section>
 
@@ -113,7 +119,7 @@
             <component :is="g.id === 'skip' ? 'details' : 'div'" :open="g.id === 'skip' ? false : undefined">
               <component :is="g.id === 'skip' ? 'summary' : 'div'" class="sg-group-head">
                 <h3 :id="`sg-g-${g.id}`"><span class="sg-verdict">{{ g.label }}</span> {{ g.picks.length }} 檔</h3>
-                <p class="sg-group-rule">{{ g.level.rule }}。過去 {{ g.level.n.toLocaleString('en-US') }} 次，照規則出場平均 <strong :class="tone(g.level.exitAvg)">{{ fmtPct(g.level.exitAvg, 1) }}</strong>、賺的比例 {{ g.level.winRate }}%。</p>
+                <p class="sg-group-rule"><span v-html="richText(g.level.rule)"></span><br>過去 <strong>{{ g.level.n.toLocaleString('en-US') }}</strong> 次・出場平均 <strong :class="tone(g.level.exitAvg)">{{ fmtPct(g.level.exitAvg, 1) }}</strong>・賺的比例 <strong>{{ g.level.winRate }}%</strong></p>
               </component>
               <p v-if="!g.picks.length" class="sg-note">今天沒有。</p>
               <div v-else class="sg-cards">
@@ -128,7 +134,7 @@
                   <h4><a class="sg-name" :href="buildStockViewUrl(p.code)" :aria-label="`${p.code} ${p.name}，開 K 線圖`"><span class="sg-code">{{ p.code }}</span> {{ p.name }}<span class="sg-name-icon" aria-hidden="true">↗</span></a></h4>
                   <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
                 </div>
-                <p class="sg-why">為什麼：{{ verdictOf(p, V).reason }}</p>
+                <p class="sg-why"><span class="sg-why-k">為什麼</span>{{ verdictOf(p, V).reason }}</p>
                 <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
                 <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
                 <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong><a class="sg-help" href="#sg-exit-help" aria-label="出場線是什麼">?</a>　{{ exitRisk(p).text }}</p>
@@ -175,13 +181,13 @@
         </table>
       </div>
       <dl class="sg-glossary">
-        <dt>次數</dt><dd>回測期間出現幾次訊號。同一檔同一條件 10 天內只算第一次。</dd>
-        <dt>20 天內曾漲 20%</dt><dd>買進後 20 個交易日內，最高曾經比買進價漲 20% 以上的比例（就是「飆股」的定義）。</dd>
-        <dt>20 天平均漲幅</dt><dd>買進後一直抱 20 個交易日，平均漲跌多少（沒扣成本）。</dd>
-        <dt>20 天內平均最大回檔</dt><dd>這 20 天裡，從買進價最多曾經跌掉多少的平均。數字越負，過程越驚險。</dd>
-        <dt>照規則出場平均</dt><dd>收盤跌破 {{ cfg.exit.maDays }} 日線就賣、最多抱 {{ cfg.exit.maxDays }} 天，每次平均賺賠多少（已扣成本）。</dd>
-        <dt>出場賺的比例</dt><dd>照規則出場後，有賺錢的次數占多少。</dd>
-        <dt>對照</dt><dd>不挑條件、所有成交量夠大的股票隨便買，用來比較條件有沒有用。</dd>
+        <dt>次數</dt><dd>出現幾次訊號（同一檔同一條件 <strong>10 天內只算一次</strong>）。</dd>
+        <dt>20 天內曾漲 20%</dt><dd>20 天內<strong>最高曾漲 20% 以上</strong>的比例，也就是<strong>「飆股」的定義</strong>。</dd>
+        <dt>20 天平均漲幅</dt><dd><strong>一直抱 20 天</strong>的平均漲跌（沒扣成本）。</dd>
+        <dt>20 天內平均最大回檔</dt><dd>20 天裡<strong>最多曾跌多少</strong>的平均，<strong>越負越驚險</strong>。</dd>
+        <dt>照規則出場平均</dt><dd><strong>照出場線賣</strong>，每次平均賺賠（已扣成本）。<strong>最重要的一欄</strong>。</dd>
+        <dt>出場賺的比例</dt><dd>照出場線賣，<strong>有賺錢</strong>的次數占多少。</dd>
+        <dt>對照</dt><dd><strong>隨便買</strong>的成績，用來比較條件有沒有用。</dd>
       </dl>
     </section>
 
@@ -258,7 +264,7 @@ import { computed, onMounted, ref } from 'vue';
 import cfg from '../../config/surge.json';
 import { buildStockViewUrl } from '../config.js';
 import {
-  STATUS, badgesOf, bestCondition, conditionMap, exitRisk, filterBy, fmtPct, fmtPrice, headline, marketFlags, verdictOf, pickDate, tone, trackReturnText,
+  STATUS, badgesOf, bestCondition, conditionMap, exitRisk, filterBy, fmtPct, fmtPrice, headline, marketFlags, richText, verdictOf, pickDate, tone, trackReturnText,
 } from './lib/view.js';
 
 const API = '/.netlify/functions/surge-data';

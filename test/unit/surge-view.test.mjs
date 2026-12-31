@@ -65,3 +65,18 @@ test('pickDate：網址指定且存在就用，否則最新', () => {
   assert.equal(pickDate(dates, null, null), '2026-12-31');
   assert.equal(pickDate([], null, null), null);
 });
+
+test('重點：最強條件、新出現、一句話、離出場線', async () => {
+  const { bestCondition, isNewPick, headline, exitRisk, conditionMap } = await import('../../src/surge/lib/view.js');
+  const cmap = conditionMap([{ id: 'limitUp', no: 1, name: '強勢連板' }, { id: 'breakout', no: 3, name: '多頭突破' }]);
+  const p = { conditions: ['breakout', 'limitUp'], newConditions: ['breakout'], limitUps10: 3, volRatio: 7.17, inst: null, trustNet3: 0, foreignNet3: -5, exitLine: 42.99, exitGapPct: 16.2 };
+  assert.equal(bestCondition(p, cmap).id, 'limitUp');
+  assert.equal(isNewPick(p), true);
+  assert.equal(isNewPick({ ...p, newConditions: [] }), false);
+  assert.equal(headline(p), '10 天 3 根漲停・量是平常 7.2 倍・法人沒有連買');
+  assert.equal(headline({ ...p, limitUps10: 1, volRatio: 12.4, inst: 'trust' }), '量是平常 12 倍・投信連 3 天買');
+  assert.equal(exitRisk(p).level, 'high');
+  assert.equal(exitRisk({ ...p, exitGapPct: 5 }).level, 'low');
+  assert.equal(exitRisk({ ...p, exitGapPct: 12 }).level, 'mid');
+  assert.equal(exitRisk({ ...p, exitLine: null }).level, 'unknown');
+});

@@ -1,0 +1,3133 @@
+{
+ "from": "2026-11-19",
+ "to": "2026-12-31",
+ "summary": {
+  "limitUp": {
+   "exited": 53,
+   "avg": -1.48,
+   "winRate": 24.53
+  },
+  "breakoutInst": {
+   "exited": 8,
+   "avg": -5.31,
+   "winRate": 25
+  },
+  "breakout": {
+   "exited": 30,
+   "avg": 1.54,
+   "winRate": 26.67
+  }
+ },
+ "rows": [
+  {
+   "date": "2026-12-31",
+   "code": "2480",
+   "name": "敦陽科",
+   "conditions": [
+    "limitUp",
+    "breakoutInst"
+   ],
+   "signalClose": 255.5,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "5403",
+   "name": "中菲",
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "signalClose": 118,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "6902",
+   "name": "GOGOLOOK",
+   "conditions": [
+    "breakoutInst"
+   ],
+   "signalClose": 194.5,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "3311",
+   "name": "閎暉",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 44.05,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "3022",
+   "name": "威強電",
+   "conditions": [
+    "breakoutInst"
+   ],
+   "signalClose": 111,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "1597",
+   "name": "直得",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 141.5,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "7547",
+   "name": "碩網",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 72.9,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "6922",
+   "name": "宸曜",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 261,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "6751",
+   "name": "智聯服務",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 89.5,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "6994",
+   "name": "富威電力",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 20,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "2451",
+   "name": "創見",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 309,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "6470",
+   "name": "宇智",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 61.9,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "3691",
+   "name": "碩禾",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 147,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "code": "2540",
+   "name": "愛山林",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 50,
+   "status": "waiting",
+   "entryDate": null,
+   "entryPrice": null,
+   "exitDate": null,
+   "returnPct": null,
+   "maxPct": null,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "3014",
+   "name": "聯陽",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 148.5,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 158.5,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "5353",
+   "name": "台林",
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "signalClose": 40.7,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 40.8,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "6902",
+   "name": "GOGOLOOK",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 177,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 194.5,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "3691",
+   "name": "碩禾",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 140.5,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 147,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "6241",
+   "name": "鑫永洋",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 28.05,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 25.4,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "3703",
+   "name": "欣陸",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 23.55,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 23.2,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "4953",
+   "name": "緯致",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 134,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 135.5,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "8374",
+   "name": "羅昇",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 79.8,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 81.8,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "6811",
+   "name": "宏碁資訊",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 316,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 342.5,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "2480",
+   "name": "敦陽科",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 232.5,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 255.5,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-30",
+   "code": "3029",
+   "name": "零壹",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 184.5,
+   "status": "holding",
+   "entryDate": "2026-12-31",
+   "entryPrice": 194,
+   "exitDate": null,
+   "returnPct": -0.6,
+   "maxPct": 0,
+   "days": 0,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "2033",
+   "name": "佳大",
+   "conditions": [
+    "limitUp",
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 85.9,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 79.2,
+   "exitDate": null,
+   "returnPct": -0.09,
+   "maxPct": 3.54,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "8431",
+   "name": "匯鑽科",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 51.7,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 52,
+   "exitDate": null,
+   "returnPct": -0.02,
+   "maxPct": 4.23,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "5483",
+   "name": "中美晶",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 163,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 161.5,
+   "exitDate": null,
+   "returnPct": 3.12,
+   "maxPct": 9.6,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "7823",
+   "name": "奧義賽博-KY創",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 149.5,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 164,
+   "exitDate": null,
+   "returnPct": 9.16,
+   "maxPct": 9.76,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "7819",
+   "name": "精誠金融",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 59.6,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 65.5,
+   "exitDate": null,
+   "returnPct": 9.32,
+   "maxPct": 9.92,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "6205",
+   "name": "詮欣",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 64.1,
+   "status": "exited",
+   "entryDate": "2026-12-30",
+   "entryPrice": 67,
+   "exitDate": "2026-12-31",
+   "returnPct": -10.15,
+   "maxPct": -0.15,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "2397",
+   "name": "友通",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 71.4,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 70.3,
+   "exitDate": null,
+   "returnPct": 0.11,
+   "maxPct": 3.84,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "8050",
+   "name": "廣積",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 78.5,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 78,
+   "exitDate": null,
+   "returnPct": -2.91,
+   "maxPct": 0.38,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-29",
+   "code": "3022",
+   "name": "威強電",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 102.5,
+   "status": "holding",
+   "entryDate": "2026-12-30",
+   "entryPrice": 101,
+   "exitDate": null,
+   "returnPct": 9.3,
+   "maxPct": 9.9,
+   "days": 1,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-28",
+   "code": "8071",
+   "name": "能率網通",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 18.75,
+   "status": "holding",
+   "entryDate": "2026-12-29",
+   "entryPrice": 20.6,
+   "exitDate": null,
+   "returnPct": -4.24,
+   "maxPct": 2.92,
+   "days": 2,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-28",
+   "code": "3379",
+   "name": "彬台",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 35.1,
+   "status": "holding",
+   "entryDate": "2026-12-29",
+   "entryPrice": 34.8,
+   "exitDate": null,
+   "returnPct": 1.69,
+   "maxPct": 9.19,
+   "days": 2,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-28",
+   "code": "6902",
+   "name": "GOGOLOOK",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 146.5,
+   "status": "holding",
+   "entryDate": "2026-12-29",
+   "entryPrice": 161,
+   "exitDate": null,
+   "returnPct": 20.21,
+   "maxPct": 20.81,
+   "days": 2,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-28",
+   "code": "4540",
+   "name": "全球傳動",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 71.9,
+   "status": "holding",
+   "entryDate": "2026-12-29",
+   "entryPrice": 75.1,
+   "exitDate": null,
+   "returnPct": 7.39,
+   "maxPct": 7.99,
+   "days": 2,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "4534",
+   "name": "慶騰",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 31.7,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 30,
+   "exitDate": null,
+   "returnPct": 6.73,
+   "maxPct": 7.33,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "4510",
+   "name": "高鋒",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 41.05,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 42.15,
+   "exitDate": null,
+   "returnPct": 1.53,
+   "maxPct": 5.33,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "6865",
+   "name": "偉康科技",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 72.7,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 65.5,
+   "exitDate": null,
+   "returnPct": 16.35,
+   "maxPct": 16.95,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "6142",
+   "name": "友勁",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 8.93,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 8.67,
+   "exitDate": null,
+   "returnPct": 15.32,
+   "maxPct": 15.92,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "1536",
+   "name": "和大",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 42.15,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 46.35,
+   "exitDate": null,
+   "returnPct": 10.08,
+   "maxPct": 10.68,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "6108",
+   "name": "競國",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 48.95,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 49.65,
+   "exitDate": null,
+   "returnPct": 6.54,
+   "maxPct": 9.96,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "3379",
+   "name": "彬台",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 31.95,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 35.1,
+   "exitDate": null,
+   "returnPct": 0.82,
+   "maxPct": 8.26,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "6214",
+   "name": "精誠",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 235.5,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 214.5,
+   "exitDate": null,
+   "returnPct": 20.15,
+   "maxPct": 21.45,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-24",
+   "code": "7819",
+   "name": "精誠金融",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 60.3,
+   "status": "holding",
+   "entryDate": "2026-12-28",
+   "entryPrice": 54.3,
+   "exitDate": null,
+   "returnPct": 31.99,
+   "maxPct": 32.59,
+   "days": 3,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-23",
+   "code": "3596",
+   "name": "智易",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 208,
+   "status": "holding",
+   "entryDate": "2026-12-24",
+   "entryPrice": 208,
+   "exitDate": null,
+   "returnPct": 8.06,
+   "maxPct": 8.66,
+   "days": 4,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-23",
+   "code": "6588",
+   "name": "東典光電",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 90.4,
+   "status": "holding",
+   "entryDate": "2026-12-24",
+   "entryPrice": 99.4,
+   "exitDate": null,
+   "returnPct": 5.54,
+   "maxPct": 8.15,
+   "days": 4,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-23",
+   "code": "6214",
+   "name": "精誠",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 235,
+   "status": "holding",
+   "entryDate": "2026-12-24",
+   "entryPrice": 235.5,
+   "exitDate": null,
+   "returnPct": 9.38,
+   "maxPct": 10.62,
+   "days": 4,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-23",
+   "code": "5212",
+   "name": "凌網",
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "signalClose": 77.4,
+   "status": "holding",
+   "entryDate": "2026-12-24",
+   "entryPrice": 85.1,
+   "exitDate": null,
+   "returnPct": 8.67,
+   "maxPct": 13.15,
+   "days": 4,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-23",
+   "code": "6446",
+   "name": "藥華藥",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 1445,
+   "status": "holding",
+   "entryDate": "2026-12-24",
+   "entryPrice": 1440,
+   "exitDate": null,
+   "returnPct": -0.25,
+   "maxPct": 2.43,
+   "days": 4,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "5388",
+   "name": "中磊",
+   "conditions": [
+    "limitUp",
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 93.2,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 102,
+   "exitDate": null,
+   "returnPct": 17.05,
+   "maxPct": 18.63,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "3596",
+   "name": "智易",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 189.5,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 208,
+   "exitDate": null,
+   "returnPct": 8.06,
+   "maxPct": 8.66,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "6183",
+   "name": "關貿",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 127,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 128,
+   "exitDate": null,
+   "returnPct": -7.63,
+   "maxPct": 4.3,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "6526",
+   "name": "達發",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 925,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 904,
+   "exitDate": null,
+   "returnPct": -1.48,
+   "maxPct": 3.87,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "3704",
+   "name": "合勤控",
+   "conditions": [
+    "limitUp",
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 55.8,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 55.9,
+   "exitDate": null,
+   "returnPct": 1.91,
+   "maxPct": 10.2,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "6907",
+   "name": "雅特力-KY",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 128.5,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 118,
+   "exitDate": null,
+   "returnPct": 37.11,
+   "maxPct": 44.06,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "7777",
+   "name": "能率亞洲",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 32.05,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 28.9,
+   "exitDate": null,
+   "returnPct": 11.51,
+   "maxPct": 15.74,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "6263",
+   "name": "普萊德",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 218,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 231.5,
+   "exitDate": null,
+   "returnPct": -7.08,
+   "maxPct": 3.02,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "2316",
+   "name": "楠梓電",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 146,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 143,
+   "exitDate": null,
+   "returnPct": 0.8,
+   "maxPct": 15.74,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "7750",
+   "name": "新代",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 1790,
+   "status": "exited",
+   "entryDate": "2026-12-23",
+   "entryPrice": 1615,
+   "exitDate": "2026-12-28",
+   "returnPct": -5.56,
+   "maxPct": 1.86,
+   "days": 2,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "8033",
+   "name": "雷虎",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 144.5,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 136.5,
+   "exitDate": null,
+   "returnPct": 0.13,
+   "maxPct": 4.03,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "4198",
+   "name": "欣大健康",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 101.5,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 107.5,
+   "exitDate": null,
+   "returnPct": -1.07,
+   "maxPct": 18.61,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "3227",
+   "name": "原相",
+   "conditions": [
+    "breakoutInst"
+   ],
+   "signalClose": 209.5,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 206,
+   "exitDate": null,
+   "returnPct": 0.13,
+   "maxPct": 1.94,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "5410",
+   "name": "國眾",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 36.1,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 35.9,
+   "exitDate": null,
+   "returnPct": 2.33,
+   "maxPct": 5.3,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "6245",
+   "name": "立端",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 160,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 155,
+   "exitDate": null,
+   "returnPct": 6.5,
+   "maxPct": 15.49,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "3529",
+   "name": "力旺",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 4025,
+   "status": "holding",
+   "entryDate": "2026-12-23",
+   "entryPrice": 3785,
+   "exitDate": null,
+   "returnPct": 5.99,
+   "maxPct": 9.63,
+   "days": 5,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "6690",
+   "name": "安碁資訊",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 375,
+   "status": "exited",
+   "entryDate": "2026-12-23",
+   "entryPrice": 396,
+   "exitDate": "2026-12-28",
+   "returnPct": -15.12,
+   "maxPct": 4.04,
+   "days": 2,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-22",
+   "code": "7714",
+   "name": "創泓科技",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 253,
+   "status": "exited",
+   "entryDate": "2026-12-23",
+   "entryPrice": 272,
+   "exitDate": "2026-12-28",
+   "returnPct": -19.54,
+   "maxPct": 3.49,
+   "days": 2,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "2405",
+   "name": "輔信",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 14.75,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 14.35,
+   "exitDate": null,
+   "returnPct": 8.45,
+   "maxPct": 12.19,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "6263",
+   "name": "普萊德",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 198.5,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 218,
+   "exitDate": null,
+   "returnPct": -1.29,
+   "maxPct": 9.39,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "2049",
+   "name": "上銀",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 382.5,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 411,
+   "exitDate": null,
+   "returnPct": -4.13,
+   "maxPct": 0.24,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "2395",
+   "name": "研華",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 853,
+   "status": "exited",
+   "entryDate": "2026-12-22",
+   "entryPrice": 818,
+   "exitDate": "2026-12-31",
+   "returnPct": -2.68,
+   "maxPct": 4.53,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "6752",
+   "name": "叡揚",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 134,
+   "status": "exited",
+   "entryDate": "2026-12-22",
+   "entryPrice": 130,
+   "exitDate": "2026-12-28",
+   "returnPct": -9.82,
+   "maxPct": 15.39,
+   "days": 3,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "6183",
+   "name": "關貿",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 115.5,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 127,
+   "exitDate": null,
+   "returnPct": -6.89,
+   "maxPct": 9.85,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "4919",
+   "name": "新唐",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 112.5,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 123.5,
+   "exitDate": null,
+   "returnPct": -4.25,
+   "maxPct": 5.26,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "4576",
+   "name": "大銀微系統",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 311,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 317.5,
+   "exitDate": null,
+   "returnPct": -0.59,
+   "maxPct": 3.79,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "8234",
+   "name": "新漢",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 82.8,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 80.8,
+   "exitDate": null,
+   "returnPct": 2,
+   "maxPct": 10.77,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "3051",
+   "name": "力特",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 28.95,
+   "status": "exited",
+   "entryDate": "2026-12-22",
+   "entryPrice": 29.5,
+   "exitDate": "2026-12-28",
+   "returnPct": -12.97,
+   "maxPct": 0.01,
+   "days": 3,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-21",
+   "code": "3227",
+   "name": "原相",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 208,
+   "status": "holding",
+   "entryDate": "2026-12-22",
+   "entryPrice": 209.5,
+   "exitDate": null,
+   "returnPct": -1.56,
+   "maxPct": 0.72,
+   "days": 6,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "8050",
+   "name": "廣積",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 64.9,
+   "status": "holding",
+   "entryDate": "2026-12-21",
+   "entryPrice": 69.6,
+   "exitDate": null,
+   "returnPct": 8.87,
+   "maxPct": 17.37,
+   "days": 7,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "4561",
+   "name": "健椿",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 49.3,
+   "status": "holding",
+   "entryDate": "2026-12-21",
+   "entryPrice": 48.6,
+   "exitDate": null,
+   "returnPct": 4.35,
+   "maxPct": 10.91,
+   "days": 7,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "9921",
+   "name": "巨大",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 93.3,
+   "status": "holding",
+   "entryDate": "2026-12-21",
+   "entryPrice": 91.1,
+   "exitDate": null,
+   "returnPct": 0.95,
+   "maxPct": 7.68,
+   "days": 7,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "5258",
+   "name": "虹堡",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 56.9,
+   "status": "exited",
+   "entryDate": "2026-12-21",
+   "entryPrice": 56.9,
+   "exitDate": "2026-12-28",
+   "returnPct": -10.62,
+   "maxPct": 5.27,
+   "days": 4,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "2365",
+   "name": "昆盈",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 25.4,
+   "status": "holding",
+   "entryDate": "2026-12-21",
+   "entryPrice": 24.45,
+   "exitDate": null,
+   "returnPct": 2.28,
+   "maxPct": 13.51,
+   "days": 7,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "4540",
+   "name": "全球傳動",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 63.1,
+   "status": "holding",
+   "entryDate": "2026-12-21",
+   "entryPrice": 66.7,
+   "exitDate": null,
+   "returnPct": 20.99,
+   "maxPct": 21.59,
+   "days": 7,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "3147",
+   "name": "大綜",
+   "conditions": [
+    "limitUp",
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 396.5,
+   "status": "exited",
+   "entryDate": "2026-12-21",
+   "entryPrice": 390,
+   "exitDate": "2026-12-24",
+   "returnPct": -12.02,
+   "maxPct": 5,
+   "days": 3,
+   "lastDate": "2026-12-24"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "4577",
+   "name": "達航科技",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 106,
+   "status": "exited",
+   "entryDate": "2026-12-21",
+   "entryPrice": 98,
+   "exitDate": "2026-12-22",
+   "returnPct": -6.01,
+   "maxPct": 3.06,
+   "days": 1,
+   "lastDate": "2026-12-22"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "4562",
+   "name": "穎漢",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 30.3,
+   "status": "exited",
+   "entryDate": "2026-12-21",
+   "entryPrice": 28,
+   "exitDate": "2026-12-23",
+   "returnPct": -7.56,
+   "maxPct": 6.96,
+   "days": 2,
+   "lastDate": "2026-12-23"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "2548",
+   "name": "華固",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 106.5,
+   "status": "exited",
+   "entryDate": "2026-12-21",
+   "entryPrice": 107,
+   "exitDate": "2026-12-30",
+   "returnPct": -1.07,
+   "maxPct": 9.81,
+   "days": 6,
+   "lastDate": "2026-12-30"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "1591",
+   "name": "駿吉-KY",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 53.3,
+   "status": "exited",
+   "entryDate": "2026-12-21",
+   "entryPrice": 48,
+   "exitDate": "2026-12-23",
+   "returnPct": -8.73,
+   "maxPct": 5.21,
+   "days": 2,
+   "lastDate": "2026-12-23"
+  },
+  {
+   "date": "2026-12-18",
+   "code": "6241",
+   "name": "鑫永洋",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 27.5,
+   "status": "exited",
+   "entryDate": "2026-12-21",
+   "entryPrice": 28.6,
+   "exitDate": "2026-12-29",
+   "returnPct": -11.44,
+   "maxPct": 8.04,
+   "days": 5,
+   "lastDate": "2026-12-29"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "6215",
+   "name": "和椿",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 82.2,
+   "status": "holding",
+   "entryDate": "2026-12-18",
+   "entryPrice": 90.4,
+   "exitDate": null,
+   "returnPct": 0.4,
+   "maxPct": 4.32,
+   "days": 8,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "6697",
+   "name": "東捷資訊",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 70.1,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 67.6,
+   "exitDate": "2026-12-28",
+   "returnPct": -0.89,
+   "maxPct": 24.86,
+   "days": 5,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "1795",
+   "name": "美時",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 168,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 176.5,
+   "exitDate": "2026-12-29",
+   "returnPct": -10.52,
+   "maxPct": 6.79,
+   "days": 6,
+   "lastDate": "2026-12-29"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "6166",
+   "name": "凌華",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 115.5,
+   "status": "holding",
+   "entryDate": "2026-12-18",
+   "entryPrice": 127,
+   "exitDate": null,
+   "returnPct": 8.84,
+   "maxPct": 18.89,
+   "days": 8,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "8374",
+   "name": "羅昇",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 67.6,
+   "status": "holding",
+   "entryDate": "2026-12-18",
+   "entryPrice": 74.3,
+   "exitDate": null,
+   "returnPct": 9.5,
+   "maxPct": 14.41,
+   "days": 8,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "1519",
+   "name": "華城",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 584,
+   "status": "holding",
+   "entryDate": "2026-12-18",
+   "entryPrice": 617,
+   "exitDate": null,
+   "returnPct": 3.45,
+   "maxPct": 10.37,
+   "days": 8,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "4561",
+   "name": "健椿",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 44.85,
+   "status": "holding",
+   "entryDate": "2026-12-18",
+   "entryPrice": 49.3,
+   "exitDate": null,
+   "returnPct": 2.86,
+   "maxPct": 9.33,
+   "days": 8,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "3653",
+   "name": "健策",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 5505,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 5425,
+   "exitDate": "2026-12-22",
+   "returnPct": -9.45,
+   "maxPct": 4.15,
+   "days": 2,
+   "lastDate": "2026-12-22"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "2233",
+   "name": "宇隆",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 105.5,
+   "status": "holding",
+   "entryDate": "2026-12-18",
+   "entryPrice": 114,
+   "exitDate": null,
+   "returnPct": 2.48,
+   "maxPct": 15.8,
+   "days": 8,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "6285",
+   "name": "啟碁",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 255.5,
+   "status": "holding",
+   "entryDate": "2026-12-18",
+   "entryPrice": 252,
+   "exitDate": null,
+   "returnPct": 13.69,
+   "maxPct": 19.44,
+   "days": 8,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "3051",
+   "name": "力特",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 27.1,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 28.5,
+   "exitDate": "2026-12-28",
+   "returnPct": -9.9,
+   "maxPct": 10,
+   "days": 5,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "6919",
+   "name": "康霈*",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 82,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 85.4,
+   "exitDate": "2026-12-23",
+   "returnPct": -6.22,
+   "maxPct": 3.27,
+   "days": 3,
+   "lastDate": "2026-12-23"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "5490",
+   "name": "同亨",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 48.4,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 50.5,
+   "exitDate": "2026-12-28",
+   "returnPct": -7.14,
+   "maxPct": 17.61,
+   "days": 5,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "5475",
+   "name": "德宏",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 169,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 152.5,
+   "exitDate": "2026-12-21",
+   "returnPct": -1.91,
+   "maxPct": 1.97,
+   "days": 1,
+   "lastDate": "2026-12-21"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "5258",
+   "name": "虹堡",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 51.8,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 56.9,
+   "exitDate": "2026-12-28",
+   "returnPct": -10.62,
+   "maxPct": 5.8,
+   "days": 5,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "3609",
+   "name": "三一東林",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 38.85,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 37.2,
+   "exitDate": "2026-12-21",
+   "returnPct": -5.98,
+   "maxPct": 0,
+   "days": 1,
+   "lastDate": "2026-12-21"
+  },
+  {
+   "date": "2026-12-17",
+   "code": "4155",
+   "name": "訊映",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 18.55,
+   "status": "exited",
+   "entryDate": "2026-12-18",
+   "entryPrice": 18.8,
+   "exitDate": "2026-12-28",
+   "returnPct": -5.39,
+   "maxPct": 7.72,
+   "days": 5,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-16",
+   "code": "6231",
+   "name": "系微",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 217.5,
+   "status": "holding",
+   "entryDate": "2026-12-17",
+   "entryPrice": 239,
+   "exitDate": null,
+   "returnPct": 15.29,
+   "maxPct": 25.3,
+   "days": 9,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-16",
+   "code": "8088",
+   "name": "品安",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 35.1,
+   "status": "exited",
+   "entryDate": "2026-12-17",
+   "entryPrice": 38.6,
+   "exitDate": "2026-12-23",
+   "returnPct": -8.24,
+   "maxPct": 9.84,
+   "days": 4,
+   "lastDate": "2026-12-23"
+  },
+  {
+   "date": "2026-12-16",
+   "code": "1591",
+   "name": "駿吉-KY",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 47.05,
+   "status": "exited",
+   "entryDate": "2026-12-17",
+   "entryPrice": 51.7,
+   "exitDate": "2026-12-23",
+   "returnPct": -15.3,
+   "maxPct": 7.35,
+   "days": 4,
+   "lastDate": "2026-12-23"
+  },
+  {
+   "date": "2026-12-16",
+   "code": "7717",
+   "name": "萊德光電-KY",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 803,
+   "status": "exited",
+   "entryDate": "2026-12-17",
+   "entryPrice": 780,
+   "exitDate": "2026-12-23",
+   "returnPct": -9.32,
+   "maxPct": 0.51,
+   "days": 4,
+   "lastDate": "2026-12-23"
+  },
+  {
+   "date": "2026-12-15",
+   "code": "6416",
+   "name": "瑞祺電通",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 146,
+   "status": "holding",
+   "entryDate": "2026-12-16",
+   "entryPrice": 147,
+   "exitDate": null,
+   "returnPct": 53.82,
+   "maxPct": 59.86,
+   "days": 10,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-15",
+   "code": "6811",
+   "name": "宏碁資訊",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 276,
+   "status": "holding",
+   "entryDate": "2026-12-16",
+   "entryPrice": 260,
+   "exitDate": null,
+   "returnPct": 31.13,
+   "maxPct": 33.46,
+   "days": 10,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-15",
+   "code": "6614",
+   "name": "資拓宏宇",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 67.5,
+   "status": "exited",
+   "entryDate": "2026-12-16",
+   "entryPrice": 74.2,
+   "exitDate": "2026-12-28",
+   "returnPct": -2.09,
+   "maxPct": 20.89,
+   "days": 7,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-15",
+   "code": "6418",
+   "name": "詠昇",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 38.4,
+   "status": "exited",
+   "entryDate": "2026-12-16",
+   "entryPrice": 42.2,
+   "exitDate": "2026-12-24",
+   "returnPct": -6.64,
+   "maxPct": 13.74,
+   "days": 6,
+   "lastDate": "2026-12-24"
+  },
+  {
+   "date": "2026-12-15",
+   "code": "7765",
+   "name": "中華資安",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 464,
+   "status": "holding",
+   "entryDate": "2026-12-16",
+   "entryPrice": 461,
+   "exitDate": null,
+   "returnPct": 84.65,
+   "maxPct": 85.25,
+   "days": 10,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-14",
+   "code": "4105",
+   "name": "東洋",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 87.6,
+   "status": "holding",
+   "entryDate": "2026-12-15",
+   "entryPrice": 87,
+   "exitDate": null,
+   "returnPct": 6.08,
+   "maxPct": 7.25,
+   "days": 11,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-11",
+   "code": "6221",
+   "name": "晉泰",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 41.45,
+   "status": "exited",
+   "entryDate": "2026-12-14",
+   "entryPrice": 45.55,
+   "exitDate": "2026-12-22",
+   "returnPct": -3.67,
+   "maxPct": 19.65,
+   "days": 6,
+   "lastDate": "2026-12-22"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "2374",
+   "name": "佳能",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 56.3,
+   "status": "holding",
+   "entryDate": "2026-12-11",
+   "entryPrice": 51.5,
+   "exitDate": null,
+   "returnPct": 21.15,
+   "maxPct": 28.35,
+   "days": 13,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "7714",
+   "name": "創泓科技",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 207,
+   "status": "exited",
+   "entryDate": "2026-12-11",
+   "entryPrice": 192,
+   "exitDate": "2026-12-28",
+   "returnPct": 14.25,
+   "maxPct": 46.62,
+   "days": 10,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "5203",
+   "name": "訊連",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 62.2,
+   "status": "exited",
+   "entryDate": "2026-12-11",
+   "entryPrice": 57.2,
+   "exitDate": "2026-12-24",
+   "returnPct": 12.69,
+   "maxPct": 30.42,
+   "days": 9,
+   "lastDate": "2026-12-24"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "2359",
+   "name": "所羅門",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 100,
+   "status": "holding",
+   "entryDate": "2026-12-11",
+   "entryPrice": 102,
+   "exitDate": null,
+   "returnPct": 21.46,
+   "maxPct": 28.43,
+   "days": 13,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "3564",
+   "name": "其陽",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 54.7,
+   "status": "exited",
+   "entryDate": "2026-12-11",
+   "entryPrice": 60.1,
+   "exitDate": "2026-12-28",
+   "returnPct": 7.05,
+   "maxPct": 19.8,
+   "days": 10,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "4576",
+   "name": "大銀微系統",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 256,
+   "status": "exited",
+   "entryDate": "2026-12-11",
+   "entryPrice": 230.5,
+   "exitDate": "2026-12-14",
+   "returnPct": -3.2,
+   "maxPct": 7.6,
+   "days": 1,
+   "lastDate": "2026-12-14"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "6550",
+   "name": "北極星藥業-KY",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 13.3,
+   "status": "exited",
+   "entryDate": "2026-12-11",
+   "entryPrice": 14.6,
+   "exitDate": "2026-12-28",
+   "returnPct": 16.88,
+   "maxPct": 43.16,
+   "days": 10,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "3379",
+   "name": "彬台",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 33.8,
+   "status": "exited",
+   "entryDate": "2026-12-11",
+   "entryPrice": 30.5,
+   "exitDate": "2026-12-15",
+   "returnPct": -0.43,
+   "maxPct": 9.35,
+   "days": 2,
+   "lastDate": "2026-12-15"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "3605",
+   "name": "宏致",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 118.5,
+   "status": "exited",
+   "entryDate": "2026-12-11",
+   "entryPrice": 107,
+   "exitDate": "2026-12-14",
+   "returnPct": -2.94,
+   "maxPct": 8.87,
+   "days": 1,
+   "lastDate": "2026-12-14"
+  },
+  {
+   "date": "2026-12-10",
+   "code": "8272",
+   "name": "全景軟體",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 125,
+   "status": "holding",
+   "entryDate": "2026-12-11",
+   "entryPrice": 125.5,
+   "exitDate": null,
+   "returnPct": 114.13,
+   "maxPct": 114.73,
+   "days": 13,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-09",
+   "code": "8272",
+   "name": "全景軟體",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 115.5,
+   "status": "holding",
+   "entryDate": "2026-12-10",
+   "entryPrice": 125,
+   "exitDate": null,
+   "returnPct": 114.99,
+   "maxPct": 115.59,
+   "days": 14,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-09",
+   "code": "3044",
+   "name": "健鼎",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 534,
+   "status": "exited",
+   "entryDate": "2026-12-10",
+   "entryPrice": 518,
+   "exitDate": "2026-12-11",
+   "returnPct": -7.55,
+   "maxPct": -4.63,
+   "days": 1,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "8234",
+   "name": "新漢",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 63.6,
+   "status": "holding",
+   "entryDate": "2026-12-09",
+   "entryPrice": 63,
+   "exitDate": null,
+   "returnPct": 30.98,
+   "maxPct": 42.06,
+   "days": 15,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "3022",
+   "name": "威強電",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 80.6,
+   "status": "holding",
+   "entryDate": "2026-12-09",
+   "entryPrice": 77.7,
+   "exitDate": null,
+   "returnPct": 42.28,
+   "maxPct": 42.88,
+   "days": 15,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "6590",
+   "name": "普鴻",
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "signalClose": 128,
+   "status": "exited",
+   "entryDate": "2026-12-09",
+   "entryPrice": 140.5,
+   "exitDate": "2026-12-28",
+   "returnPct": 34.24,
+   "maxPct": 73.64,
+   "days": 12,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "8289",
+   "name": "泰藝",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 44.75,
+   "status": "exited",
+   "entryDate": "2026-12-09",
+   "entryPrice": 40.35,
+   "exitDate": "2026-12-10",
+   "returnPct": -1.22,
+   "maxPct": 4.46,
+   "days": 1,
+   "lastDate": "2026-12-10"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "3285",
+   "name": "微端",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 63.5,
+   "status": "exited",
+   "entryDate": "2026-12-09",
+   "entryPrice": 58.5,
+   "exitDate": "2026-12-14",
+   "returnPct": 0.26,
+   "maxPct": 23.08,
+   "days": 3,
+   "lastDate": "2026-12-14"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "3236",
+   "name": "千如",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 38.4,
+   "status": "exited",
+   "entryDate": "2026-12-09",
+   "entryPrice": 35.3,
+   "exitDate": "2026-12-10",
+   "returnPct": 1.81,
+   "maxPct": 6.52,
+   "days": 1,
+   "lastDate": "2026-12-10"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "3105",
+   "name": "穩懋",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 578,
+   "status": "exited",
+   "entryDate": "2026-12-09",
+   "entryPrice": 561,
+   "exitDate": "2026-12-11",
+   "returnPct": -9.87,
+   "maxPct": 7.31,
+   "days": 2,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-12-08",
+   "code": "3701",
+   "name": "大眾控",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 64.1,
+   "status": "exited",
+   "entryDate": "2026-12-09",
+   "entryPrice": 65.2,
+   "exitDate": "2026-12-11",
+   "returnPct": -10.88,
+   "maxPct": 5.06,
+   "days": 2,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-12-07",
+   "code": "6245",
+   "name": "立端",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 107,
+   "status": "holding",
+   "entryDate": "2026-12-08",
+   "entryPrice": 113,
+   "exitDate": null,
+   "returnPct": 46.31,
+   "maxPct": 58.42,
+   "days": 16,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-07",
+   "code": "4174",
+   "name": "浩鼎",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 86.1,
+   "status": "holding",
+   "entryDate": "2026-12-08",
+   "entryPrice": 82.4,
+   "exitDate": null,
+   "returnPct": 102.68,
+   "maxPct": 122.09,
+   "days": 16,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-07",
+   "code": "8099",
+   "name": "大世科",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 206,
+   "status": "exited",
+   "entryDate": "2026-12-08",
+   "entryPrice": 200.5,
+   "exitDate": "2026-12-11",
+   "returnPct": -12.32,
+   "maxPct": 5.98,
+   "days": 3,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-12-07",
+   "code": "3529",
+   "name": "力旺",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 2850,
+   "status": "holding",
+   "entryDate": "2026-12-08",
+   "entryPrice": 2950,
+   "exitDate": null,
+   "returnPct": 36.15,
+   "maxPct": 41.85,
+   "days": 16,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-07",
+   "code": "3029",
+   "name": "零壹",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 152,
+   "status": "holding",
+   "entryDate": "2026-12-08",
+   "entryPrice": 151.5,
+   "exitDate": null,
+   "returnPct": 27.43,
+   "maxPct": 31.33,
+   "days": 16,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-07",
+   "code": "6690",
+   "name": "安碁資訊",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 302.5,
+   "status": "exited",
+   "entryDate": "2026-12-08",
+   "entryPrice": 295,
+   "exitDate": "2026-12-28",
+   "returnPct": 14.15,
+   "maxPct": 39.66,
+   "days": 13,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-04",
+   "code": "6416",
+   "name": "瑞祺電通",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 134,
+   "status": "exited",
+   "entryDate": "2026-12-07",
+   "entryPrice": 123.5,
+   "exitDate": "2026-12-11",
+   "returnPct": -2.62,
+   "maxPct": 8.5,
+   "days": 4,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-12-04",
+   "code": "4174",
+   "name": "浩鼎",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 78.3,
+   "status": "holding",
+   "entryDate": "2026-12-07",
+   "entryPrice": 86.1,
+   "exitDate": null,
+   "returnPct": 93.94,
+   "maxPct": 112.54,
+   "days": 17,
+   "lastDate": "2026-12-31"
+  },
+  {
+   "date": "2026-12-04",
+   "code": "2548",
+   "name": "華固",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 98.1,
+   "status": "exited",
+   "entryDate": "2026-12-07",
+   "entryPrice": 97.7,
+   "exitDate": "2026-12-30",
+   "returnPct": 8.42,
+   "maxPct": 20.28,
+   "days": 16,
+   "lastDate": "2026-12-30"
+  },
+  {
+   "date": "2026-12-04",
+   "code": "2480",
+   "name": "敦陽科",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 207,
+   "status": "exited",
+   "entryDate": "2026-12-07",
+   "entryPrice": 187.5,
+   "exitDate": "2026-12-09",
+   "returnPct": -0.87,
+   "maxPct": 3.19,
+   "days": 2,
+   "lastDate": "2026-12-09"
+  },
+  {
+   "date": "2026-12-04",
+   "code": "5490",
+   "name": "同亨",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 32.55,
+   "status": "exited",
+   "entryDate": "2026-12-07",
+   "entryPrice": 35.1,
+   "exitDate": "2026-12-28",
+   "returnPct": 33.86,
+   "maxPct": 69.22,
+   "days": 14,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-03",
+   "code": "2316",
+   "name": "楠梓電",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 134.5,
+   "status": "exited",
+   "entryDate": "2026-12-04",
+   "entryPrice": 131.5,
+   "exitDate": "2026-12-07",
+   "returnPct": -10.49,
+   "maxPct": -1.91,
+   "days": 1,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-12-03",
+   "code": "6690",
+   "name": "安碁資訊",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 255,
+   "status": "exited",
+   "entryDate": "2026-12-04",
+   "entryPrice": 280.5,
+   "exitDate": "2026-12-28",
+   "returnPct": 20.08,
+   "maxPct": 46.87,
+   "days": 15,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-03",
+   "code": "6223",
+   "name": "旺矽",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 5060,
+   "status": "exited",
+   "entryDate": "2026-12-04",
+   "entryPrice": 4955,
+   "exitDate": "2026-12-08",
+   "returnPct": -15.33,
+   "maxPct": -3.73,
+   "days": 2,
+   "lastDate": "2026-12-08"
+  },
+  {
+   "date": "2026-12-03",
+   "code": "6870",
+   "name": "騰雲*",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 659,
+   "status": "exited",
+   "entryDate": "2026-12-04",
+   "entryPrice": 624,
+   "exitDate": "2026-12-11",
+   "returnPct": -9.42,
+   "maxPct": 8.81,
+   "days": 5,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-12-03",
+   "code": "6925",
+   "name": "意藍",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 142,
+   "status": "exited",
+   "entryDate": "2026-12-04",
+   "entryPrice": 132,
+   "exitDate": "2026-12-07",
+   "returnPct": -8.18,
+   "maxPct": 7.19,
+   "days": 1,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-12-02",
+   "code": "6140",
+   "name": "訊達電腦",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 38.25,
+   "status": "exited",
+   "entryDate": "2026-12-03",
+   "entryPrice": 39.5,
+   "exitDate": "2026-12-16",
+   "returnPct": -8.83,
+   "maxPct": 12.02,
+   "days": 9,
+   "lastDate": "2026-12-16"
+  },
+  {
+   "date": "2026-12-02",
+   "code": "5457",
+   "name": "宣德",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 32.7,
+   "status": "exited",
+   "entryDate": "2026-12-03",
+   "entryPrice": 32.3,
+   "exitDate": "2026-12-09",
+   "returnPct": -12.68,
+   "maxPct": 2.47,
+   "days": 4,
+   "lastDate": "2026-12-09"
+  },
+  {
+   "date": "2026-12-02",
+   "code": "8415",
+   "name": "大國鋼",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 49.7,
+   "status": "exited",
+   "entryDate": "2026-12-03",
+   "entryPrice": 49.1,
+   "exitDate": "2026-12-28",
+   "returnPct": 3.68,
+   "maxPct": 11.82,
+   "days": 16,
+   "lastDate": "2026-12-28"
+  },
+  {
+   "date": "2026-12-02",
+   "code": "7767",
+   "name": "仁大資訊",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 66.2,
+   "status": "exited",
+   "entryDate": "2026-12-03",
+   "entryPrice": 68,
+   "exitDate": "2026-12-08",
+   "returnPct": -10.9,
+   "maxPct": 13.39,
+   "days": 3,
+   "lastDate": "2026-12-08"
+  },
+  {
+   "date": "2026-12-01",
+   "code": "6140",
+   "name": "訊達電腦",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 34.8,
+   "status": "exited",
+   "entryDate": "2026-12-02",
+   "entryPrice": 38.25,
+   "exitDate": "2026-12-16",
+   "returnPct": -5.82,
+   "maxPct": 15.69,
+   "days": 10,
+   "lastDate": "2026-12-16"
+  },
+  {
+   "date": "2026-12-01",
+   "code": "6925",
+   "name": "意藍",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 129,
+   "status": "exited",
+   "entryDate": "2026-12-02",
+   "entryPrice": 141.5,
+   "exitDate": "2026-12-07",
+   "returnPct": -14.39,
+   "maxPct": 10.25,
+   "days": 3,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-12-01",
+   "code": "3715",
+   "name": "定穎投控",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 164.5,
+   "status": "exited",
+   "entryDate": "2026-12-02",
+   "entryPrice": 162,
+   "exitDate": "2026-12-07",
+   "returnPct": -10.79,
+   "maxPct": 8.94,
+   "days": 3,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-12-01",
+   "code": "1808",
+   "name": "潤隆",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 41.85,
+   "status": "exited",
+   "entryDate": "2026-12-02",
+   "entryPrice": 43.55,
+   "exitDate": "2026-12-11",
+   "returnPct": -7.72,
+   "maxPct": 6.43,
+   "days": 7,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-12-01",
+   "code": "2453",
+   "name": "凌群",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 65,
+   "status": "exited",
+   "entryDate": "2026-12-02",
+   "entryPrice": 62.5,
+   "exitDate": "2026-12-11",
+   "returnPct": -3.81,
+   "maxPct": 11.36,
+   "days": 7,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "2413",
+   "name": "環科",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 59.4,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 59.6,
+   "exitDate": "2026-12-10",
+   "returnPct": -4.47,
+   "maxPct": 6.37,
+   "days": 7,
+   "lastDate": "2026-12-10"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "2618",
+   "name": "長榮航",
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "signalClose": 49.95,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 47.9,
+   "exitDate": "2026-12-04",
+   "returnPct": -6.96,
+   "maxPct": 0.21,
+   "days": 3,
+   "lastDate": "2026-12-04"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "3491",
+   "name": "昇達科",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 1625,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 1720,
+   "exitDate": "2026-12-07",
+   "returnPct": -15.13,
+   "maxPct": 7.27,
+   "days": 4,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "2355",
+   "name": "敬鵬",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 65.1,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 71.6,
+   "exitDate": "2026-12-09",
+   "returnPct": -9.11,
+   "maxPct": 8.81,
+   "days": 6,
+   "lastDate": "2026-12-09"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "3715",
+   "name": "定穎投控",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 153,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 164.5,
+   "exitDate": "2026-12-07",
+   "returnPct": -12.15,
+   "maxPct": 7.6,
+   "days": 4,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "7717",
+   "name": "萊德光電-KY",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 611,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 672,
+   "exitDate": "2026-12-14",
+   "returnPct": 1.03,
+   "maxPct": 11.6,
+   "days": 9,
+   "lastDate": "2026-12-14"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "3661",
+   "name": "世芯-KY",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 3950,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 4230,
+   "exitDate": "2026-12-11",
+   "returnPct": -11.59,
+   "maxPct": 8.04,
+   "days": 8,
+   "lastDate": "2026-12-11"
+  },
+  {
+   "date": "2026-11-30",
+   "code": "5230",
+   "name": "雷笛克光學",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 32.2,
+   "status": "exited",
+   "entryDate": "2026-12-01",
+   "entryPrice": 34.05,
+   "exitDate": "2026-12-07",
+   "returnPct": -11.62,
+   "maxPct": 5.72,
+   "days": 4,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-11-27",
+   "code": "6190",
+   "name": "萬泰科",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 68,
+   "status": "exited",
+   "entryDate": "2026-11-30",
+   "entryPrice": 73.6,
+   "exitDate": "2026-12-07",
+   "returnPct": -7.94,
+   "maxPct": 18.07,
+   "days": 5,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-11-25",
+   "code": "7765",
+   "name": "中華資安",
+   "conditions": [
+    "breakout"
+   ],
+   "signalClose": 311,
+   "status": "exited",
+   "entryDate": "2026-11-26",
+   "entryPrice": 297,
+   "exitDate": "2026-12-24",
+   "returnPct": 131.08,
+   "maxPct": 145.82,
+   "days": 20,
+   "lastDate": "2026-12-24"
+  },
+  {
+   "date": "2026-11-24",
+   "code": "6743",
+   "name": "安普新",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 34.25,
+   "status": "exited",
+   "entryDate": "2026-11-25",
+   "entryPrice": 31.8,
+   "exitDate": "2026-11-26",
+   "returnPct": 0.5,
+   "maxPct": 4.4,
+   "days": 1,
+   "lastDate": "2026-11-26"
+  },
+  {
+   "date": "2026-11-24",
+   "code": "5457",
+   "name": "宣德",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 28.7,
+   "status": "exited",
+   "entryDate": "2026-11-25",
+   "entryPrice": 25.85,
+   "exitDate": "2026-12-09",
+   "returnPct": 9.27,
+   "maxPct": 34.25,
+   "days": 10,
+   "lastDate": "2026-12-09"
+  },
+  {
+   "date": "2026-11-24",
+   "code": "2597",
+   "name": "潤弘",
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "signalClose": 192,
+   "status": "exited",
+   "entryDate": "2026-11-25",
+   "entryPrice": 193,
+   "exitDate": "2026-12-07",
+   "returnPct": 0.7,
+   "maxPct": 4.92,
+   "days": 8,
+   "lastDate": "2026-12-07"
+  },
+  {
+   "date": "2026-11-23",
+   "code": "6614",
+   "name": "資拓宏宇",
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "signalClose": 44.75,
+   "status": "exited",
+   "entryDate": "2026-11-24",
+   "entryPrice": 42.55,
+   "exitDate": "2026-12-08",
+   "returnPct": 14.55,
+   "maxPct": 54.86,
+   "days": 10,
+   "lastDate": "2026-12-08"
+  },
+  {
+   "date": "2026-11-20",
+   "code": "7765",
+   "name": "中華資安",
+   "conditions": [
+    "limitUp"
+   ],
+   "signalClose": 294.5,
+   "status": "exited",
+   "entryDate": "2026-11-23",
+   "entryPrice": 270,
+   "exitDate": "2026-12-21",
+   "returnPct": 109.41,
+   "maxPct": 110.01,
+   "days": 20,
+   "lastDate": "2026-12-21"
+  }
+ ]
+}

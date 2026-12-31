@@ -5,7 +5,7 @@
 import { SITE_LINKS } from '../config.js';
 
 defineProps({
-  /** 目前所在頁的 id（home／nextday／validation），該項標亮、不當連結。 */
+  /** 目前所在頁的 id（home／nextday／validation／surge），該項標亮、不當連結。 */
   current: { type: String, required: true },
 });
 </script>

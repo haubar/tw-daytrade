@@ -11,17 +11,20 @@ import tailwindcss from '@tailwindcss/vite';
 // - 預設：只建首頁，會清空 dist。
 // - --mode nextday：只建 /nextday.html，不清空 dist。
 // - --mode validation：只建 /validation.html（驗證中心），不清空 dist。
+// - --mode surge：只建 /surge.html（飆股・波段），不清空 dist。
 export default defineConfig(({ mode }) => ({
   plugins: [vue(), tailwindcss()],
   build: {
-    emptyOutDir: mode !== 'nextday' && mode !== 'validation',
+    emptyOutDir: !['nextday', 'validation', 'surge'].includes(mode),
     rollupOptions: {
       input:
         mode === 'nextday'
           ? { nextday: resolve(root, 'nextday.html') }
           : mode === 'validation'
             ? { validation: resolve(root, 'validation.html') }
-            : { main: resolve(root, 'index.html') },
+            : mode === 'surge'
+              ? { surge: resolve(root, 'surge.html') }
+              : { main: resolve(root, 'index.html') },
     },
   },
   server: {

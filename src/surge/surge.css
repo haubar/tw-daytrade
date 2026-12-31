@@ -224,3 +224,10 @@ details[open] > .sg-group-head h3::after { content: ''; }
 .sg-why { display: flex; gap: 6px; align-items: baseline; }
 .sg-why-k { font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; flex: none; }
 .sg-glossary strong, .sg-rules strong, .sg-table strong { color: var(--text-primary); }
+
+.sg-stop { margin: 0; font-size: 0.82rem; color: var(--text-secondary); }
+.sg-basis { background: var(--surface-2); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 10px 0; scroll-margin-top: 12px; }
+.sg-basis h4 { margin: 0 0 4px; font-size: 0.98rem; }
+.sg-basis ul { margin: 4px 0; }
+.sg-basis-k { margin: 8px 0 0 !important; }
+.sg-basis li > strong:first-child { color: var(--text-primary); }

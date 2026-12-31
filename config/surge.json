@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-31.1",
-  "_note": "飆股頁（波段）。只用每日收盤資料；條件與數字來自 2025-01～2026-12 回測（隔天收盤買進、收盤跌破 10 日線出場、最多 20 個交易日、扣成本 0.6%）。",
+  "version": "2027-01-01.1",
+  "_note": "飆股賭場（波段）。只用每日收盤資料。規則：訊號隔天收盤買（當天收盤鎖漲停＝買不到就放棄），買進後第 10 個交易日收盤賣；期間任一天收盤比買進價跌 10% 以上就當天收盤賣（停損）。扣成本 0.6%。",
   "liquidity": {
     "minAvgVolume": 500000,
     "minVolume": 500000,
@@ -12,7 +12,9 @@
       10,
       20,
       60
-    ]
+    ],
+    "gapMa": 10,
+    "_note": "gapMa：卡片上「離 N 日線多遠」用的均線（用來分組，不是出場線）"
   },
   "breakout": {
     "days": 20,
@@ -27,9 +29,11 @@
     "days": 3
   },
   "exit": {
-    "maDays": 10,
-    "maxDays": 20,
-    "costPct": 0.6
+    "holdDays": 10,
+    "stopPct": 10,
+    "costPct": 0.6,
+    "lockedMinPct": 9.4,
+    "_note": "lockedMinPct：隔天漲幅 ≥ 此值且收在最高價＝收盤鎖漲停、買不到"
   },
   "trackDays": 30,
   "conditions": [
@@ -54,120 +58,135 @@
   ],
   "backtest": {
     "from": "2025-01-02",
-    "to": "2026-12-01",
-    "entry": "訊號隔天收盤買進",
+    "to": "2026-12-14",
+    "entry": "訊號隔天收盤買進（鎖漲停買不到的不算）",
     "surgeDefinition": "買進後 20 個交易日內，最高曾漲 20% 以上",
     "rows": [
       {
         "id": "limitUp",
-        "n": 1982,
-        "surgeRate": 42.1,
-        "avg20": 3.6,
-        "maxDrawdown20": -14.3,
-        "exitAvg": 1.3,
-        "exitWinRate": 34,
+        "n": 1493,
+        "exitAvg": 0.3,
+        "exitMedian": -4.9,
+        "exitWinRate": 39,
+        "stoppedPct": 36,
         "byYear": {
-          "2025": 1.6,
-          "2026": 1.1
-        }
+          "2025": 1.4,
+          "2026": -0.3
+        },
+        "worst5": -15.5,
+        "surgeRate": 38.1,
+        "maxDrawdown": -8.7
       },
       {
         "id": "breakoutInst",
-        "n": 1706,
-        "surgeRate": 30.3,
-        "avg20": 2.5,
-        "maxDrawdown20": -11.6,
-        "exitAvg": 0.7,
-        "exitWinRate": 31,
+        "n": 1529,
+        "exitAvg": 0.2,
+        "exitMedian": -2.2,
+        "exitWinRate": 41,
+        "stoppedPct": 23,
         "byYear": {
           "2025": 0.5,
-          "2026": 0.8
-        }
+          "2026": -0.1
+        },
+        "worst5": -13.8,
+        "surgeRate": 27.8,
+        "maxDrawdown": -7
       },
       {
         "id": "breakout",
-        "n": 3617,
-        "surgeRate": 31.0,
-        "avg20": 2.2,
-        "maxDrawdown20": -11.9,
-        "exitAvg": 0.4,
-        "exitWinRate": 30,
+        "n": 3209,
+        "exitAvg": 0,
+        "exitMedian": -2.6,
+        "exitWinRate": 40,
+        "stoppedPct": 25,
         "byYear": {
-          "2025": 0.3,
-          "2026": 0.5
-        }
+          "2025": 0.4,
+          "2026": -0.3
+        },
+        "worst5": -14.3,
+        "surgeRate": 28.6,
+        "maxDrawdown": -7.3
       },
       {
         "id": "baseline",
         "name": "對照：所有成交量夠大的股票",
-        "n": 47315,
-        "surgeRate": 20.6,
-        "avg20": 1.3,
-        "maxDrawdown20": -10.1,
-        "exitAvg": -0.2,
-        "exitWinRate": 29,
+        "n": 43404,
+        "exitAvg": -0.3,
+        "exitMedian": -1.4,
+        "exitWinRate": 42,
+        "stoppedPct": 17,
         "byYear": {
           "2025": -0.1,
-          "2026": -0.2
-        }
+          "2026": -0.5
+        },
+        "worst5": -14,
+        "surgeRate": 20.2,
+        "maxDrawdown": -6
       }
     ],
-    "_note": "to＝最後一個已滿 20 個交易日的訊號日；同一檔同一條件 10 天內只算第一次；baseline 為隨機抽樣 15% 的流動股日。"
+    "_note": "to＝最後一個已滿 20 個交易日的訊號日；條件列：同一檔同一條件 10 天內只算第一次；結論列：每天名單上每一檔都算；baseline 為抽樣約 1/7 的流動股日；全部用實際買得到的成績。",
+    "lockedPct": 16
   },
   "verdicts": {
-    "_note": "每張卡片的結論。數字：2025-01-02～2026-12-01 每天名單上的每一檔都算（不去重），隔天收盤買、跌破 10 日線出場、最多 20 天、扣成本。對照（隨便買）−0.2%。沒有任何一組適合放空：漲停 4 根以上那組之後 10～20 天平均仍上漲。",
+    "_note": "每張卡片的結論。數字：2025-01-02～2026-12-14 每天名單上的每一檔都算，用上面的買賣規則（實際買得到的）。界線試過 3/4/5 根 × 10/15/20%，「可以追」兩年都賺、「別追」都賠。沒有一組適合放空。",
     "chaseMaxGapPct": 15,
     "skipMinLimitUps": 4,
     "levels": [
       {
         "id": "chase",
         "label": "可以追",
-        "rule": "強勢連板、**2～3 根漲停**、離出場線 **15% 以內**",
-        "n": 1622,
-        "exitAvg": 2.2,
-        "winRate": 34,
+        "rule": "強勢連板、**2～3 根漲停**、離 10 日線 **15% 以內**",
+        "n": 1235,
+        "exitAvg": 1.5,
+        "exitMedian": -3.3,
+        "exitWinRate": 42,
+        "stoppedPct": 33,
         "byYear": {
-          "2025": 2.2,
-          "2026": 2.3
-        }
-      },
-      {
-        "id": "small",
-        "label": "小量追",
-        "rule": "強勢連板 **2～3 根**，但離出場線**超過 15%**",
-        "n": 1480,
-        "exitAvg": 1.2,
-        "winRate": 35,
-        "byYear": {
-          "2025": 1.4,
-          "2026": 1.1
-        }
+          "2025": 1.2,
+          "2026": 1.6
+        },
+        "worst5": -14.8
       },
       {
         "id": "weak",
         "label": "優勢小",
-        "rule": "**多頭突破**（②③），沒有連續漲停",
-        "n": 5490,
-        "exitAvg": 0.5,
-        "winRate": 30,
+        "rule": "強勢連板但離 10 日線**超過 15%**，或**多頭突破**（②③）",
+        "n": 6100,
+        "exitAvg": 0.1,
+        "exitMedian": -2.8,
+        "exitWinRate": 40,
+        "stoppedPct": 27,
         "byYear": {
-          "2025": 0.1,
-          "2026": 0.8
-        }
+          "2025": 0.3,
+          "2026": 0
+        },
+        "worst5": -14.5
       },
       {
         "id": "skip",
         "label": "別追",
-        "rule": "**4 根以上漲停**，或是**處置股**",
-        "n": 1285,
-        "exitAvg": 0.0,
-        "winRate": 33,
+        "rule": "**4 根以上漲停**",
+        "n": 923,
+        "exitAvg": -0.6,
+        "exitMedian": -8.9,
+        "exitWinRate": 37,
+        "stoppedPct": 46,
         "byYear": {
-          "2025": -0.7,
-          "2026": 0.2
-        }
+          "2025": -0.1,
+          "2026": -0.7
+        },
+        "worst5": -17.4
       }
-    ]
+    ],
+    "disposalNote": {
+      "_note": "協作對話 2027-01-01 用證交所／櫃買官方處置紀錄回測（只讀）：處置股 491 筆、250 檔，平均 +1.2% vs 非處置 +0.3%，差距統計上看不出（95% 區間含 0）；中位數 −7.7%、46% 碰到 −10% 停損（非處置 31%）；分盤撮合下收盤價成交無法驗證。所以處置股不自動歸別追，只加警示。",
+      "n": 491,
+      "stocks": 250,
+      "avg": 1.2,
+      "median": -7.7,
+      "stoppedPct": 46,
+      "otherStoppedPct": 31
+    }
   },
   "_rulesFormat": "rule 文字裡 **…** 會顯示成粗體（src/surge/lib/view.js richText）"
 }

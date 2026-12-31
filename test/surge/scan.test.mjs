@@ -78,30 +78,38 @@ test('scanDay：連兩天符合，第二天不算新出現；出場線是 10 日
   assert.equal(d1.counts.breakout, 1);
 });
 
-test('follow：隔天收盤買進、跌破 10 日線出場、最多 20 天、扣成本', () => {
+test('follow：隔天收盤買、第 10 天收盤賣、跌 10% 停損、鎖漲停買不到、扣成本', () => {
   const base = rising(70);
   const s = buildSeries(liteDaysOf(base)).get('2330');
   // 訊號是最後一天 → 還沒買進
   assert.equal(follow(s, dateOf(69), config).status, 'waiting');
-  // 一路緩漲 → 持有到第 20 天出場
+  // 一路緩漲 → 第 10 天收盤賣
   const long = buildSeries(liteDaysOf(rising(100))).get('2330');
   const r = follow(long, dateOf(60), config);
   assert.equal(r.status, 'exited');
+  assert.equal(r.exitReason, 'time');
   assert.equal(r.entryDate, dateOf(61));
-  assert.equal(r.exitDate, dateOf(81));
-  assert.equal(r.days, 20);
-  const expected = (long[81].a / long[61].a - 1) * 100 - config.exit.costPct;
+  assert.equal(r.exitDate, dateOf(71));
+  assert.equal(r.days, 10);
+  const expected = (long[71].a / long[61].a - 1) * 100 - config.exit.costPct;
   assert.equal(r.returnPct, Math.round(expected * 100) / 100);
-  // 買進後第 3 天大跌破 10 日線 → 當天出場
+  // 買進後第 3 天收盤跌 10% 以上 → 當天停損
   const drop = [...rising(64), { close: 90 }, { close: 90 }];
   const s2 = buildSeries(liteDaysOf(drop)).get('2330');
   const r2 = follow(s2, dateOf(61), config);
+  assert.equal(r2.exitReason, 'stop');
   assert.equal(r2.exitDate, dateOf(64));
-  assert.ok(r2.returnPct < 0);
-  // 還在 10 日線上、未滿 20 天 → 持有中
-  const r3 = follow(long, dateOf(90), config);
+  assert.ok(r2.returnPct < -10);
+  // 跌 5% 不停損，未滿 10 天 → 持有中
+  const dip = [...rising(64), { close: 0.95 * rising(64).at(-1).close }];
+  const r3 = follow(buildSeries(liteDaysOf(dip)).get('2330'), dateOf(61), config);
   assert.equal(r3.status, 'holding');
   assert.equal(r3.exitDate, null);
+  // 隔天收盤鎖漲停 → 買不到
+  const lock = [...rising(62), { close: 110, high: 110, changePct: 9.9 }, { close: 111 }];
+  const r4 = follow(buildSeries(liteDaysOf(lock)).get('2330'), dateOf(61), config);
+  assert.equal(r4.status, 'missed');
+  assert.equal(r4.entryDate, null);
 });
 
 test('buildTrack：只追蹤新出現的條件，統計已出場的', () => {

@@ -65,7 +65,7 @@ export async function runSurge(date, { store, config, now = new Date() }) {
 
   // 當天清單要往前 HISTORY_DAYS 天；追蹤只用到最近 trackDays 天（加 10 日線所需的前幾天），已含在內
   const trackDates = tradeDates.slice(-config.trackDays);
-  const need = tradeDates.slice(-Math.max(HISTORY_DAYS, config.trackDays + config.exit.maDays + 2));
+  const need = tradeDates.slice(-Math.max(HISTORY_DAYS, config.trackDays + 2));
   const [liteDays, names, codes, prevDocs, flags] = await Promise.all([
     inBatches(need, 25, async (d) => ({ date: d, lite: await store.get(keys.lite(d), { type: 'json' }) })),
     loadNames(store),

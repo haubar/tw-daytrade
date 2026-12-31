@@ -105,7 +105,7 @@ export function scanDay(seriesMap, date, names, c, flags = null) {
     const seen = new Set();
     for (let k = 1; k < c.limitUp.days && i - k >= 0; k++) for (const id of evaluate(s, i - k, c)?.conditions || []) seen.add(id);
     const d = s[i];
-    const exitLine = round2(toRaw(s, i, ev.m.m10));
+    const exitLine = round2(toRaw(s, i, ev.m.m10)); // 10 日線（卡片上「離 10 日線」，用來分組；欄位名沿用舊名）
     const info = names.get(code) || {};
     picks.push({
       code,
@@ -133,29 +133,35 @@ export function scanDay(seriesMap, date, names, c, flags = null) {
   return { date, version: c.version, count: picks.length, counts, picks };
 }
 
+/** 收盤鎖漲停（漲幅夠大且收在最高價）：收盤排隊買不到。 */
+export const lockedLimitUp = (d, minPct = 9.4) => fin(d?.changePct) && d.changePct >= minPct && fin(d.high) && d.close >= d.high;
+
 /**
- * 訊號之後的表現（跟回測同一套規則）：隔天收盤買進，收盤跌破 10 日線出場，最多 20 個交易日，扣成本。
- * @returns {{ status:'waiting'|'holding'|'exited', entryDate, entryPrice, exitDate, returnPct, maxPct, days, lastDate }}
+ * 訊號之後的表現（跟回測同一套規則）：隔天收盤買進（鎖漲停買不到就放棄），買進後第 holdDays 個交易日收盤賣；
+ * 期間任一天收盤比買進價跌 stopPct% 以上就當天收盤賣。報酬扣成本。
+ * @returns {{ status:'waiting'|'missed'|'holding'|'exited', exitReason:'time'|'stop'|null, entryDate, entryPrice, exitDate, returnPct, maxPct, days, lastDate }}
  */
 export function follow(s, date, c) {
   const i = s.findIndex((d) => d.date === date);
   const E = i + 1;
-  if (i < 0 || E >= s.length) return { status: 'waiting', entryDate: null, entryPrice: null, exitDate: null, returnPct: null, maxPct: null, days: 0, lastDate: s.at(-1)?.date ?? null };
-  const { maDays, maxDays, costPct } = c.exit;
-  // 第 1～19 天收盤跌破 10 日線就出場，都沒跌破就第 20 天出場
+  const empty = { exitReason: null, entryDate: null, entryPrice: null, exitDate: null, returnPct: null, maxPct: null, days: 0 };
+  if (i < 0 || E >= s.length) return { status: 'waiting', ...empty, lastDate: s.at(-1)?.date ?? null };
+  const { holdDays, stopPct, costPct, lockedMinPct } = c.exit;
+  if (lockedLimitUp(s[E], lockedMinPct)) return { status: 'missed', ...empty, lastDate: s[E].date };
   let end = s.length - 1;
-  let exited = false;
-  for (let j = E + 1; j <= E + maxDays && j < s.length; j++) {
-    const m = ma(s, j, maDays);
-    if (j === E + maxDays || (m !== null && s[j].a < m)) { end = j; exited = true; break; }
+  let reason = null;
+  for (let j = E + 1; j <= E + holdDays && j < s.length; j++) {
+    if ((s[j].a / s[E].a - 1) * 100 <= -stopPct) { end = j; reason = 'stop'; break; }
+    if (j === E + holdDays) { end = j; reason = 'time'; break; }
   }
   const ret = (s[end].a / s[E].a - 1) * 100 - costPct;
   const maxHigh = end > E ? Math.max(...s.slice(E + 1, end + 1).map((d) => d.ah)) : s[E].a;
   return {
-    status: exited ? 'exited' : 'holding',
+    status: reason ? 'exited' : 'holding',
+    exitReason: reason,
     entryDate: s[E].date,
     entryPrice: s[E].close,
-    exitDate: exited ? s[end].date : null,
+    exitDate: reason ? s[end].date : null,
     returnPct: round2(ret),
     maxPct: round2((maxHigh / s[E].a - 1) * 100),
     days: end - E,
@@ -184,7 +190,7 @@ export function buildTrack(dayDocs, seriesMap, c) {
     summary: Object.fromEntries(
       c.conditions.map((x) => {
         const z = done.filter((r) => r.conditions.includes(x.id));
-        return [x.id, { exited: z.length, avg: z.length ? round2(avg(z.map((r) => r.returnPct))) : null, winRate: z.length ? round2((z.filter((r) => r.returnPct > 0).length / z.length) * 100) : null }];
+        return [x.id, { missed: rows.filter((r) => r.status === 'missed' && r.conditions.includes(x.id)).length, exited: z.length, avg: z.length ? round2(avg(z.map((r) => r.returnPct))) : null, winRate: z.length ? round2((z.filter((r) => r.returnPct > 0).length / z.length) * 100) : null }];
       }),
     ),
     rows: rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)),

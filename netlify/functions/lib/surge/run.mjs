@@ -5,7 +5,7 @@
 
 import { keys } from '../nextday/store.mjs';
 import { tradingDatesUpTo } from '../nextday/score.mjs';
-import { buildSeries, buildTrack, scanDay } from './scan.mjs';
+import { buildSeries, buildTrack, flagsFromStocks, scanDay } from './scan.mjs';
 
 export const surgeKeys = {
   index: 'surge/index.json',
@@ -30,6 +30,12 @@ export async function loadNames(store) {
 export async function nextdayCodes(store, date) {
   const day = await store.get(keys.signals(date), { type: 'json' });
   return new Set((day?.signals || []).map((s) => s.code));
+}
+
+/** 當天的注意股／處置股標記；當天個股資料不在就回 null（畫面就不標）。 */
+export async function loadFlags(store, date) {
+  const stocks = await store.get(keys.stocks(date), { type: 'json' });
+  return stocks ? flagsFromStocks(stocks, date) : null;
 }
 
 /** 把隔日沖清單上的股票標記出來（畫面上才給「看隔日沖卡片」連結）。 */
@@ -60,16 +66,17 @@ export async function runSurge(date, { store, config, now = new Date() }) {
   // 當天清單要往前 HISTORY_DAYS 天；追蹤只用到最近 trackDays 天（加 10 日線所需的前幾天），已含在內
   const trackDates = tradeDates.slice(-config.trackDays);
   const need = tradeDates.slice(-Math.max(HISTORY_DAYS, config.trackDays + config.exit.maDays + 2));
-  const [liteDays, names, codes, prevDocs] = await Promise.all([
+  const [liteDays, names, codes, prevDocs, flags] = await Promise.all([
     inBatches(need, 25, async (d) => ({ date: d, lite: await store.get(keys.lite(d), { type: 'json' }) })),
     loadNames(store),
     nextdayCodes(store, date),
     inBatches(trackDates.slice(0, -1), 25, (d) => store.get(surgeKeys.day(d), { type: 'json' })),
+    loadFlags(store, date),
   ]);
   if (!liteDays.at(-1)?.lite) return { date, skipped: '當天行情還沒收好', ms: Date.now() - t0 };
 
   const seriesMap = buildSeries(liteDays);
-  const doc = markNextday(scanDay(seriesMap, date, names, config), codes);
+  const doc = markNextday(scanDay(seriesMap, date, names, config, flags), codes);
   doc.computedAt = now.toISOString();
   await store.setJSON(surgeKeys.day(date), doc);
   await addToIndex(store, [date], now);

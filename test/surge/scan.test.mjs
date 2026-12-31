@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSeries, buildTrack, evaluate, follow, scanDay } from '../../netlify/functions/lib/surge/scan.mjs';
+import { buildSeries, buildTrack, evaluate, flagsFromStocks, follow, scanDay } from '../../netlify/functions/lib/surge/scan.mjs';
 import { runSurge, surgeKeys } from '../../netlify/functions/lib/surge/run.mjs';
 import { keys, memoryStore } from '../../netlify/functions/lib/nextday/store.mjs';
 import config from '../../config/surge.json' with { type: 'json' };
@@ -130,10 +130,13 @@ test('runSurge：寫當天清單、索引、追蹤；非交易日不動作；標
   await store.setJSON(keys.index, { dates });
   await store.setJSON(keys.companies, { list: [{ code: '2330', name: '台積電', market: 'TWSE' }] });
   await store.setJSON(keys.signals(date), { signals: [{ code: '2330' }] });
+  await store.setJSON(keys.stocks(date), [{ code: '2330', attention: true, disposal: [{ from: date, to: '2099-01-01' }] }]);
   const r = await runSurge(date, { store, config, now: new Date('2026-12-31T11:00:00Z') });
   assert.equal(r.count, 1);
   const doc = await store.get(surgeKeys.day(date), { type: 'json' });
   assert.equal(doc.picks[0].onNextday, true);
+  assert.equal(doc.picks[0].attention, true);
+  assert.deepEqual(doc.picks[0].disposal, { from: date, to: '2099-01-01' });
   assert.equal(doc.picks[0].name, '台積電');
   const idx = await store.get(surgeKeys.index, { type: 'json' });
   assert.deepEqual(idx.dates, [date]);
@@ -142,4 +145,15 @@ test('runSurge：寫當天清單、索引、追蹤；非交易日不動作；標
   // 隔天沒有收集紀錄 → 不動作
   const skip = await runSurge(dateOf(200), { store, config });
   assert.ok(skip.skipped);
+});
+
+test('flagsFromStocks：處置取當天那一段，沒有就取即將開始的；資料缺是 null', () => {
+  const m = flagsFromStocks([
+    { code: 'A', attention: true, disposal: [{ from: '2027-01-10', to: '2027-01-20' }, { from: '2026-12-30', to: '2027-01-06' }] },
+    { code: 'B', attention: false, disposal: [{ from: '2027-01-02', to: '2027-01-08' }] },
+    { code: 'C', attention: null, disposal: null },
+  ], '2026-12-31');
+  assert.deepEqual(m.get('A'), { attention: true, disposal: { from: '2026-12-30', to: '2027-01-06' } });
+  assert.deepEqual(m.get('B').disposal, { from: '2027-01-02', to: '2027-01-08' });
+  assert.deepEqual(m.get('C'), { attention: null, disposal: null });
 });

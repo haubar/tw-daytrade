@@ -73,7 +73,7 @@
                 </header>
                 <div class="sg-card-main">
                   <h4><a class="sg-name" :href="buildStockViewUrl(p.code)" :aria-label="`${p.code} ${p.name}，開 K 線圖`"><span class="sg-code">{{ p.code }}</span> {{ p.name }}<span class="sg-name-icon" aria-hidden="true">↗</span></a></h4>
-                  <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
+                  <p class="sg-quote sg-num" :class="tone(p.changePct)">{{ fmtPrice(p.close) }}<span class="sg-unit">元</span><span class="sg-chg">{{ changeArrow(p.changePct) }}{{ fmtPct(p.changePct) }}</span></p>
                 </div>
                 <p class="sg-why"><span class="sg-why-k">為什麼</span>{{ verdictOf(p, V).reason }}</p>
                 <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
@@ -329,6 +329,8 @@ const conditions = cfg.conditions;
 const cmap = conditionMap(conditions);
 const bt = cfg.backtest;
 const years = computed(() => [...new Set(bt.rows.flatMap((r) => Object.keys(r.byYear ?? {})))].sort());
+// 漲紅▲、跌綠▼：跟隔日沖卡片一樣，顏色之外再用箭頭區分
+const changeArrow = (v) => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '');
 const chaseLv = cfg.verdicts.levels.find((l) => l.id === 'chase');
 
 const mock = ref(false);

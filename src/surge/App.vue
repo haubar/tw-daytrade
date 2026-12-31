@@ -56,7 +56,7 @@
       <template v-else-if="day">
         <p class="sg-note">
           {{ day.date }} 共 {{ day.count }} 檔<template v-if="filter !== 'all'">，目前只看 {{ cmap[filter].mark }} {{ cmap[filter].name }}：{{ shownPicks.length }} 檔</template>。
-          出場線是 {{ cfg.exit.maDays }} 日線，每天會跟著移動。
+          每張卡片的「出場線」是什麼意思？<a href="#sg-exit-help">看說明</a>。
         </p>
         <p v-if="!shownPicks.length" class="sg-note sg-box">這一天沒有符合條件的股票。</p>
 
@@ -89,9 +89,20 @@
                 </tbody>
               </table>
             </div>
+            <div id="sg-exit-help" class="sg-exit-help">
+              <h4>出場線是什麼</h4>
+              <p><strong>出場線＝最近 {{ cfg.exit.maDays }} 個交易日收盤價的平均（{{ cfg.exit.maDays }} 日線）。</strong>買進以後，只要哪一天<strong>收盤</strong>跌破這條線，就在當天收盤賣掉；盤中跌破但收盤站回來不算。</p>
+              <ul>
+                <li><strong>會跟著漲</strong>：股價往上走，平均也跟著往上，出場線就一路墊高，等於自動幫你把賺到的鎖住一部分。</li>
+                <li><strong>每天都會變</strong>：卡片上的價位是用今天收盤算的，明天收盤後要再看一次新的價位。</li>
+                <li><strong>最多抱 {{ cfg.exit.maxDays }} 個交易日</strong>：一直沒跌破，第 {{ cfg.exit.maxDays }} 天收盤也賣掉。</li>
+                <li><strong>離出場線 X%</strong>：今天收盤到出場線差多少。如果今天買、明天就轉弱，大約要賠這麼多才會觸發出場，所以數字越小，看錯時賠得越少。</li>
+              </ul>
+              <p>上面所有回測成績都是照這個出場方法算的。</p>
+            </div>
             <ul>
               <li><strong>漲停根數</strong>：算今天往前 10 個交易日（含今天）漲 {{ cfg.limitUp.minPct }}% 以上的天數。2～3 根最好；{{ V.skipMinLimitUps }} 根以上之後平均只打平。</li>
-              <li><strong>離出場線</strong>：今天收盤離 {{ cfg.exit.maDays }} 日線多遠，也就是「看錯的話要跌多少才會出場」。強勢連板在 {{ V.chaseMaxGapPct }}% 以內算「可以追」，超過算「小量追」。</li>
+              <li><strong>離出場線</strong>（意思見上面「出場線是什麼」）：強勢連板在 {{ V.chaseMaxGapPct }}% 以內算「可以追」，超過算「小量追」。</li>
               <li><strong>處置股一律「別追」</strong>：處置期間分盤撮合、可能要先付款，買賣受限。這一條是交易限制的考量，<strong>沒有回測</strong>。</li>
               <li><strong>沒有「該放空」這一級</strong>：四組之後 10～20 天平均都還在漲，連「別追」那組也是，放空會賠。</li>
               <li>同一組裡，離出場線近的排前面，再來是量比較大的。</li>
@@ -120,7 +131,7 @@
                 <p class="sg-why">為什麼：{{ verdictOf(p, V).reason }}</p>
                 <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
                 <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
-                <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong>　{{ exitRisk(p).text }}</p>
+                <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong><a class="sg-help" href="#sg-exit-help" aria-label="出場線是什麼">?</a>　{{ exitRisk(p).text }}</p>
               </article>
               </div>
             </component>

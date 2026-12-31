@@ -101,3 +101,10 @@ test('卡片結論：可以追／小量追／優勢小／別追', async () => {
   assert.equal(verdictOf({ conditions: ['breakout'], limitUps10: 1, exitGapPct: 5 }, v).id, 'weak');
   assert.equal(verdictOf({ conditions: ['breakout'], limitUps10: 1, exitGapPct: 5 }, v).label, '優勢小');
 });
+
+test('richText：先跳脫再轉粗體', async () => {
+  const { richText } = await import('../../src/surge/lib/view.js');
+  assert.equal(richText('**2～3 根**漲停'), '<strong>2～3 根</strong>漲停');
+  assert.equal(richText('<b>x</b> **a** & **b**'), '&lt;b&gt;x&lt;/b&gt; <strong>a</strong> &amp; <strong>b</strong>');
+  assert.equal(richText(), '');
+});

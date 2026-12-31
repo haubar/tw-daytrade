@@ -157,3 +157,9 @@ export function verdictOf(p, v) {
   }
   return mk('weak', '突破但沒有連續漲停，過去優勢小');
 }
+
+/** 設定檔裡的說明文字：先跳脫 HTML，再把 **粗體** 換成 <strong>（只給 v-html 用在自家設定檔文字）。 */
+export function richText(text = '') {
+  const esc = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return esc.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}

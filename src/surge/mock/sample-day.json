@@ -1,0 +1,885 @@
+{
+ "date": "2026-12-31",
+ "version": "2026-12-31.1",
+ "count": 32,
+ "counts": {
+  "limitUp": 23,
+  "breakoutInst": 4,
+  "breakout": 15
+ },
+ "picks": [
+  {
+   "code": "2480",
+   "name": "敦陽科",
+   "market": "TWSE",
+   "close": 255.5,
+   "changePct": 9.89,
+   "volume": 16471616,
+   "volRatio": 8.91,
+   "conditions": [
+    "limitUp",
+    "breakoutInst",
+    "breakout"
+   ],
+   "newConditions": [
+    "limitUp",
+    "breakoutInst"
+   ],
+   "limitUps10": 2,
+   "inst": "trust",
+   "trustNet3": 1725,
+   "foreignNet3": -2293,
+   "high20": 232.51,
+   "ma": {
+    "m5": 220.71,
+    "m10": 210.66,
+    "m20": 200.29,
+    "m60": 186.3
+   },
+   "exitLine": 210.66,
+   "exitGapPct": 17.55
+  },
+  {
+   "code": "1536",
+   "name": "和大",
+   "market": "TWSE",
+   "close": 51.3,
+   "changePct": 9.97,
+   "volume": 22212976,
+   "volRatio": 7.17,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 4,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -531,
+   "high20": 48.55,
+   "ma": {
+    "m5": 46.74,
+    "m10": 42.99,
+    "m20": 38.63,
+    "m60": 39.28
+   },
+   "exitLine": 42.99,
+   "exitGapPct": 16.2
+  },
+  {
+   "code": "6142",
+   "name": "友勁",
+   "market": "TWSE",
+   "close": 10.05,
+   "changePct": 9.6,
+   "volume": 3863430,
+   "volRatio": 5.74,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 2,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 521,
+   "high20": 9.5,
+   "ma": {
+    "m5": 9.16,
+    "m10": 8.97,
+    "m20": 8.19,
+    "m60": 8.23
+   },
+   "exitLine": 8.97,
+   "exitGapPct": 10.75
+  },
+  {
+   "code": "5403",
+   "name": "中菲",
+   "market": "TPEx",
+   "close": 118,
+   "changePct": 9.77,
+   "volume": 3079860,
+   "volRatio": 5.18,
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "newConditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "limitUps10": 2,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 62,
+   "high20": 114.99,
+   "ma": {
+    "m5": 106.4,
+    "m10": 105.45,
+    "m20": 97.4,
+    "m60": 91.44
+   },
+   "exitLine": 105.45,
+   "exitGapPct": 10.64
+  },
+  {
+   "code": "6902",
+   "name": "GOGOLOOK",
+   "market": "TWSE",
+   "close": 194.5,
+   "changePct": 9.89,
+   "volume": 4470815,
+   "volRatio": 4.69,
+   "conditions": [
+    "limitUp",
+    "breakoutInst",
+    "breakout"
+   ],
+   "newConditions": [
+    "breakoutInst"
+   ],
+   "limitUps10": 5,
+   "inst": "foreign",
+   "trustNet3": 0,
+   "foreignNet3": 710,
+   "high20": 177,
+   "ma": {
+    "m5": 162.49,
+    "m10": 146.34,
+    "m20": 135.09,
+    "m60": 132.39
+   },
+   "exitLine": 146.34,
+   "exitGapPct": 24.76
+  },
+  {
+   "code": "3311",
+   "name": "閎暉",
+   "market": "TWSE",
+   "close": 44.05,
+   "changePct": 9.99,
+   "volume": 4958600,
+   "volRatio": 3.97,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [
+    "limitUp"
+   ],
+   "limitUps10": 2,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -1669,
+   "high20": 41.85,
+   "ma": {
+    "m5": 39.37,
+    "m10": 36.96,
+    "m20": 36.22,
+    "m60": 39.59
+   },
+   "exitLine": 36.96,
+   "exitGapPct": 16.1
+  },
+  {
+   "code": "3022",
+   "name": "威強電",
+   "market": "TWSE",
+   "close": 111,
+   "changePct": 9.9,
+   "volume": 11271220,
+   "volRatio": 2.81,
+   "conditions": [
+    "limitUp",
+    "breakoutInst",
+    "breakout"
+   ],
+   "newConditions": [
+    "breakoutInst"
+   ],
+   "limitUps10": 2,
+   "inst": "foreign",
+   "trustNet3": -41,
+   "foreignNet3": 2602,
+   "high20": 108.5,
+   "ma": {
+    "m5": 100.6,
+    "m10": 96.61,
+    "m20": 87,
+    "m60": 82.11
+   },
+   "exitLine": 96.61,
+   "exitGapPct": 12.96
+  },
+  {
+   "code": "4540",
+   "name": "全球傳動",
+   "market": "TWSE",
+   "close": 81.1,
+   "changePct": 9.89,
+   "volume": 31825276,
+   "volRatio": 2.79,
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "newConditions": [],
+   "limitUps10": 3,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 11427,
+   "high20": 78.5,
+   "ma": {
+    "m5": 74,
+    "m10": 69.05,
+    "m20": 61.03,
+    "m60": 55.82
+   },
+   "exitLine": 69.05,
+   "exitGapPct": 14.86
+  },
+  {
+   "code": "1597",
+   "name": "直得",
+   "market": "TWSE",
+   "close": 141.5,
+   "changePct": 9.69,
+   "volume": 8309994,
+   "volRatio": 2.7,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [
+    "limitUp"
+   ],
+   "limitUps10": 3,
+   "inst": null,
+   "trustNet3": 120,
+   "foreignNet3": -94,
+   "high20": 138,
+   "ma": {
+    "m5": 132.1,
+    "m10": 128.64,
+    "m20": 119.45,
+    "m60": 121.88
+   },
+   "exitLine": 128.64,
+   "exitGapPct": 9.09
+  },
+  {
+   "code": "3596",
+   "name": "智易",
+   "market": "TWSE",
+   "close": 226,
+   "changePct": 9.98,
+   "volume": 11155350,
+   "volRatio": 2.15,
+   "conditions": [
+    "limitUp",
+    "breakout"
+   ],
+   "newConditions": [],
+   "limitUps10": 4,
+   "inst": null,
+   "trustNet3": 1632,
+   "foreignNet3": 825,
+   "high20": 219.99,
+   "ma": {
+    "m5": 212.79,
+    "m10": 194.39,
+    "m20": 167.32,
+    "m60": 152.82
+   },
+   "exitLine": 194.39,
+   "exitGapPct": 13.99
+  },
+  {
+   "code": "7547",
+   "name": "碩網",
+   "market": "TPEx",
+   "close": 72.9,
+   "changePct": 9.95,
+   "volume": 1362807,
+   "volRatio": 1.79,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [
+    "limitUp"
+   ],
+   "limitUps10": 4,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 36,
+   "high20": 82,
+   "ma": {
+    "m5": 68.56,
+    "m10": 66.23,
+    "m20": 58.72,
+    "m60": 55.84
+   },
+   "exitLine": 66.23,
+   "exitGapPct": 9.15
+  },
+  {
+   "code": "7714",
+   "name": "創泓科技",
+   "market": "TPEx",
+   "close": 282,
+   "changePct": 9.94,
+   "volume": 5757132,
+   "volRatio": 1.77,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 3,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -175,
+   "high20": 281.49,
+   "ma": {
+    "m5": 247.5,
+    "m10": 242,
+    "m20": 215.95,
+    "m60": 171.86
+   },
+   "exitLine": 242,
+   "exitGapPct": 14.18
+  },
+  {
+   "code": "6865",
+   "name": "偉康科技",
+   "market": "TPEx",
+   "close": 76.6,
+   "changePct": 9.9,
+   "volume": 1275646,
+   "volRatio": 1.52,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 6,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -166,
+   "high20": 72.8,
+   "ma": {
+    "m5": 69.58,
+    "m10": 62.6,
+    "m20": 52.28,
+    "m60": 37.39
+   },
+   "exitLine": 62.6,
+   "exitGapPct": 18.28
+  },
+  {
+   "code": "4534",
+   "name": "慶騰",
+   "market": "TPEx",
+   "close": 32.2,
+   "changePct": 9.9,
+   "volume": 1424228,
+   "volRatio": 1.51,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 4,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 49,
+   "high20": 33.9,
+   "ma": {
+    "m5": 30.63,
+    "m10": 29.32,
+    "m20": 26.75,
+    "m60": 30.34
+   },
+   "exitLine": 29.32,
+   "exitGapPct": 8.94
+  },
+  {
+   "code": "7823",
+   "name": "奧義賽博-KY創",
+   "market": "TWSE",
+   "close": 180,
+   "changePct": 9.76,
+   "volume": 1339853,
+   "volRatio": 1.48,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 7,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 89,
+   "high20": 163.99,
+   "ma": {
+    "m5": 155.09,
+    "m10": 133.25,
+    "m20": 107.13,
+    "m60": 84.88
+   },
+   "exitLine": 133.25,
+   "exitGapPct": 25.97
+  },
+  {
+   "code": "7819",
+   "name": "精誠金融",
+   "market": "TPEx",
+   "close": 72,
+   "changePct": 9.92,
+   "volume": 1010955,
+   "volRatio": 1.47,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 7,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 10,
+   "high20": 65.5,
+   "ma": {
+    "m5": 62.34,
+    "m10": 55.95,
+    "m20": 44.9,
+    "m60": 37.38
+   },
+   "exitLine": 55.95,
+   "exitGapPct": 22.29
+  },
+  {
+   "code": "6690",
+   "name": "安碁資訊",
+   "market": "TPEx",
+   "close": 449.5,
+   "changePct": 9.9,
+   "volume": 5604903,
+   "volRatio": 1.1,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 5,
+   "inst": null,
+   "trustNet3": 251,
+   "foreignNet3": 782,
+   "high20": 411.97,
+   "ma": {
+    "m5": 388.99,
+    "m10": 376.18,
+    "m20": 340.88,
+    "m60": 241.04
+   },
+   "exitLine": 376.18,
+   "exitGapPct": 16.31
+  },
+  {
+   "code": "6922",
+   "name": "宸曜",
+   "market": "TPEx",
+   "close": 261,
+   "changePct": 9.89,
+   "volume": 601139,
+   "volRatio": 0.92,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [
+    "limitUp"
+   ],
+   "limitUps10": 2,
+   "inst": null,
+   "trustNet3": 22,
+   "foreignNet3": 64,
+   "high20": 281,
+   "ma": {
+    "m5": 255.41,
+    "m10": 249.51,
+    "m20": 230.68,
+    "m60": 201.85
+   },
+   "exitLine": 249.51,
+   "exitGapPct": 4.4
+  },
+  {
+   "code": "6751",
+   "name": "智聯服務",
+   "market": "TPEx",
+   "close": 89.5,
+   "changePct": 9.95,
+   "volume": 1262077,
+   "volRatio": 0.75,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [
+    "limitUp"
+   ],
+   "limitUps10": 4,
+   "inst": "foreign",
+   "trustNet3": 0,
+   "foreignNet3": 491,
+   "high20": 102.51,
+   "ma": {
+    "m5": 80.38,
+    "m10": 79.88,
+    "m20": 78.62,
+    "m60": 75.41
+   },
+   "exitLine": 79.88,
+   "exitGapPct": 10.75
+  },
+  {
+   "code": "6697",
+   "name": "東捷資訊",
+   "market": "TPEx",
+   "close": 86.5,
+   "changePct": 9.91,
+   "volume": 3135635,
+   "volRatio": 0.55,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 5,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -72,
+   "high20": 84.4,
+   "ma": {
+    "m5": 75.06,
+    "m10": 74.8,
+    "m20": 67.49,
+    "m60": 58.77
+   },
+   "exitLine": 74.8,
+   "exitGapPct": 13.53
+  },
+  {
+   "code": "6994",
+   "name": "富威電力",
+   "market": "TWSE",
+   "close": 20,
+   "changePct": 9.89,
+   "volume": 512533,
+   "volRatio": 0.45,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [
+    "limitUp"
+   ],
+   "limitUps10": 4,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 168,
+   "high20": 18.2,
+   "ma": {
+    "m5": 16.7,
+    "m10": 15.07,
+    "m20": 14.94,
+    "m60": 19.77
+   },
+   "exitLine": 15.07,
+   "exitGapPct": 24.65
+  },
+  {
+   "code": "6614",
+   "name": "資拓宏宇",
+   "market": "TWSE",
+   "close": 97.2,
+   "changePct": 9.95,
+   "volume": 2858509,
+   "volRatio": 0.28,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 4,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 797,
+   "high20": 89.7,
+   "ma": {
+    "m5": 84.06,
+    "m10": 83.28,
+    "m20": 70.53,
+    "m60": 48.62
+   },
+   "exitLine": 83.28,
+   "exitGapPct": 14.32
+  },
+  {
+   "code": "7765",
+   "name": "中華資安",
+   "market": "TWSE",
+   "close": 854,
+   "changePct": 9.91,
+   "volume": 1994296,
+   "volRatio": 0.16,
+   "conditions": [
+    "limitUp"
+   ],
+   "newConditions": [],
+   "limitUps10": 6,
+   "inst": null,
+   "trustNet3": 70,
+   "foreignNet3": -140,
+   "high20": 777,
+   "ma": {
+    "m5": 733.81,
+    "m10": 654.81,
+    "m20": 534.78,
+    "m60": 349.27
+   },
+   "exitLine": 654.81,
+   "exitGapPct": 23.32
+  },
+  {
+   "code": "2451",
+   "name": "創見",
+   "market": "TWSE",
+   "close": 309,
+   "changePct": 2.66,
+   "volume": 12864427,
+   "volRatio": 2.57,
+   "conditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "newConditions": [
+    "breakoutInst",
+    "breakout"
+   ],
+   "limitUps10": 1,
+   "inst": "trust",
+   "trustNet3": 10982,
+   "foreignNet3": -1157,
+   "high20": 306.52,
+   "ma": {
+    "m5": 301.41,
+    "m10": 289.15,
+    "m20": 258.97,
+    "m60": 257.23
+   },
+   "exitLine": 289.15,
+   "exitGapPct": 6.42
+  },
+  {
+   "code": "4953",
+   "name": "緯致",
+   "market": "TPEx",
+   "close": 135.5,
+   "changePct": 1.12,
+   "volume": 6413166,
+   "volRatio": 7.55,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [],
+   "limitUps10": 1,
+   "inst": null,
+   "trustNet3": 7,
+   "foreignNet3": 494,
+   "high20": 134,
+   "ma": {
+    "m5": 126.3,
+    "m10": 122.24,
+    "m20": 117.14,
+    "m60": 114.78
+   },
+   "exitLine": 122.24,
+   "exitGapPct": 9.79
+  },
+  {
+   "code": "8374",
+   "name": "羅昇",
+   "market": "TWSE",
+   "close": 81.8,
+   "changePct": 2.51,
+   "volume": 9482800,
+   "volRatio": 5.51,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [],
+   "limitUps10": 3,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -636,
+   "high20": 80.1,
+   "ma": {
+    "m5": 75.58,
+    "m10": 72.91,
+    "m20": 67.32,
+    "m60": 65.49
+   },
+   "exitLine": 72.91,
+   "exitGapPct": 10.87
+  },
+  {
+   "code": "6470",
+   "name": "宇智",
+   "market": "TPEx",
+   "close": 61.9,
+   "changePct": 2.31,
+   "volume": 3003455,
+   "volRatio": 5.09,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [
+    "breakout"
+   ],
+   "limitUps10": 1,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -176,
+   "high20": 61.3,
+   "ma": {
+    "m5": 58.2,
+    "m10": 51.51,
+    "m20": 47.23,
+    "m60": 45.24
+   },
+   "exitLine": 51.51,
+   "exitGapPct": 16.79
+  },
+  {
+   "code": "3691",
+   "name": "碩禾",
+   "market": "TPEx",
+   "close": 147,
+   "changePct": 4.63,
+   "volume": 10818190,
+   "volRatio": 5,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [
+    "breakout"
+   ],
+   "limitUps10": 3,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 1720,
+   "high20": 140.5,
+   "ma": {
+    "m5": 129.99,
+    "m10": 127.24,
+    "m20": 123.99,
+    "m60": 118.9
+   },
+   "exitLine": 127.24,
+   "exitGapPct": 13.44
+  },
+  {
+   "code": "6214",
+   "name": "精誠",
+   "market": "TWSE",
+   "close": 259,
+   "changePct": 9.28,
+   "volume": 9367202,
+   "volRatio": 4.27,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [],
+   "limitUps10": 3,
+   "inst": null,
+   "trustNet3": 235,
+   "foreignNet3": -58,
+   "high20": 245.5,
+   "ma": {
+    "m5": 232.3,
+    "m10": 220.45,
+    "m20": 201.55,
+    "m60": 192.05
+   },
+   "exitLine": 220.45,
+   "exitGapPct": 14.88
+  },
+  {
+   "code": "3029",
+   "name": "零壹",
+   "market": "TWSE",
+   "close": 194,
+   "changePct": 5.15,
+   "volume": 37920011,
+   "volRatio": 2.74,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [],
+   "limitUps10": 0,
+   "inst": null,
+   "trustNet3": -11,
+   "foreignNet3": -1873,
+   "high20": 187.5,
+   "ma": {
+    "m5": 175.7,
+    "m10": 170.81,
+    "m20": 159.47,
+    "m60": 133.44
+   },
+   "exitLine": 170.81,
+   "exitGapPct": 11.95
+  },
+  {
+   "code": "6811",
+   "name": "宏碁資訊",
+   "market": "TPEx",
+   "close": 342.5,
+   "changePct": 8.39,
+   "volume": 5784120,
+   "volRatio": 2.55,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [],
+   "limitUps10": 0,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": 354,
+   "high20": 319.99,
+   "ma": {
+    "m5": 300.9,
+    "m10": 288.51,
+    "m20": 275.12,
+    "m60": 258.52
+   },
+   "exitLine": 288.51,
+   "exitGapPct": 15.76
+  },
+  {
+   "code": "2540",
+   "name": "愛山林",
+   "market": "TWSE",
+   "close": 50,
+   "changePct": 0.91,
+   "volume": 1238488,
+   "volRatio": 2.4,
+   "conditions": [
+    "breakout"
+   ],
+   "newConditions": [
+    "breakout"
+   ],
+   "limitUps10": 0,
+   "inst": null,
+   "trustNet3": 0,
+   "foreignNet3": -79,
+   "high20": 49.55,
+   "ma": {
+    "m5": 49.28,
+    "m10": 48.36,
+    "m20": 47.13,
+    "m60": 46.68
+   },
+   "exitLine": 48.36,
+   "exitGapPct": 3.28
+  }
+ ]
+}

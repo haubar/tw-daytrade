@@ -1,0 +1,190 @@
+// netlify/functions/lib/surge/scan.mjs
+//
+// 飆股頁（波段）：用每日精簡行情（nextday 的 day/{date}/lite.json）找三種條件，並追蹤之後的表現。
+// 全部是純函式。價格先用 changePct 連乘還原權息（a／ah／al），均線、突破、報酬都用還原價算，
+// 畫面顯示的收盤價與出場線則換回當天的原始價位。
+// 單位：volume、trustNet、foreignNet 為股。
+
+const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const round2 = (v) => (v === null || !Number.isFinite(v) ? null : Math.round(v * 100) / 100);
+const fin = (v) => typeof v === 'number' && Number.isFinite(v);
+
+/** 普通股（排除 ETF、權證等）。 */
+export const isCommonStock = (code) => /^[1-9]\d{3}$/.test(code);
+
+/**
+ * liteDays: [{ date, lite: { fields, rows } }]（依日期排序）→ Map(code → series)。
+ * series 每筆：{ date, close, high, low, volume, trustNet, foreignNet, changePct, a, ah, al }。
+ */
+export function buildSeries(liteDays) {
+  const map = new Map();
+  for (const { date, lite } of liteDays) {
+    if (!lite?.rows) continue;
+    const ix = Object.fromEntries(lite.fields.map((f, i) => [f, i]));
+    const get = (row, f) => (ix[f] === undefined ? null : row[ix[f]]);
+    for (const [code, row] of Object.entries(lite.rows)) {
+      if (!isCommonStock(code)) continue;
+      const close = get(row, 'close');
+      if (!(close > 0)) continue;
+      const e = { date, close, high: get(row, 'high'), low: get(row, 'low'), volume: get(row, 'volume'), trustNet: get(row, 'trustNet'), foreignNet: get(row, 'foreignNet'), changePct: get(row, 'changePct') };
+      if (!map.has(code)) map.set(code, []);
+      map.get(code).push(e);
+    }
+  }
+  for (const s of map.values()) adjust(s);
+  return map;
+}
+
+/** 還原權息：漲跌幅合理（±10.5% 內）就用 changePct，否則用原始收盤比。 */
+function adjust(s) {
+  for (let i = 0; i < s.length; i++) {
+    let a = s[i].close;
+    if (i > 0) {
+      const c = s[i].changePct;
+      const r = fin(c) && Math.abs(c) <= 10.5 ? 1 + c / 100 : s[i].close / s[i - 1].close;
+      a = s[i - 1].a * r;
+    }
+    const f = a / s[i].close;
+    s[i].a = a;
+    s[i].ah = fin(s[i].high) && s[i].high > 0 ? s[i].high * f : a;
+    s[i].al = fin(s[i].low) && s[i].low > 0 ? s[i].low * f : a;
+  }
+}
+
+export const ma = (s, i, n) => (i + 1 < n || i >= s.length ? null : avg(s.slice(i + 1 - n, i + 1).map((d) => d.a)));
+const volAvg = (s, end, n) => (end + 1 < n ? null : avg(s.slice(end + 1 - n, end + 1).map((d) => d.volume || 0)));
+const streak = (s, i, n, f) => i + 1 >= n && s.slice(i + 1 - n, i + 1).every((d) => fin(d[f]) && d[f] > 0);
+const sumOf = (s, i, n, f) => s.slice(Math.max(0, i + 1 - n), i + 1).reduce((t, d) => t + (fin(d[f]) ? d[f] : 0), 0);
+
+/**
+ * 第 i 天的條件判斷。資料不足（未滿 60 日）或成交量不夠回 null。
+ * @returns {null|{ conditions: string[], m: object }}
+ */
+export function evaluate(s, i, c) {
+  const [n5, n10, n20, n60] = c.trend.ma;
+  if (i < n60 || i < c.breakout.days) return null;
+  const d = s[i];
+  const v20 = volAvg(s, i - 1, c.liquidity.avgDays);
+  if (!v20 || v20 < c.liquidity.minAvgVolume || !(d.volume >= c.liquidity.minVolume)) return null;
+  const m = { m5: ma(s, i, n5), m10: ma(s, i, n10), m20: ma(s, i, n20), m60: ma(s, i, n60) };
+  const hi = Math.max(...s.slice(i - c.breakout.days, i).map((x) => x.ah));
+  const trend = m.m5 > m.m10 && m.m10 > m.m20 && m.m20 > m.m60 && d.a > m.m5;
+  const breakout = trend && d.a > hi && d.volume >= c.breakout.volumeMultiple * v20 && d.changePct > 0;
+  const trust = streak(s, i, c.inst.days, 'trustNet');
+  const foreign = streak(s, i, c.inst.days, 'foreignNet');
+  const lu = c.limitUp;
+  const limitUps = s.slice(Math.max(0, i + 1 - lu.days), i + 1).filter((x) => x.changePct >= lu.minPct).length;
+  const limitUp = d.changePct >= lu.minPct && limitUps >= lu.count && m.m5 > m.m10 && m.m10 > m.m20;
+  const conditions = [];
+  if (limitUp) conditions.push('limitUp');
+  if (breakout && (trust || foreign)) conditions.push('breakoutInst');
+  if (breakout) conditions.push('breakout');
+  return { conditions, m: { ...m, v20, hi20: hi, trust, foreign, limitUps } };
+}
+
+/** 收盤跌破 N 日線出場的那一條價位（換回當天原始價位）。 */
+const toRaw = (s, i, adjPrice) => (adjPrice === null ? null : (adjPrice * s[i].close) / s[i].a);
+
+/**
+ * 某一天的清單。
+ * @param {Map} seriesMap buildSeries 的結果（需含 date 往前至少 70 個交易日）
+ * @param {string} date
+ * @param {Map<string,{name,market}>} names
+ * @param {object} c config/surge.json
+ */
+export function scanDay(seriesMap, date, names, c) {
+  const order = Object.fromEntries(c.conditions.map((x) => [x.id, x.no]));
+  const picks = [];
+  for (const [code, s] of seriesMap) {
+    const i = s.findIndex((d) => d.date === date);
+    if (i < 0) continue;
+    const ev = evaluate(s, i, c);
+    if (!ev || !ev.conditions.length) continue;
+    // 前 9 天內出現過同一個條件就不算「新出現」
+    const seen = new Set();
+    for (let k = 1; k < c.limitUp.days && i - k >= 0; k++) for (const id of evaluate(s, i - k, c)?.conditions || []) seen.add(id);
+    const d = s[i];
+    const exitLine = round2(toRaw(s, i, ev.m.m10));
+    const info = names.get(code) || {};
+    picks.push({
+      code,
+      name: info.name ?? null,
+      market: info.market ?? null,
+      close: d.close,
+      changePct: d.changePct,
+      volume: d.volume,
+      volRatio: round2(d.volume / ev.m.v20),
+      conditions: ev.conditions,
+      newConditions: ev.conditions.filter((id) => !seen.has(id)),
+      limitUps10: ev.m.limitUps,
+      inst: ev.m.trust && ev.m.foreign ? 'both' : ev.m.trust ? 'trust' : ev.m.foreign ? 'foreign' : null,
+      trustNet3: Math.round(sumOf(s, i, c.inst.days, 'trustNet') / 1000),
+      foreignNet3: Math.round(sumOf(s, i, c.inst.days, 'foreignNet') / 1000),
+      high20: round2(toRaw(s, i, ev.m.hi20)),
+      ma: Object.fromEntries(['m5', 'm10', 'm20', 'm60'].map((k) => [k, round2(toRaw(s, i, ev.m[k]))])),
+      exitLine,
+      exitGapPct: exitLine ? round2(((d.close - exitLine) / d.close) * 100) : null,
+    });
+  }
+  picks.sort((x, y) => Math.min(...x.conditions.map((id) => order[id])) - Math.min(...y.conditions.map((id) => order[id])) || y.volRatio - x.volRatio);
+  const counts = Object.fromEntries(c.conditions.map((x) => [x.id, picks.filter((p) => p.conditions.includes(x.id)).length]));
+  return { date, version: c.version, count: picks.length, counts, picks };
+}
+
+/**
+ * 訊號之後的表現（跟回測同一套規則）：隔天收盤買進，收盤跌破 10 日線出場，最多 20 個交易日，扣成本。
+ * @returns {{ status:'waiting'|'holding'|'exited', entryDate, entryPrice, exitDate, returnPct, maxPct, days, lastDate }}
+ */
+export function follow(s, date, c) {
+  const i = s.findIndex((d) => d.date === date);
+  const E = i + 1;
+  if (i < 0 || E >= s.length) return { status: 'waiting', entryDate: null, entryPrice: null, exitDate: null, returnPct: null, maxPct: null, days: 0, lastDate: s.at(-1)?.date ?? null };
+  const { maDays, maxDays, costPct } = c.exit;
+  // 第 1～19 天收盤跌破 10 日線就出場，都沒跌破就第 20 天出場
+  let end = s.length - 1;
+  let exited = false;
+  for (let j = E + 1; j <= E + maxDays && j < s.length; j++) {
+    const m = ma(s, j, maDays);
+    if (j === E + maxDays || (m !== null && s[j].a < m)) { end = j; exited = true; break; }
+  }
+  const ret = (s[end].a / s[E].a - 1) * 100 - costPct;
+  const maxHigh = end > E ? Math.max(...s.slice(E + 1, end + 1).map((d) => d.ah)) : s[E].a;
+  return {
+    status: exited ? 'exited' : 'holding',
+    entryDate: s[E].date,
+    entryPrice: s[E].close,
+    exitDate: exited ? s[end].date : null,
+    returnPct: round2(ret),
+    maxPct: round2((maxHigh / s[E].a - 1) * 100),
+    days: end - E,
+    lastDate: s[end].date,
+  };
+}
+
+/**
+ * 最近 N 個訊號日的清單之後怎麼樣。
+ * @param {Array} dayDocs scanDay 的結果（依日期排序）
+ */
+export function buildTrack(dayDocs, seriesMap, c) {
+  const rows = [];
+  for (const doc of dayDocs) {
+    for (const p of doc.picks) {
+      if (!p.newConditions?.length) continue; // 跟回測一樣：同一條件 10 天內只算第一次
+      const s = seriesMap.get(p.code);
+      if (!s) continue;
+      rows.push({ date: doc.date, code: p.code, name: p.name, conditions: p.newConditions, signalClose: p.close, ...follow(s, doc.date, c) });
+    }
+  }
+  const done = rows.filter((r) => r.status === 'exited');
+  return {
+    from: dayDocs[0]?.date ?? null,
+    to: dayDocs.at(-1)?.date ?? null,
+    summary: Object.fromEntries(
+      c.conditions.map((x) => {
+        const z = done.filter((r) => r.conditions.includes(x.id));
+        return [x.id, { exited: z.length, avg: z.length ? round2(avg(z.map((r) => r.returnPct))) : null, winRate: z.length ? round2((z.filter((r) => r.returnPct > 0).length / z.length) * 100) : null }];
+      }),
+    ),
+    rows: rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)),
+  };
+}

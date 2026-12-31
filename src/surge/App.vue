@@ -10,7 +10,7 @@
     <aside class="sg-risk" aria-labelledby="sg-risk-title">
       <h2 id="sg-risk-title"><span aria-hidden="true">⚠</span> 先看風險</h2>
       <ul>
-        <li><strong>約 {{ chaseLv.exitWinRate }}% 會賺，約 3 次 1 次停損</strong>：「可以追」那組過去 {{ chaseLv.exitWinRate }}% 會賺、{{ chaseLv.stoppedPct }}% 碰到停損，靠少數大賺撐平均。</li>
+        <li><strong>約 {{ chaseLv.exitWinRate }}% 會賺，約 {{ Math.round(100 / chaseLv.stoppedPct) }} 次 1 次停損</strong>：「可以追」那組過去 {{ chaseLv.exitWinRate }}% 會賺、{{ chaseLv.stoppedPct }}% 碰到停損，靠少數大賺撐平均。</li>
         <li><strong>漲停常常買不到</strong>：隔天收盤鎖漲停就放棄。</li>
         <li><strong>不是投資建議</strong>：這頁只是篩選結果，過去不代表未來。</li>
       </ul>

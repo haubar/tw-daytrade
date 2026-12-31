@@ -88,3 +88,35 @@ export function pickDate(dates = [], wanted, latest) {
   if (wanted && dates.includes(wanted)) return wanted;
   return latest && dates.includes(latest) ? latest : dates[dates.length - 1] ?? null;
 }
+
+/** 這檔最強的條件（編號最小），用來決定卡片顏色與主標籤 */
+export function bestCondition(p, cmap) {
+  return badgesOf(p, cmap)[0] ?? null;
+}
+
+/** 今天第一次出現（10 天內沒出現過任何一個它符合的條件）才算「新」；回測只算第一次出現 */
+export const isNewPick = (p) => (p.newConditions ?? []).length > 0;
+
+/** 一句話重點：漲停、量、法人 */
+export function headline(p, days = 3) {
+  const parts = [];
+  if ((p.limitUps10 ?? 0) >= 2) parts.push(`10 天 ${p.limitUps10} 根漲停`);
+  if (p.volRatio != null) parts.push(`量是平常 ${p.volRatio >= 10 ? Math.round(p.volRatio) : p.volRatio.toFixed(1)} 倍`);
+  const inst = instText(p, days);
+  parts.push(inst.has ? inst.label : '法人沒有連買');
+  return parts.join('・');
+}
+
+/**
+ * 離出場線多遠＝買進後最多可能先賠多少才出場（以今天收盤估）。
+ * @returns {{ level: 'low'|'mid'|'high'|'unknown', label: string, text: string }}
+ */
+export function exitRisk(p) {
+  const g = p.exitGapPct;
+  if (p.exitLine == null || g == null) return { level: 'unknown', label: '出場線不明', text: '出場線資料不足' };
+  const pct = `${Math.abs(g).toFixed(1)}%`;
+  const line = `收盤跌破 ${fmtPrice(p.exitLine)} 元出場`;
+  if (g <= 8) return { level: 'low', label: `離出場線 ${pct}`, text: `${line}，停損空間小` };
+  if (g <= 15) return { level: 'mid', label: `離出場線 ${pct}`, text: `${line}，可能先賠一成左右` };
+  return { level: 'high', label: `離出場線 ${pct}`, text: `${line}，已漲離均線很遠，追進去可能先賠 ${pct}` };
+}

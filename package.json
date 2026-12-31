@@ -47,7 +47,7 @@
     "test:surge": "node --test test/surge/",
     "test:watchlist-ui": "node --test test/unit/watchlist-ui.test.mjs",
     "test:validation": "node --test test/unit/validation-summary.test.mjs",
-    "test:surge-ui": "node --test test/unit/surge-view.test.mjs",
+    "test:surge-ui": "node --test test/unit/surge-view.test.mjs test/unit/surge-date-picker.test.mjs",
     "nextday:backfill": "node scripts/nextday-backfill.mjs",
     "nextday:score": "node scripts/nextday-score.mjs",
     "nextday:gapfill": "node scripts/nextday-gapfill.mjs",

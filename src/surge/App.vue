@@ -28,9 +28,7 @@
       <div class="sg-toolbar">
         <div class="sg-field">
           <label for="sg-date">資料日期</label>
-          <select id="sg-date" v-model="date" :disabled="!dates.length" @change="loadDay(date)">
-            <option v-for="d in datesDesc" :key="d" :value="d">{{ d }}</option>
-          </select>
+          <SurgeDatePicker input-id="sg-date" :dates="dates" v-model="date" @update:model-value="loadDay" />
         </div>
         <div class="sg-chips" role="group" aria-label="依條件篩選">
           <button
@@ -129,7 +127,7 @@
               <li><strong>漲停根數</strong>：10 個交易日內（含今天）漲 {{ cfg.limitUp.minPct }}% 以上的天數。<strong>2～3 根最好</strong>，<strong>{{ V.skipMinLimitUps }} 根以上</strong>之後平均是賠的。</li>
               <li><strong>離 10 日線</strong>：強勢連板 <strong>{{ V.chaseMaxGapPct }}% 以內 → 可以追</strong>，<strong>超過 → 優勢小</strong>。</li>
               <li><strong>處置股 → 一律別追</strong>：分盤撮合、可能要先付款，買賣受限（<strong>這條沒回測</strong>）。</li>
-              <li><strong>沒有「放空」</strong>：四組之後平均都還在漲，放空會賠。</li>
+              <li><strong>沒有「放空」</strong>：三組之後平均都還在漲，放空會賠。</li>
               <li><strong>排序</strong>：同一組裡，離 10 日線近的在前。</li>
             </ul>
           </section>
@@ -281,6 +279,7 @@
 
 <script setup>
 import SiteNav from '../components/SiteNav.vue';
+import SurgeDatePicker from './components/SurgeDatePicker.vue';
 import { computed, onMounted, ref } from 'vue';
 import cfg from '../../config/surge.json';
 import { buildStockViewUrl } from '../config.js';
@@ -363,7 +362,6 @@ onMounted(async () => {
   await loadDay(date.value);
 });
 
-const datesDesc = computed(() => [...dates.value].reverse());
 const picks = computed(() => day.value?.picks ?? []);
 const shownPicks = computed(() => filterBy(picks.value, filter.value));
 const V = cfg.verdicts;

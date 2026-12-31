@@ -110,20 +110,17 @@
                 <header class="sg-card-head">
                   <span class="sg-verdict">{{ verdictOf(p, V).label }}</span>
                   <span class="sg-tier">{{ bestCondition(p, cmap)?.mark }} {{ bestCondition(p, cmap)?.name }}</span>
+                  <a v-if="p.onNextday" class="sg-nd" :href="`/nextday.html#nd-card-${p.code}`">也在隔日沖清單 →</a>
                   <span v-for="f in marketFlags(p, day.date)" :key="f.kind" class="sg-flag" :class="`is-${f.kind}`" :title="f.text">{{ f.label }}</span>
                 </header>
                 <div class="sg-card-main">
-                  <h4><span class="sg-code">{{ p.code }}</span> {{ p.name }}</h4>
+                  <h4><a class="sg-name" :href="buildStockViewUrl(p.code)" :aria-label="`${p.code} ${p.name}，開 K 線圖`"><span class="sg-code">{{ p.code }}</span> {{ p.name }}<span class="sg-name-icon" aria-hidden="true">↗</span></a></h4>
                   <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
                 </div>
                 <p class="sg-why">為什麼：{{ verdictOf(p, V).reason }}</p>
                 <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
                 <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
                 <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong>　{{ exitRisk(p).text }}</p>
-                <div class="sg-card-links">
-                  <a :href="buildStockViewUrl(p.code)">K 線圖</a>
-                  <a v-if="p.onNextday" :href="`/nextday.html#nd-card-${p.code}`">隔日沖卡片</a>
-                </div>
               </article>
               </div>
             </component>

@@ -99,20 +99,16 @@ a { color: var(--accent); }
 @media (min-width: 1240px) { .sg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sg-card { background: var(--surface-1); border: 1px solid var(--border); border-left: 6px solid var(--tier); border-radius: 10px; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px; }
 .v-chase { --tier: var(--up); }
-.v-small { --tier: var(--warn-border); }
 .v-weak { --tier: var(--accent); }
 .v-skip { --tier: var(--axis-muted, #8a8a8a); }
 .sg-verdict { font-size: 0.95rem; font-weight: 800; color: #fff; background: var(--tier); border-radius: 6px; padding: 1px 10px; }
-.v-small .sg-verdict { color: #1a1200; }
 .sg-why { margin: 0; font-size: 0.88rem; font-weight: 600; }
 .sg-fc { white-space: nowrap; }
 .sg-fc strong { color: var(--tier); font-size: 1.35rem; }
-.sg-group { margin-top: 18px; }
-.sg-group-head { list-style: none; }
-details > .sg-group-head { cursor: pointer; }
-details > .sg-group-head::-webkit-details-marker { display: none; }
-details > .sg-group-head h3::after { content: '（點開看）'; font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); }
-details[open] > .sg-group-head h3::after { content: ''; }
+/* 三組各自一個區塊：上緣用該組顏色，底色淡淡帶一點組色 */
+.sg-group { margin-top: 20px; padding: 14px 16px 16px; border: 1px solid var(--border); border-top: 5px solid var(--tier); border-radius: 12px; background: color-mix(in srgb, var(--tier) 5%, var(--surface-0)); }
+.sg-group-head { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.sg-group-head .sg-group-rule { margin-bottom: 0; }
 .sg-group-head h3 { margin: 0 0 4px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
 .sg-group-rule { margin: 0 0 10px; font-size: 0.85rem; color: var(--text-secondary); max-width: 72ch; }
 .sg-card.v-skip { opacity: 0.85; }

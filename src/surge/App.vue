@@ -57,11 +57,11 @@
           </div>
 
           <section v-for="g in groups" :key="g.id" class="sg-group" :class="`v-${g.id}`" :aria-labelledby="`sg-g-${g.id}`">
-            <component :is="g.id === 'skip' ? 'details' : 'div'" :open="g.id === 'skip' ? false : undefined">
-              <component :is="g.id === 'skip' ? 'summary' : 'div'" class="sg-group-head">
+            <div>
+              <div class="sg-group-head">
                 <h3 :id="`sg-g-${g.id}`"><span class="sg-verdict">{{ g.label }}</span> {{ g.picks.length }} 檔</h3>
                 <p class="sg-group-rule"><span v-html="richText(g.level.rule)"></span><br>過去 <strong>{{ g.level.n.toLocaleString('en-US') }}</strong> 次・平均 <strong :class="tone(g.level.exitAvg)">{{ fmtPct(g.level.exitAvg, 1) }}</strong>・賺的比例 <strong>{{ g.level.exitWinRate }}%</strong>（過去推算）</p>
-              </component>
+              </div>
               <p v-if="!g.picks.length" class="sg-note">今天沒有。</p>
               <div v-else class="sg-cards">
               <article v-for="p in g.picks" :key="p.code" class="sg-card" :class="[`v-${g.id}`, `risk-${gapInfo(p).level}`]">
@@ -82,7 +82,7 @@
                 <p class="sg-stop">{{ stopText(p, cfg.exit.stopPct) }}・第 {{ cfg.exit.holdDays }} 天賣<a class="sg-help" href="#sg-exit-help" aria-label="買賣規則">?</a></p>
               </article>
               </div>
-            </component>
+            </div>
           </section>
         </div>
       </template>

@@ -91,8 +91,9 @@ const toRaw = (s, i, adjPrice) => (adjPrice === null ? null : (adjPrice * s[i].c
  * @param {string} date
  * @param {Map<string,{name,market}>} names
  * @param {object} c config/surge.json
+ * @param {Map<string,{attention:boolean|null, disposal:{from,to}|null}>} [flags] 注意股／處置股（沒給就不標）
  */
-export function scanDay(seriesMap, date, names, c) {
+export function scanDay(seriesMap, date, names, c, flags = null) {
   const order = Object.fromEntries(c.conditions.map((x) => [x.id, x.no]));
   const picks = [];
   for (const [code, s] of seriesMap) {
@@ -124,6 +125,7 @@ export function scanDay(seriesMap, date, names, c) {
       ma: Object.fromEntries(['m5', 'm10', 'm20', 'm60'].map((k) => [k, round2(toRaw(s, i, ev.m[k]))])),
       exitLine,
       exitGapPct: exitLine ? round2(((d.close - exitLine) / d.close) * 100) : null,
+      ...(flags ? { attention: flags.get(code)?.attention ?? null, disposal: flags.get(code)?.disposal ?? null } : {}),
     });
   }
   picks.sort((x, y) => Math.min(...x.conditions.map((id) => order[id])) - Math.min(...y.conditions.map((id) => order[id])) || y.volRatio - x.volRatio);
@@ -187,4 +189,18 @@ export function buildTrack(dayDocs, seriesMap, c) {
     ),
     rows: rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)),
   };
+}
+
+/**
+ * stockDaily（nextday 的 day/{date}/stocks.json）→ Map(code → { attention, disposal })。
+ * disposal 取當天正在處置的那一段；沒有就取最近一段即將開始的；都沒有是 null。
+ */
+export function flagsFromStocks(stocks, date) {
+  const map = new Map();
+  for (const s of stocks || []) {
+    const list = Array.isArray(s.disposal) ? [...s.disposal].sort((a, b) => (a.from < b.from ? -1 : 1)) : [];
+    const disposal = list.find((d) => d.from <= date && date <= d.to) ?? list.find((d) => d.from > date) ?? null;
+    map.set(s.code, { attention: s.attention ?? null, disposal: disposal ? { from: disposal.from, to: disposal.to } : null });
+  }
+  return map;
 }

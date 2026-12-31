@@ -108,7 +108,7 @@ export function headline(p, days = 3) {
 }
 
 /**
- * 離出場線多遠＝買進後最多可能先賠多少才出場（以今天收盤估）。
+ * 離出場線多遠：這是「看錯的時候要跌多少才會出場」，不是預測會跌。
  * @returns {{ level: 'low'|'mid'|'high'|'unknown', label: string, text: string }}
  */
 export function exitRisk(p) {
@@ -116,7 +116,27 @@ export function exitRisk(p) {
   if (p.exitLine == null || g == null) return { level: 'unknown', label: '出場線不明', text: '出場線資料不足' };
   const pct = `${Math.abs(g).toFixed(1)}%`;
   const line = `收盤跌破 ${fmtPrice(p.exitLine)} 元出場`;
-  if (g <= 8) return { level: 'low', label: `離出場線 ${pct}`, text: `${line}，停損空間小` };
-  if (g <= 15) return { level: 'mid', label: `離出場線 ${pct}`, text: `${line}，可能先賠一成左右` };
-  return { level: 'high', label: `離出場線 ${pct}`, text: `${line}，已漲離均線很遠，追進去可能先賠 ${pct}` };
+  if (g <= 8) return { level: 'low', label: `離出場線 ${pct}`, text: `${line}；看錯也賠得少` };
+  if (g <= 15) return { level: 'mid', label: `離出場線 ${pct}`, text: `${line}；看錯的話約賠 ${pct} 才出場` };
+  return { level: 'high', label: `離出場線 ${pct}`, text: `${line}；漲離均線很遠，看錯要賠 ${pct} 才出場` };
+}
+
+const md = (d) => `${Number(d.slice(5, 7))}/${d.slice(8, 10)}`;
+
+/**
+ * 處置股／注意股標記。disposal 是當天正在處置或即將開始的那一段。
+ * @returns {Array<{ kind: 'disposal'|'attention', label: string, text: string }>}
+ */
+export function marketFlags(p, date) {
+  const out = [];
+  if (p.disposal) {
+    const now = p.disposal.from <= date;
+    out.push({
+      kind: 'disposal',
+      label: now ? `處置中 ${md(p.disposal.from)}～${md(p.disposal.to)}` : `${md(p.disposal.from)} 起處置`,
+      text: '處置期間分盤撮合（每 5 或 20 分鐘才成交一次），可能要先付款，買賣都比較難',
+    });
+  }
+  if (p.attention && !p.disposal) out.push({ kind: 'attention', label: '注意股', text: '再漲可能被列處置' });
+  return out;
 }

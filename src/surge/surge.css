@@ -116,6 +116,10 @@ a { color: var(--accent); }
 .sg-card.risk-mid .sg-risk-line { background: var(--exit-bg); }
 .sg-card.risk-high .sg-risk-line { background: var(--new-bg); }
 .sg-card.risk-high .sg-risk-line strong { color: var(--up); }
+.sg-flag { font-size: 0.78rem; font-weight: 700; border-radius: 5px; padding: 0 7px; border: 1.5px solid; }
+.sg-flag.is-disposal { color: var(--up); border-color: var(--up); background: var(--new-bg); }
+.sg-flag.is-attention { color: var(--warn-text); border-color: var(--warn-border); background: var(--warn-bg); }
+.sg-flag-note { margin: 0; font-size: 0.82rem; color: var(--up); }
 .sg-card-links { display: flex; gap: 16px; font-size: 0.85rem; }
 .sg-old { margin-top: 16px; }
 .sg-old > summary { cursor: pointer; padding: 8px 0; font-weight: 600; color: var(--text-secondary); }

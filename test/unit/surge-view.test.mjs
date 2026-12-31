@@ -80,3 +80,11 @@ test('重點：最強條件、新出現、一句話、離出場線', async () =>
   assert.equal(exitRisk({ ...p, exitGapPct: 12 }).level, 'mid');
   assert.equal(exitRisk({ ...p, exitLine: null }).level, 'unknown');
 });
+
+test('處置股、注意股標記', async () => {
+  const { marketFlags } = await import('../../src/surge/lib/view.js');
+  assert.deepEqual(marketFlags({ disposal: { from: '2026-12-30', to: '2027-01-06' }, attention: true }, '2026-12-31').map((f) => f.label), ['處置中 12/30～1/06']);
+  assert.deepEqual(marketFlags({ disposal: { from: '2027-01-02', to: '2027-01-08' } }, '2026-12-31').map((f) => f.label), ['1/02 起處置']);
+  assert.deepEqual(marketFlags({ attention: true, disposal: null }, '2026-12-31').map((f) => f.kind), ['attention']);
+  assert.deepEqual(marketFlags({}, '2026-12-31'), []);
+});

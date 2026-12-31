@@ -62,7 +62,7 @@
 
         <div v-else>
           <div class="sg-focus" role="status">
-            <p class="sg-focus-main">今天<strong>新出現 {{ newPicks.length }} 檔</strong><template v-if="newPicks.length">，其中 {{ newPicks.filter((p) => exitRisk(p).level !== 'high').length }} 檔離出場線不遠</template>。</p>
+            <p class="sg-focus-main">今天<strong>新出現 {{ newPicks.length }} 檔</strong><template v-if="newPicks.length">，其中 {{ newPicks.filter((p) => exitRisk(p).level !== 'high').length }} 檔離出場線不遠</template><template v-if="newPicks.some((p) => p.disposal)">，{{ newPicks.filter((p) => p.disposal).length }} 檔是處置股</template>。</p>
             <p class="sg-focus-sub">回測只算「第一次出現」那天買進，所以先看新出現的；之前就出現過的可能已經漲一段，放在下面收起來。</p>
           </div>
 
@@ -73,12 +73,14 @@
             <header class="sg-card-head">
               <span class="sg-tier">{{ bestCondition(p, cmap)?.mark }} {{ bestCondition(p, cmap)?.name }}</span>
               <span v-if="p.conditions.length > 1" class="sg-also">也符合 {{ badgesOf(p, cmap).slice(1).map((b) => b.mark).join('') }}</span>
+              <span v-for="f in marketFlags(p, day.date)" :key="f.kind" class="sg-flag" :class="`is-${f.kind}`" :title="f.text">{{ f.label }}</span>
             </header>
             <div class="sg-card-main">
               <h4><span class="sg-code">{{ p.code }}</span> {{ p.name }}</h4>
               <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
             </div>
             <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
+            <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
             <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong>　{{ exitRisk(p).text }}</p>
             <div class="sg-card-links">
               <a :href="buildStockViewUrl(p.code)">K 線圖</a>
@@ -94,12 +96,14 @@
             <header class="sg-card-head">
               <span class="sg-tier">{{ bestCondition(p, cmap)?.mark }} {{ bestCondition(p, cmap)?.name }}</span>
               <span v-if="p.conditions.length > 1" class="sg-also">也符合 {{ badgesOf(p, cmap).slice(1).map((b) => b.mark).join('') }}</span>
+              <span v-for="f in marketFlags(p, day.date)" :key="f.kind" class="sg-flag" :class="`is-${f.kind}`" :title="f.text">{{ f.label }}</span>
             </header>
             <div class="sg-card-main">
               <h4><span class="sg-code">{{ p.code }}</span> {{ p.name }}</h4>
               <p class="sg-quote"><span class="sg-num sg-big">{{ fmtPrice(p.close) }}</span> <span class="sg-num" :class="tone(p.changePct)">{{ fmtPct(p.changePct) }}</span></p>
             </div>
             <p class="sg-headline">{{ headline(p, cfg.inst.days) }}</p>
+            <p v-if="p.disposal" class="sg-flag-note">⚠ {{ marketFlags(p, day.date)[0].text }}</p>
             <p class="sg-risk-line"><strong>{{ exitRisk(p).label }}</strong>　{{ exitRisk(p).text }}</p>
             <div class="sg-card-links">
               <a :href="buildStockViewUrl(p.code)">K 線圖</a>
@@ -230,7 +234,7 @@ import { computed, onMounted, ref } from 'vue';
 import cfg from '../../config/surge.json';
 import { buildStockViewUrl } from '../config.js';
 import {
-  STATUS, badgesOf, bestCondition, conditionMap, exitRisk, filterBy, fmtPct, fmtPrice, headline, isNewPick, pickDate, tone, trackReturnText,
+  STATUS, badgesOf, bestCondition, conditionMap, exitRisk, filterBy, fmtPct, fmtPrice, headline, isNewPick, marketFlags, pickDate, tone, trackReturnText,
 } from './lib/view.js';
 
 const API = '/.netlify/functions/surge-data';
@@ -314,7 +318,7 @@ onMounted(async () => {
 const datesDesc = computed(() => [...dates.value].reverse());
 const picks = computed(() => day.value?.picks ?? []);
 const shownPicks = computed(() => filterBy(picks.value, filter.value));
-const order = (p) => [bestCondition(p, cmap)?.no ?? 9, { low: 0, mid: 1, high: 2, unknown: 3 }[exitRisk(p).level], -(p.volRatio ?? 0)];
+const order = (p) => [(bestCondition(p, cmap)?.no ?? 9) + (p.disposal ? 0.5 : 0), { low: 0, mid: 1, high: 2, unknown: 3 }[exitRisk(p).level], -(p.volRatio ?? 0)];
 const byFocus = (a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 const newPicks = computed(() => shownPicks.value.filter(isNewPick).sort(byFocus));
 const oldPicks = computed(() => shownPicks.value.filter((p) => !isNewPick(p)).sort(byFocus));

@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-6">
+  <main class="mx-auto max-w-[1280px] px-3 py-4 sm:px-5 sm:py-6">
     <SiteNav current="nextday" class="mb-2" />
     <header class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <h1 class="font-display text-xl sm:text-2xl">隔日沖觀察清單</h1>

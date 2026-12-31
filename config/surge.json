@@ -1,0 +1,117 @@
+{
+  "version": "2026-12-31.1",
+  "_note": "飆股頁（波段）。只用每日收盤資料；條件與數字來自 2025-01～2026-12 回測（隔天收盤買進、收盤跌破 10 日線出場、最多 20 個交易日、扣成本 0.6%）。",
+  "liquidity": {
+    "minAvgVolume": 500000,
+    "minVolume": 500000,
+    "avgDays": 20
+  },
+  "trend": {
+    "ma": [
+      5,
+      10,
+      20,
+      60
+    ]
+  },
+  "breakout": {
+    "days": 20,
+    "volumeMultiple": 2
+  },
+  "limitUp": {
+    "days": 10,
+    "count": 2,
+    "minPct": 9.5
+  },
+  "inst": {
+    "days": 3
+  },
+  "exit": {
+    "maDays": 10,
+    "maxDays": 20,
+    "costPct": 0.6
+  },
+  "trackDays": 30,
+  "conditions": [
+    {
+      "id": "limitUp",
+      "no": 1,
+      "name": "強勢連板",
+      "rule": "今天漲停，10 個交易日內至少 2 根漲停，且 5 日線 > 10 日線 > 20 日線"
+    },
+    {
+      "id": "breakoutInst",
+      "no": 2,
+      "name": "多頭突破＋法人買",
+      "rule": "符合③，而且投信或外資連 3 天買超"
+    },
+    {
+      "id": "breakout",
+      "no": 3,
+      "name": "多頭突破",
+      "rule": "均線多頭排列（5 日 > 10 日 > 20 日 > 60 日線、收盤在 5 日線上），收盤突破前 20 天最高點，成交量是 20 日均量 2 倍以上"
+    }
+  ],
+  "backtest": {
+    "from": "2025-01-02",
+    "to": "2026-12-01",
+    "entry": "訊號隔天收盤買進",
+    "surgeDefinition": "買進後 20 個交易日內，最高曾漲 20% 以上",
+    "rows": [
+      {
+        "id": "limitUp",
+        "n": 1982,
+        "surgeRate": 42.1,
+        "avg20": 3.6,
+        "maxDrawdown20": -14.3,
+        "exitAvg": 1.3,
+        "exitWinRate": 34,
+        "byYear": {
+          "2025": 1.6,
+          "2026": 1.1
+        }
+      },
+      {
+        "id": "breakoutInst",
+        "n": 1706,
+        "surgeRate": 30.3,
+        "avg20": 2.5,
+        "maxDrawdown20": -11.6,
+        "exitAvg": 0.7,
+        "exitWinRate": 31,
+        "byYear": {
+          "2025": 0.5,
+          "2026": 0.8
+        }
+      },
+      {
+        "id": "breakout",
+        "n": 3617,
+        "surgeRate": 31.0,
+        "avg20": 2.2,
+        "maxDrawdown20": -11.9,
+        "exitAvg": 0.4,
+        "exitWinRate": 30,
+        "byYear": {
+          "2025": 0.3,
+          "2026": 0.5
+        }
+      },
+      {
+        "id": "baseline",
+        "name": "對照：所有成交量夠大的股票",
+        "n": 47315,
+        "surgeRate": 20.6,
+        "avg20": 1.3,
+        "maxDrawdown20": -10.1,
+        "exitAvg": -0.2,
+        "exitWinRate": 29,
+        "byYear": {
+          "2025": -0.1,
+          "2026": -0.2
+        }
+      }
+    ],
+    "_note": "to＝最後一個已滿 20 個交易日的訊號日；同一檔同一條件 10 天內只算第一次；baseline 為隨機抽樣 15% 的流動股日。"
+  }
+}

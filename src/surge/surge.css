@@ -115,9 +115,12 @@ a { color: var(--accent); }
 .sg-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sg-tier { font-size: 0.78rem; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 5px; padding: 0 6px; }
 .sg-also { font-size: 0.78rem; color: var(--text-secondary); }
-.sg-card-main { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sg-card-main { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; }
 .sg-card-main h4 { margin: 0; font-size: 1.15rem; min-width: 0; }
-.sg-quote { margin: 0; white-space: nowrap; }
+/* 股價：跟隔日沖一樣緊跟在名稱後面，價格和漲跌一起上紅綠色、粗體 */
+.sg-quote { margin: 0; white-space: nowrap; font-size: 1.3rem; font-weight: 800; }
+.sg-unit { margin-left: 2px; font-size: 0.8rem; font-weight: 400; }
+.sg-chg { margin-left: 8px; }
 .sg-code { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 .sg-big { font-size: 1.25rem; font-weight: 700; }
 .sg-headline { margin: 0; font-size: 0.92rem; }
